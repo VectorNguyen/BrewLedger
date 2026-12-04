@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+
+/* Tokens: docs/design-system.md */
+@theme {
+  --color-primary: #92400e;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #fde7cf;
+  --color-background: #fffbf5;
+  --color-card: #ffffff;
+  --color-foreground: #1c1917;
+  --color-muted-foreground: #57534e;
+  --color-border: #e7e0d6;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-cash: #92400e;
+  --color-transfer: #0e7490;
+
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+
+  --text-big: 32px;
+  --text-big--line-height: 40px;
+  --text-title: 22px;
+  --text-title--line-height: 28px;
+  --text-section: 18px;
+  --text-section--line-height: 24px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-caption: 14px;
+  --text-caption--line-height: 20px;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  overflow-x: hidden;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

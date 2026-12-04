@@ -1,0 +1,40 @@
+import { Outlet, Route, Routes } from "react-router";
+import { TabBar } from "./ui/TabBar";
+import Overview from "./screens/Overview";
+import Money from "./screens/Money";
+import Stock from "./screens/Stock";
+import StockCount from "./screens/StockCount";
+import Purchase from "./screens/Purchase";
+import ReceiptReview from "./screens/ReceiptReview";
+import ManualPurchase from "./screens/ManualPurchase";
+import Settings from "./screens/Settings";
+import { Placeholder } from "./screens/Placeholder";
+
+function Layout() {
+  return (
+    <div className="mx-auto min-h-dvh max-w-[480px] pb-[calc(4rem+env(safe-area-inset-bottom)+16px)]">
+      <main>
+        <Outlet />
+      </main>
+      <TabBar />
+    </div>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Overview />} />
+        <Route path="tien" element={<Money />} />
+        <Route path="kho" element={<Stock />} />
+        <Route path="kho/dem" element={<StockCount />} />
+        <Route path="nhap" element={<Purchase />} />
+        <Route path="nhap/soat" element={<ReceiptReview />} />
+        <Route path="nhap/tay" element={<ManualPurchase />} />
+        <Route path="cai-dat" element={<Settings />} />
+        <Route path="*" element={<Placeholder title="Không tìm thấy trang" task={1} showBack />} />
+      </Route>
+    </Routes>
+  );
+}
