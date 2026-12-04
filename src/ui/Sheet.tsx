@@ -1,0 +1,37 @@
+import { X } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
+
+/** Bottom sheet over the current screen. Closes on backdrop tap, the X button or Escape. */
+export function Sheet({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-30 flex items-end justify-center">
+      <div className="absolute inset-0 bg-foreground/40" onClick={onClose} aria-hidden />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="relative flex max-h-[92dvh] w-full max-w-[480px] flex-col rounded-t-card bg-card shadow-card"
+      >
+        <div className="flex items-center gap-2 border-b border-border px-4 py-2">
+          <h2 className="flex-1 truncate text-section font-semibold">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Đóng" className="grid size-11 place-items-center rounded-control active:bg-primary-soft">
+            <X size={22} aria-hidden />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 py-3">{children}</div>
+        {footer && <div className="border-t border-border px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">{footer}</div>}
+      </div>
+    </div>
+  );
+}

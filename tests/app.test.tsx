@@ -1,7 +1,9 @@
 // AC-02, AC-03: four separate function tabs; Cài đặt is its own screen.
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../src/data/repo", () => import("./fakeRepo"));
 import { AppRoutes } from "../src/App";
 import { TabBar } from "../src/ui/TabBar";
 
