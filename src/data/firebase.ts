@@ -33,6 +33,7 @@ if (!config.useEmulator) {
 }
 
 export const db = initializeFirestore(app, {
+  ignoreUndefinedProperties: true,
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
 
