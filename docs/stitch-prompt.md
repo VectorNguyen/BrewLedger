@@ -1,5 +1,7 @@
 # Stitch prompt: Cà Phê 007 (mobile, light)
 
+**Stitch project:** https://stitch.google.com/projects/17992297258238530645 · design system `Cà Phê 007` (generated from the first screen, Tổng quan). The screens were generated through the Stitch MCP (`generate_screen_from_text`, MOBILE, Gemini 3.8 Flash).
+
 Paste into Google Stitch (mobile, 390 px), or send it through the Stitch MCP `generate_screen_from_text` tool, one screen block at a time.
 
 ---
