@@ -1,0 +1,166 @@
+rules_version = '2';
+
+// Cà Phê 007: one shop, no login screen (spec §10, option C).
+// The app signs in anonymously in the background and App Check gates the
+// project, so every request must carry request.auth. Rules also validate
+// shape and ranges so a bad client or script cannot write nonsense.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isNum(v) {
+      return v is int || v is float;
+    }
+
+    function nonNegNum(v) {
+      return isNum(v) && v >= 0;
+    }
+
+    function nonNegInt(v) {
+      return v is int && v >= 0;
+    }
+
+    function str(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function nonEmptyStr(v, max) {
+      return str(v, max) && v.size() > 0;
+    }
+
+    // optional field: absent, null, or passes check
+    function optNonNegNum(d, k) {
+      return !(k in d) || d[k] == null || nonNegNum(d[k]);
+    }
+
+    function optNonNegInt(d, k) {
+      return !(k in d) || d[k] == null || nonNegInt(d[k]);
+    }
+
+    function optStr(d, k, max) {
+      return !(k in d) || d[k] == null || str(d[k], max);
+    }
+
+    function optTimestamp(d, k) {
+      return !(k in d) || d[k] is timestamp;
+    }
+
+    function isDayKey(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // ---------- items ----------
+    function validPack(d) {
+      return !('pack' in d) || d.pack == null
+        || (d.pack is map
+            && d.pack.keys().hasOnly(['unit', 'size'])
+            && nonEmptyStr(d.pack.unit, 20)
+            && isNum(d.pack.size) && d.pack.size > 0);
+    }
+
+    function validItem(d) {
+      return d.keys().hasOnly(['name', 'group', 'unit', 'pack', 'stock', 'red', 'orange',
+                               'price', 'lastCost', 'countMode', 'hidden', 'updatedAt'])
+        && d.keys().hasAll(['name', 'group', 'unit', 'stock', 'red', 'countMode', 'hidden'])
+        && nonEmptyStr(d.name, 60)
+        && nonEmptyStr(d.group, 40)
+        && nonEmptyStr(d.unit, 20)
+        && validPack(d)
+        && nonNegNum(d.stock)
+        && nonNegNum(d.red)
+        && optNonNegNum(d, 'orange')
+        && optNonNegInt(d, 'price')
+        && optNonNegInt(d, 'lastCost')
+        && d.countMode in ['daily', 'weekly']
+        && d.hidden is bool
+        && optTimestamp(d, 'updatedAt');
+    }
+
+    match /items/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && validItem(request.resource.data);
+      allow delete: if false; // items are hidden, never deleted (spec §7.1)
+    }
+
+    // ---------- moves (append-only stock ledger) ----------
+    function validMove(d) {
+      return d.keys().hasOnly(['itemId', 'type', 'delta', 'after', 'day', 'at', 'purchaseId', 'note'])
+        && d.keys().hasAll(['itemId', 'type', 'delta', 'after', 'day', 'at'])
+        && nonEmptyStr(d.itemId, 64)
+        && d.type in ['in', 'count', 'adjust']
+        && isNum(d.delta)
+        && nonNegNum(d.after)
+        && isDayKey(d.day)
+        && d.at is timestamp
+        && optStr(d, 'purchaseId', 64)
+        && optStr(d, 'note', 200);
+    }
+
+    match /moves/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validMove(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // ---------- purchases (create once; id is the client idempotency key) ----------
+    function validPurchase(d) {
+      return d.keys().hasOnly(['day', 'source', 'supplier', 'lines', 'total', 'createdAt'])
+        && d.keys().hasAll(['day', 'source', 'lines', 'total', 'createdAt'])
+        && isDayKey(d.day)
+        && d.source in ['photo', 'manual']
+        && optStr(d, 'supplier', 120)
+        && d.lines is list && d.lines.size() > 0 && d.lines.size() <= 50
+        && nonNegInt(d.total)
+        && d.createdAt is timestamp;
+    }
+
+    match /purchases/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validPurchase(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // ---------- days (money book, id = YYYY-MM-DD in Vietnam time) ----------
+    function validDay(d) {
+      return d.keys().hasOnly(['cash', 'transfer', 'note', 'expenses', 'updatedAt'])
+        && d.keys().hasAll(['cash', 'transfer', 'expenses'])
+        && nonNegInt(d.cash)
+        && nonNegInt(d.transfer)
+        && optStr(d, 'note', 200)
+        && d.expenses is list && d.expenses.size() <= 100
+        && optTimestamp(d, 'updatedAt');
+    }
+
+    match /days/{day} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && isDayKey(day) && validDay(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---------- settings (single doc "main") ----------
+    function validSettings(d) {
+      return d.keys().hasOnly(['orangeFactor', 'daysLeftOn', 'daysLeft', 'avgWindow',
+                               'deviationOn', 'deviationPct', 'groups', 'expenseTypes', 'updatedAt'])
+        && isNum(d.orangeFactor) && d.orangeFactor >= 1 && d.orangeFactor <= 5
+        && d.daysLeftOn is bool
+        && d.daysLeft is int && d.daysLeft >= 1 && d.daysLeft <= 14
+        && d.avgWindow is int && d.avgWindow >= 3 && d.avgWindow <= 60
+        && d.deviationOn is bool
+        && d.deviationPct is int && d.deviationPct >= 1 && d.deviationPct <= 100
+        && d.groups is list && d.groups.size() <= 50
+        && d.expenseTypes is list && d.expenseTypes.size() <= 50
+        && optTimestamp(d, 'updatedAt');
+    }
+
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && id == 'main' && validSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    // everything else is denied by default
+  }
+}
