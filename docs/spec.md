@@ -1,4 +1,4 @@
-# Cà Phê 007 — Đặc tả (Spec) v1.3
+# Cà Phê 007 — Đặc tả (Spec) v1.4
 
 > Trạng thái: **chờ duyệt** · Ngày: 04/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
@@ -51,7 +51,7 @@ Bối cảnh thêm: từ 01/01/2026 hộ kinh doanh bỏ thuế khoán, chuyển
 
 | Cách | Đánh đổi | Kết quả |
 |---|---|---|
-| **Firebase**: React/Vite + Tailwind; Firestore, Auth (PIN 4 số), Hosting; Firebase AI Logic (Gemini) gọi từ trình duyệt, có App Check bảo vệ | Miễn phí, không cần tự viết server, đủ cho một quán. Key Gemini do project Firebase quản lý. Phụ thuộc hạn mức miễn phí của Gemini | **Đã chọn** |
+| **Firebase**: React/Vite + Tailwind; Firestore, Hosting, Anonymous Auth chạy ngầm; Firebase AI Logic (Gemini) gọi từ trình duyệt, có App Check bảo vệ | Miễn phí, không cần tự viết server, đủ cho một quán. Key Gemini do project Firebase quản lý. Phụ thuộc hạn mức miễn phí của Gemini | **Đã chọn** |
 | Cloudflare Pages + Workers + D1 + R2 | Miễn phí, được dùng cho mục đích thương mại, nhưng phải tự viết API | Bỏ: thừa khi đã không lưu ảnh |
 | Vercel + Neon + Blob | Quen tay từ dự án Tagalong, nhưng gói Hobby của Vercel chỉ cho dùng phi thương mại | Bỏ |
 | Lưu trong trình duyệt (localStorage) | Không cần backend, nhưng Safari xoá dữ liệu sau 7 ngày không mở trang, dữ liệu chỉ nằm trên một máy | Bỏ |
@@ -68,7 +68,7 @@ Có **4 tab** ở thanh dưới cùng. Mỗi tab làm một việc, không gộp
 | 📦 **Kho** | Danh sách tồn kho, đếm kho, quản lý món |
 | 📷 **Nhập hàng** | Chụp hoá đơn → soát lại → xác nhận; lịch sử các lần nhập |
 
-Lần đầu mở link trên một máy: nhập **mã PIN 4 số** (mục 10). Sau đó, mỗi lần mở, app vào thẳng tab **Tổng quan**. Biểu tượng ⚙️ ở góc trên bên phải của mọi tab mở màn **Cài đặt** (mục 8.5).
+Mở link là vào thẳng tab **Tổng quan**, không có mật khẩu hay PIN (mục 10). Biểu tượng ⚙️ ở góc trên bên phải của mọi tab mở màn **Cài đặt** (mục 8.5).
 
 ## 7. Dữ liệu
 
@@ -122,12 +122,17 @@ Giữ toàn bộ dữ liệu, không tự xoá (dữ liệu rất nhỏ so với
 ### 8.1b Nhập hàng không có hoá đơn (nút ＋)
 Dùng cho hàng mua lẻ ngoài chợ không có hoá đơn, ví dụ dừa, đá, trái cây.
 - Tab Nhập hàng có một **nút tròn nhỏ ＋** (56 px, màu nâu chính), nổi ở góc dưới bên phải, nằm trên thanh tab.
-- Bấm vào thì mở màn **"Nhập hàng không hoá đơn"**, cùng dạng với màn soát lại ở 8.1 nhưng bắt đầu trống:
-  - Ngày (mặc định là hôm nay), nơi mua (không bắt buộc, ví dụ "Chợ Bến Thành").
-  - Các dòng gồm: **món** (chọn từ kho, có ô tìm nhanh, hoặc "＋ Món mới"), **số lượng**, **đơn vị** (đơn vị đếm hoặc đơn vị theo quy cách nhập), **đơn giá** hoặc **thành tiền**. Nhập một trong hai, ô còn lại tự tính.
-  - Nút "＋ Thêm dòng". Tổng tiền cập nhật ngay.
-- Bấm **Xác nhận** thì hệ thống làm đúng như 8.1 bước 5: cộng kho, cập nhật giá nhập, lưu lần nhập với nguồn = "nhập tay", và tạo khoản chi "Nhập hàng".
-- Trong lịch sử "Lần nhập gần đây", lần nhập tay có nhãn "Nhập tay" để phân biệt với lần nhập từ ảnh.
+- Bấm vào thì mở màn **"Nhập hàng không hoá đơn"**. Màn này chỉ hỏi những gì người mua biết:
+  - Ngày (mặc định là hôm nay), nơi mua (không bắt buộc).
+  - Các dòng, mỗi dòng có **món** (chọn từ kho, có ô tìm nhanh, hoặc "＋ Món mới"), **số lượng** và **đơn vị**. **Không hỏi đơn giá từng món.**
+  - Nút "＋ Thêm dòng".
+  - Một ô **Tổng tiền cả đơn**, ô lớn, bàn phím số.
+- Bấm **Xác nhận** thì:
+  - kho cộng số lượng từng món (có quy đổi nếu chọn đơn vị theo quy cách nhập);
+  - lưu lần nhập với nguồn = "nhập tay", gồm các dòng và tổng tiền;
+  - tạo một khoản chi "Nhập hàng" bằng tổng tiền;
+  - **không** cập nhật "giá nhập gần nhất" của từng món, vì đơn không có giá từng món.
+- Trong lịch sử, lần nhập tay có nhãn "Nhập tay".
 
 ### 8.2 Ghi tiền cuối ngày (tab Tiền)
 - Chọn ngày (mặc định là hôm nay). Nhập **tiền mặt**, **chuyển khoản**, thêm hoặc bớt **khoản chi**.
@@ -168,17 +173,17 @@ Có bộ chọn khoảng thời gian: **Hôm nay / Tuần / Tháng**, và mũi t
 
 Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việc cần làm (ví dụ "Chưa ghi tiền hôm nay → Ghi ngay").
 
-## 10. Truy cập và bảo mật: mã PIN 4 số
+## 10. Truy cập và bảo mật: không mật khẩu (phương án C, chủ dự án đã chốt)
 
-Repo để **public**, nên không có bí mật nào nằm trong code. Cấu hình web của Firebase vốn được thiết kế để công khai. Dữ liệu được bảo vệ bằng PIN, Firebase Auth và Rules.
-
-- **Màn nhập PIN:** tiêu đề "Cà Phê 007", 4 ô số to, bàn phím số tự bật. Nhập đúng thì vào tab Tổng quan. Nhập sai thì 4 ô rung lên, hiện "Sai mã, thử lại" và xoá trắng các ô.
-- **Nhập một lần trên mỗi máy:** máy nhớ phiên đăng nhập lâu dài. Nếu Safari xoá dữ liệu, hoặc mở trên máy khác, thì nhập lại PIN; dữ liệu vẫn còn nguyên.
-- **Cài đặt** có thêm "Khoá máy này" (đăng xuất, lần mở sau phải nhập PIN) và "Đổi PIN" (phải nhập PIN cũ trước).
-- **Cách làm:** dùng một tài khoản Firebase Auth email/mật khẩu duy nhất, tạo sẵn. App ghép PIN với một chuỗi cố định để tạo mật khẩu, vì Firebase yêu cầu mật khẩu ≥ 6 ký tự. Người dùng chỉ thấy 4 số. Có thể khoá màn PIN 30 giây sau 5 lần sai liên tiếp, bên cạnh cơ chế chặn đoán mật khẩu sẵn có của Firebase.
-- **Firestore Rules:** chỉ `request.auth.uid` của tài khoản quán mới được đọc và ghi. Dữ liệu ghi vào phải đúng kiểu (ví dụ số tiền là số nguyên ≥ 0). Mọi truy cập khác bị từ chối.
-- **App Check** (reCAPTCHA Enterprise) bật cho Firestore và Firebase AI Logic, để không ai dùng ké hạn mức Gemini.
-- **Giới hạn đã chấp nhận:** PIN 4 số chỉ có 10.000 tổ hợp. Mức này đủ để chặn người lạ tình cờ mở được link, nhưng không đủ cho dữ liệu nhạy cảm cao. Trang được chặn không cho công cụ tìm kiếm lập chỉ mục (`noindex`).
+- **Không có PIN, mật khẩu hay đăng nhập.** Mở link là dùng được ngay, trên bất kỳ máy nào.
+- Ở chế độ ngầm, app dùng **Firebase Anonymous Auth**. Người dùng không thấy bước này. Mục đích là để Rules chỉ chấp nhận request có `request.auth != null`.
+- **App Check** (reCAPTCHA Enterprise) được bật cho Firestore và Firebase AI Logic. Chỉ trang web của app mới đọc, ghi dữ liệu và gọi được Gemini. Script hay công cụ bên ngoài bị chặn, nên không ai dùng ké được hạn mức Gemini.
+- **Firestore Rules:** chỉ cho phép ghi đúng collection của app, đúng kiểu dữ liệu (số tiền là số nguyên ≥ 0, số lượng ≥ 0), và có giới hạn độ dài chuỗi.
+- **Rủi ro đã chấp nhận:** ai có link đều xem và sửa được doanh thu và kho của quán. Cách giảm rủi ro:
+  - dùng link khó đoán (tên project Firebase có hậu tố ngẫu nhiên);
+  - không đăng link lên mạng;
+  - chặn công cụ tìm kiếm bằng `noindex` và `robots.txt`.
+- **Có thể thêm sau** (ngoài phạm vi v1): PIN 4 số nhập một lần trên mỗi máy, hoặc Face ID bằng passkey.
 
 ## 11. Giao diện
 
@@ -191,7 +196,7 @@ Repo để **public**, nên không có bí mật nào nằm trong code. Cấu h�
 
 | ID | Tiêu chí |
 |---|---|
-| AC-01 | Lần đầu mở link: hiện màn PIN 4 số. Nhập đúng thì vào tab Tổng quan; nhập sai thì báo lỗi và không thấy dữ liệu. Đóng rồi mở lại Safari: vào thẳng, không hỏi PIN. Dùng "Khoá máy này" thì lần sau phải nhập PIN lại. |
+| AC-01 | Mở link trên iPhone 12 thì vào thẳng tab Tổng quan. Không có màn mật khẩu, PIN hay đăng nhập. |
 | AC-02 | Có thanh 4 tab Tổng quan / Tiền / Kho / Nhập hàng. Mỗi tab chỉ hiện chức năng của tab đó. |
 | AC-03 | Trên iPhone 12 (390 px): không có thanh cuộn ngang, chữ nội dung ≥ 16 px, nút ≥ 44 px. |
 | AC-04 | Thêm, sửa, ẩn được món (tên, nhóm, đơn vị, quy cách, mức tối thiểu, giá bán, đếm theo ngày/tuần). Tạo được nhóm mới. |
@@ -208,10 +213,9 @@ Repo để **public**, nên không có bí mật nào nằm trong code. Cấu h�
 | AC-15 | Món có tồn ≤ mức tối thiểu hiện đỏ và nằm đầu danh sách. Tab Kho có huy hiệu số món đỏ. |
 | AC-16 | Dashboard Hôm nay / Tuần / Tháng hiện đúng các thẻ số và biểu đồ ở mục 9. Số liệu khớp với sổ Tiền. |
 | AC-17 | Kỳ không có dữ liệu hiện trạng thái trống có hướng dẫn, không hiện biểu đồ rỗng hay số NaN. |
-| AC-18 | Chưa nhập PIN, hoặc gọi Firestore / Gemini mà không có App Check token hợp lệ (script ngoài), thì bị từ chối. Ghi dữ liệu sai kiểu (số tiền âm, tồn không phải số) thì bị Rules từ chối (có test bằng Emulator). |
-| AC-19 | Xoá lịch sử Safari, hoặc mở link từ một máy khác, rồi nhập đúng PIN: vẫn thấy đúng dữ liệu đó. |
-| AC-23 | Tab Nhập hàng có nút tròn ＋. Bấm vào, chọn món "Dừa", nhập số lượng 10 trái, đơn giá 12.000 đ, rồi Xác nhận. Kết quả: kho Dừa tăng 10, có lần nhập mang nhãn "Nhập tay", và có khoản chi "Nhập hàng" 120.000 đ trong ngày. |
-| AC-22 | Đổi PIN trong Cài đặt: phải nhập PIN cũ đúng mới đổi được. Sau khi đổi, PIN cũ không vào được nữa. Sai 5 lần liên tiếp thì màn PIN bị khoá 30 giây. |
+| AC-18 | Gọi Firestore hoặc Gemini mà không có App Check token hợp lệ (script ngoài) thì bị từ chối. Ghi dữ liệu sai kiểu (số tiền âm, số lượng không phải số) thì bị Rules từ chối (có test bằng Emulator). |
+| AC-19 | Xoá lịch sử Safari rồi mở lại link, hoặc mở link từ một máy khác: vẫn thấy đúng dữ liệu đó. |
+| AC-23 | Bấm nút tròn ＋ ở tab Nhập hàng, thêm hai dòng "Dừa 10 trái" và "Cam 20 trái", nhập tổng tiền 320.000 đ rồi Xác nhận. Kết quả: kho Dừa +10, Cam +20; có lần nhập nhãn "Nhập tay" và khoản chi "Nhập hàng" 320.000 đ trong ngày; giá nhập gần nhất của Dừa và Cam không đổi. Màn này không có ô đơn giá. |
 | AC-21 | Đổi mức đỏ hoặc cam của một món, hệ số cam, số ngày N, ngưỡng lệch doanh thu trong Cài đặt thì màu cảnh báo và cảnh báo lệch cập nhật ngay theo giá trị mới. Sửa ngưỡng hàng loạt theo nhóm thì áp dụng cho mọi món trong nhóm. |
 | AC-20 | Chạy trên Firebase gói Spark, không gắn thẻ. Có link web công khai, mở được trên iPhone 12. |
 
@@ -225,5 +229,5 @@ Thư viện biểu đồ, cấu trúc thư mục, tên collection trên Firestor
 - Danh sách loại chi ở mục 7.4.
 - Các giá trị mặc định của ngưỡng (người dùng đổi được): hệ số cam 1,5; còn đủ ≤ 2 ngày; tính trung bình bán trên 14 ngày; cảnh báo lệch doanh thu 15%.
 - Giữ toàn bộ dữ liệu, dashboard hiển thị 12 tháng.
-- PIN 4 số nhập một lần trên mỗi máy (chủ dự án yêu cầu PIN 4 số). Claude đề xuất: nhớ phiên lâu dài, khoá màn PIN 30 giây sau 5 lần sai, có "Khoá máy này" và "Đổi PIN".
+- Không có mật khẩu (phương án C, chủ dự án chốt). Bảo vệ ngầm bằng Anonymous Auth, App Check và Rules kiểm tra kiểu dữ liệu, chấp nhận rủi ro ai có link đều dùng được.
 - Giao diện sáng: chủ dự án đã đồng ý.

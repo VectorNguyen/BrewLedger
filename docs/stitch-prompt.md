@@ -17,7 +17,7 @@ Mobile web app "Cà Phê 007" for a small Vietnamese family café that sells cof
 
 **Screens**
 
-1. **Nhập mã PIN**: logo mark + "Cà Phê 007", subtitle "Nhập mã 4 số để mở sổ", 4 large PIN boxes, a big numeric keypad. Error state: boxes shake red, "Sai mã, thử lại".
+1. ~~**Nhập mã PIN**~~ (removed in spec v1.4: no password, option C)
 2. **Tổng quan** (dashboard): segmented control "Hôm nay | Tuần | Tháng" with ‹ › period arrows. Three KPI cards: Thu 2.450.000 đ, Chi 600.000 đ, Lời 1.850.000 đ ▲12% so với hôm qua. Stacked bar chart by day (tiền mặt / chuyển khoản). Cumulative line "Tháng này vs tháng trước". Horizontal bars "Chi vào đâu" (Nhập hàng, Mặt bằng, Điện nước). Card "Ước tính bán ra" with a warning "Lệch 18% so với tiền thu". Card "Sắp hết hàng" listing 3 red/orange items with a link "Xem kho".
 3. **Tiền**: date selector "Hôm nay, 04/12" with ‹ ›. Big inputs: Tiền mặt, Chuyển khoản. Section "Khoản chi" with rows (Đá viên 30.000 đ · Nguyên liệu lặt vặt, Nhập hàng 450.000 đ · từ hoá đơn) and a "+ Thêm khoản chi" button. A sticky summary: Thu / Chi / Lời. Below that, "Sổ theo ngày": a list of days with thu, chi, lời.
 4. **Kho**: search bar, category chips (Tất cả, Bánh bao, Trái cây, Cà phê, Khác). A list of items sorted red first. Each row: name, "còn 3 cái", status chip (Sắp hết / Nên nhập / Đủ), and the thresholds "Đỏ ≤ 5 · Cam ≤ 10". Primary button "Đếm kho". Secondary "+ Thêm món".
@@ -25,6 +25,8 @@ Mobile web app "Cà Phê 007" for a small Vietnamese family café that sells cof
 6. **Đếm kho**: the title "Đếm kho · 04/12", items with large −/+ steppers and the current number, the difference vs the system shown in small text ("hệ thống: 30 → bán ~27"), sticky button "Lưu số đếm".
 7. **Nhập hàng**: a large camera card "Chụp hoá đơn" with a secondary "Chọn ảnh có sẵn", a hint "Ảnh chỉ dùng để đọc, không lưu lại". Below: "Lần nhập gần đây" (date, supplier, total, number of lines).
 8. **Soát hoá đơn**: an AI result header "Đã đọc 5 dòng · Tổng 1.240.000 đ". Lines: "BB trứng muối → Bánh bao trứng muối · 5 bịch × 4 = +20 cái · 9.000 đ/cái"; a new item line with a "Món mới" chip and dropdowns for nhóm/đơn vị; one line highlighted yellow "AI chưa chắc, kiểm tra lại". A warning if the line totals differ from the receipt total. Sticky buttons "Huỷ" and "Xác nhận nhập kho".
-9. **Cài đặt**: sections "Ngưỡng cảnh báo" (Hệ số mức cam 1,5; Báo khi còn đủ ≤ 2 ngày [toggle]; Tính trung bình trên 14 ngày; Cảnh báo lệch doanh thu 15% [toggle]); "Ngưỡng theo nhóm" (Trái cây ×2 for the hot season); "Danh mục" (Nhóm món, Loại chi); "Bảo mật" (Đổi PIN, Khoá máy này).
+9. **Cài đặt**: sections "Ngưỡng cảnh báo" (Hệ số mức cam 1,5; Báo khi còn đủ ≤ 2 ngày [toggle]; Tính trung bình trên 14 ngày; Cảnh báo lệch doanh thu 15% [toggle]); "Ngưỡng theo nhóm" (Trái cây ×2 for the hot season); "Danh mục" (Nhóm món, Loại chi).
+
+10. **Nhập hàng không hoá đơn** (opened from the round ＋ button on the Nhập hàng tab): Ngày, Nơi mua (optional), line cards with only item picker + Số lượng + Đơn vị (no unit price), "＋ Thêm dòng", one big field "Tổng tiền cả đơn", buttons "Huỷ" / "Xác nhận nhập kho".
 
 Also show the empty states: "Chưa ghi tiền hôm nay → Ghi ngay" on Tổng quan, and "Chưa có món nào → Thêm món đầu tiên" on Kho.
