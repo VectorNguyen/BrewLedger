@@ -1,4 +1,4 @@
-# Cà Phê 007 — Đặc tả (Spec) v1.2
+# Cà Phê 007 — Đặc tả (Spec) v1.3
 
 > Trạng thái: **chờ duyệt** · Ngày: 04/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
@@ -119,6 +119,16 @@ Giữ toàn bộ dữ liệu, không tự xoá (dữ liệu rất nhỏ so với
 5. Bấm **Xác nhận** thì trong cùng một lần ghi (transaction): tạo các món mới, cộng kho, cập nhật giá nhập, lưu lần nhập và tạo khoản chi. Bấm **Huỷ** thì không ghi gì cả.
 6. Ảnh không được lưu lại. Nếu AI lỗi hoặc không đọc được, hiện lời nhắn và nút **Nhập tay** (cùng màn soát lại nhưng các dòng để trống).
 
+### 8.1b Nhập hàng không có hoá đơn (nút ＋)
+Dùng cho hàng mua lẻ ngoài chợ không có hoá đơn, ví dụ dừa, đá, trái cây.
+- Tab Nhập hàng có một **nút tròn nhỏ ＋** (56 px, màu nâu chính), nổi ở góc dưới bên phải, nằm trên thanh tab.
+- Bấm vào thì mở màn **"Nhập hàng không hoá đơn"**, cùng dạng với màn soát lại ở 8.1 nhưng bắt đầu trống:
+  - Ngày (mặc định là hôm nay), nơi mua (không bắt buộc, ví dụ "Chợ Bến Thành").
+  - Các dòng gồm: **món** (chọn từ kho, có ô tìm nhanh, hoặc "＋ Món mới"), **số lượng**, **đơn vị** (đơn vị đếm hoặc đơn vị theo quy cách nhập), **đơn giá** hoặc **thành tiền**. Nhập một trong hai, ô còn lại tự tính.
+  - Nút "＋ Thêm dòng". Tổng tiền cập nhật ngay.
+- Bấm **Xác nhận** thì hệ thống làm đúng như 8.1 bước 5: cộng kho, cập nhật giá nhập, lưu lần nhập với nguồn = "nhập tay", và tạo khoản chi "Nhập hàng".
+- Trong lịch sử "Lần nhập gần đây", lần nhập tay có nhãn "Nhập tay" để phân biệt với lần nhập từ ảnh.
+
 ### 8.2 Ghi tiền cuối ngày (tab Tiền)
 - Chọn ngày (mặc định là hôm nay). Nhập **tiền mặt**, **chuyển khoản**, thêm hoặc bớt **khoản chi**.
 - Thu, chi và lời cập nhật ngay khi nhập.
@@ -200,6 +210,7 @@ Repo để **public**, nên không có bí mật nào nằm trong code. Cấu h�
 | AC-17 | Kỳ không có dữ liệu hiện trạng thái trống có hướng dẫn, không hiện biểu đồ rỗng hay số NaN. |
 | AC-18 | Chưa nhập PIN, hoặc gọi Firestore / Gemini mà không có App Check token hợp lệ (script ngoài), thì bị từ chối. Ghi dữ liệu sai kiểu (số tiền âm, tồn không phải số) thì bị Rules từ chối (có test bằng Emulator). |
 | AC-19 | Xoá lịch sử Safari, hoặc mở link từ một máy khác, rồi nhập đúng PIN: vẫn thấy đúng dữ liệu đó. |
+| AC-23 | Tab Nhập hàng có nút tròn ＋. Bấm vào, chọn món "Dừa", nhập số lượng 10 trái, đơn giá 12.000 đ, rồi Xác nhận. Kết quả: kho Dừa tăng 10, có lần nhập mang nhãn "Nhập tay", và có khoản chi "Nhập hàng" 120.000 đ trong ngày. |
 | AC-22 | Đổi PIN trong Cài đặt: phải nhập PIN cũ đúng mới đổi được. Sau khi đổi, PIN cũ không vào được nữa. Sai 5 lần liên tiếp thì màn PIN bị khoá 30 giây. |
 | AC-21 | Đổi mức đỏ hoặc cam của một món, hệ số cam, số ngày N, ngưỡng lệch doanh thu trong Cài đặt thì màu cảnh báo và cảnh báo lệch cập nhật ngay theo giá trị mới. Sửa ngưỡng hàng loạt theo nhóm thì áp dụng cho mọi món trong nhóm. |
 | AC-20 | Chạy trên Firebase gói Spark, không gắn thẻ. Có link web công khai, mở được trên iPhone 12. |
