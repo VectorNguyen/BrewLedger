@@ -4,151 +4,179 @@
 
 # Sổ Quán 007
 
-**Một web app thật cho quán cà phê của mẹ, xây bằng AI theo một quy trình phát triển phần mềm (SDLC) có kỷ luật.**
+**Một sản phẩm thật được xây theo Spec-Driven Development (SDD): người đóng vai Orchestrator, AI thực thi từng Issue trong một phiên sạch.**
 
-*Người quyết định, AI thực thi, mọi bước đều có bằng chứng.*
+*Spec và plan là bản đồ tổng. Skill là luật cho từng bước. Bằng chứng là điều kiện để đi tiếp.*
 
 [![CI](https://github.com/VectorNguyen/so-quan-007/actions/workflows/ci.yml/badge.svg)](https://github.com/VectorNguyen/so-quan-007/actions/workflows/ci.yml)
 
-[Quy trình gốc](docs/sdlc-workflow.md) · [Đặc tả](docs/spec.md) · [Thiết kế](docs/design-system.md) · [Kế hoạch](docs/plan.md) · [Nghiệm thu](docs/verification.md)
+[Quy trình](docs/sdlc-workflow.md) · [Spec](docs/spec.md) · [Plan](docs/plan.md) · [Design system](docs/design-system.md) · [Nghiệm thu](docs/verification.md)
 
 </div>
 
 ---
 
-## README này nói về cách làm, không phải công nghệ
+## Ý tưởng chính
 
-Viết code bằng AI giờ rất nhanh. Cái khó là giữ cho AI **làm đúng thứ mình cần**: không tự bịa yêu cầu, không quên quyết định cũ sau vài chục lượt chat, không báo "xong rồi" khi chưa chạy thử.
+Khi để AI viết code trong một cuộc chat dài, có ba thứ sớm muộn sẽ hỏng: AI **quên quyết định cũ**, **tự lấp chỗ trống bằng phỏng đoán**, và **báo xong khi chưa chạy thử**. Viết prompt hay hơn không chữa được ba bệnh này. Cách chữa là đổi vai.
 
-Dự án này là bài thực hành của mình về chuyện đó. Mình viết một **quy trình 7 giai đoạn có cổng duyệt** ([`docs/sdlc-workflow.md`](docs/sdlc-workflow.md)), gắn mỗi giai đoạn với một bộ **skill** cho AI, rồi dùng nó để xây trọn một sản phẩm cho một người dùng thật: mẹ mình, chủ quán Cà Phê 007, với chiếc iPhone 12.
+Trong dự án này mình không "chat với AI để làm app". Mình đóng vai **Orchestrator**:
 
-Kết quả là app ghi nhập hàng (chụp hoá đơn), kho, sổ tiền, sổ nợ và tổng quan doanh thu. Nhưng thứ đáng xem trong repo này là **dấu vết của quy trình**: đặc tả có mã nghiệm thu, kế hoạch từng task, 14 pull request, mỗi cái có bằng chứng chạy thử.
+1. Giữ **bản đồ tổng** trên ổ cứng: [`docs/spec.md`](docs/spec.md) (làm *gì*, *vì sao*, nghiệm thu bằng gì) và [`docs/plan.md`](docs/plan.md) (làm *thế nào*, chia thành task có giao diện rõ ràng).
+2. Cắt bản đồ thành **Issue tự đủ ngữ cảnh**, mỗi Issue trỏ về đúng mục spec, mục plan và mã nghiệm thu `AC-xx` của nó.
+3. Mở **một phiên chat sạch cho mỗi Issue**, giao kèm đúng skill cho loại việc đó. AI không cần nhớ gì ngoài những gì nằm trong file.
+4. Chỉ cho đi tiếp khi có **bằng chứng**: CI xanh, test cụ thể cho từng AC, ảnh chụp màn hình thật.
 
-## Năm nguyên tắc
+Sản phẩm làm ra là **Sổ Quán 007**, sổ ghi chép trên iPhone cho quán cà phê của mẹ mình: nhập hàng bằng ảnh hoá đơn, kho, sổ tiền, sổ nợ, tổng quan. Nhưng thứ repo này muốn cho thấy là **cách điều phối** để AI làm ra nó một cách có kiểm soát.
 
-| # | Nguyên tắc | Trong dự án này nghĩa là |
-|---|---|---|
-| 1 | **Không có spec thì không có code** | Dòng code đầu tiên chỉ được viết sau khi [`spec.md`](docs/spec.md) có bảng tiêu chí nghiệm thu `AC-01 … AC-26` và được duyệt. |
-| 2 | **File là bộ nhớ duy nhất** | Mọi quyết định đều ghi xuống `docs/`. Khi đổi ý giữa chừng, spec lên phiên bản mới (v1.2 → v1.5) trước rồi mới sửa code. AI đọc lại file, không dựa vào trí nhớ của phiên chat. |
-| 3 | **Một task, một nhánh, một PR** | 13 task trong [`plan.md`](docs/plan.md) thành 13 nhánh `task/N-…`. Mỗi PR chỉ làm đúng một việc. |
-| 4 | **Không dữ liệu giả âm thầm** | Không mock thay cho database thật. Test chạy trên **Firebase Emulator** với Rules thật và transaction thật. |
-| 5 | **Bằng chứng thay cho lời hứa** | Không có "chắc là chạy". Mỗi PR phải xanh CI, có ảnh chụp màn hình 390 px, và bảng AC tương ứng được đánh dấu bằng test cụ thể. |
-
-## Bảy giai đoạn và các cổng duyệt
+## Mô hình vận hành
 
 ```mermaid
-flowchart LR
-  P1["1 · Discovery & Spec<br/><i>brainstorming</i>"] -->|duyệt spec| P2["2 · UI/UX Design<br/><i>ui-ux-pro-max · Stitch</i>"]
-  P2 -->|duyệt giao diện| P3["3 · Technical Plan<br/><i>writing-plans · ponytail</i>"]
-  P3 -->|duyệt plan| P4["4 · Backlog<br/><i>gh CLI</i>"]
-  P4 --> P5["5 · Execution & TDD<br/><i>ponytail · TDD</i>"]
-  P5 --> P6["6 · Verification<br/><i>Playwright · emulator</i>"]
-  P6 -->|merge PR| P5
-  P6 --> P7["7 · Review & Ship"]
-  P7 -->|người dùng thật| P1
+flowchart TB
+  subgraph O["👤 Orchestrator (người)"]
+    MAP[("Bản đồ tổng<br/>spec.md · plan.md<br/>design-system.md")]
+    GATE{"Cổng duyệt<br/>đủ bằng chứng?"}
+  end
+  MAP -- "cắt thành Issue<br/>(AC + mục plan + file)" --> ISSUE["Issue #N<br/>tự đủ ngữ cảnh"]
+  ISSUE -- "mở phiên chat sạch<br/>+ prompt chuẩn + skill" --> S["🤖 Phiên AI cho Issue #N<br/>ponytail · TDD · verification"]
+  S -- "nhánh + PR<br/>test, CI, ảnh chụp" --> GATE
+  GATE -- "đạt → merge,<br/>đóng Issue" --> MAP
+  GATE -- "chưa đạt" --> S
+  NEW["Yêu cầu mới /<br/>phản hồi người dùng"] -- "brainstorming<br/>→ spec v+1" --> MAP
 ```
 
-| Giai đoạn | Skill / công cụ | Đầu ra trong repo | Cổng duyệt (người quyết) |
-|---|---|---|---|
-| **1. Discovery & Spec** | `brainstorming` | [`docs/spec.md`](docs/spec.md): luồng, dữ liệu, 26 tiêu chí AC | Trả lời từng câu hỏi lựa chọn, duyệt spec |
-| **2. UI/UX Design** | `ui-ux-pro-max`, Google Stitch (qua MCP) | [`docs/design-system.md`](docs/design-system.md), [`docs/stitch-prompt.md`](docs/stitch-prompt.md), 13 màn trên Stitch | Duyệt màu, chữ, bố cục |
-| **3. Technical Plan** | `writing-plans`, `ponytail` | [`docs/plan.md`](docs/plan.md): 13 task, mỗi task có AC, file, interface, test và bằng chứng | Duyệt kế hoạch trước khi code |
-| **4. Backlog** | `gh` CLI | *Đã gộp vào PR* (xem phần [Điều chỉnh](#những-chỗ-mình-điều-chỉnh-so-với-quy-trình-gốc)) | — |
-| **5. Execution & TDD** | `ponytail`, test-driven development | 13 nhánh `task/*`, test viết cùng lúc với code | Merge PR |
-| **6. Verification** | Playwright, Firebase Emulator, `dataviz` | CI 3 job + ảnh chụp từng màn + [`docs/verification.md`](docs/verification.md) | Không merge khi CI đỏ |
-| **7. Review & Ship** | Firebase Hosting, App Check | Workflow deploy, script kiểm tra production | Nghiệm thu trên iPhone của mẹ |
+Ba luật giữ cho mô hình này chạy:
 
-## Từng giai đoạn đã diễn ra thế nào
+| Luật | Vì sao |
+|---|---|
+| **Bản đồ đổi trước, code đổi sau.** Yêu cầu mới luôn đi vào `spec.md` thành một phiên bản mới, rồi `plan.md` thêm task, rồi mới có Issue. | Phiên AI sau đọc file, không đọc lịch sử chat. Quyết định nào không có trong file thì coi như chưa có. |
+| **Một Issue, một phiên sạch, một PR.** | Context window luôn gọn; AI không mang theo giả định của việc trước; mỗi PR review được độc lập. |
+| **Không bằng chứng, không đi tiếp.** | "Chắc là chạy" không phải trạng thái. Chỉ có *xanh* hoặc *đỏ*. |
 
-### 1. Discovery & Spec: hỏi từng câu, không đoán
+### Ai quyết định cái gì
 
-Skill `brainstorming` buộc AI **hỏi từng câu một, kèm 2–3 phương án và đánh đổi**, thay vì tự đoán rồi viết luôn. Vài quyết định quan trọng đến từ những câu hỏi đó:
+| Orchestrator (người) quyết | AI (trong phiên của Issue) quyết |
+|---|---|
+| Sản phẩm phục vụ ai, để làm gì, thế nào là thất bại | Cách hiện thực nhỏ nhất thoả mãn test |
+| Chọn giữa các phương án AI đưa ra (có đánh đổi) | Tên biến, cấu trúc hàm bên trong một file |
+| Duyệt spec, design, plan; merge hay không | Sửa lỗi mà test hoặc ảnh chụp chỉ ra |
+| Mọi thứ đụng tới bí mật: khoá, đăng nhập, quyền repo, deploy | Gợi ý bước tiếp theo, kèm rủi ro |
 
-- **Đăng nhập:** mật khẩu 4 số hay bỏ hẳn? → Chọn **không đăng nhập** (mẹ không nhớ mật khẩu). Rủi ro "ai có link đều vào được" được ghi rõ trong spec và giảm bằng App Check, Firestore Rules và `noindex`.
-- **Ảnh hoá đơn:** có lưu không? → **Không lưu**, chỉ đọc rồi bỏ. Sau này có cả một test tự động để chứng minh điều đó.
-- **Nhập hàng không có hoá đơn:** ghi giá từng món hay chỉ tổng? → **Chỉ số lượng và tổng tiền**, đúng cách mẹ mua ở chợ.
-- **Backend:** Supabase đã hết slot miễn phí → chuyển sang **Firebase gói Spark**, ghi vào spec cùng lý do.
+## Bảy giai đoạn, mỗi giai đoạn một bộ skill được chọn có chủ đích
 
-### 2. UI/UX Design: hệ thống trước, màn hình sau
+Quy trình đầy đủ cùng prompt chuẩn cho từng bước nằm ở [`docs/sdlc-workflow.md`](docs/sdlc-workflow.md).
 
-`ui-ux-pro-max` dựng design system trước: màu theo ý nghĩa (đỏ = sắp hết, cam = nên nhập), chữ ≥ 16 px, nút ≥ 44 px, trạng thái luôn có biểu tượng kèm chữ. Sau đó mới tạo 13 màn hình trên Google Stitch qua MCP. Khi tới phần biểu đồ, skill `dataviz` chạy bộ kiểm tra màu cho người mù màu và **bắt được một màu xanh không đạt**, nên màu đó đã được đổi trong design system.
+| Giai đoạn | Skill | Vì sao chọn skill này | Đầu ra | Cổng duyệt |
+|---|---|---|---|---|
+| **1. Discovery & Spec** | `brainstorming` | Có **hard gate**: không được viết code trước khi spec được duyệt. Buộc AI hỏi **từng câu một** và đưa 2–3 phương án có đánh đổi thay vì tự đoán. | [`spec.md`](docs/spec.md) với 26 tiêu chí `AC-xx` | Duyệt từng lựa chọn, duyệt spec |
+| **2. UI/UX Design** | `ui-ux-pro-max` + Google Stitch | Ưu tiên theo thứ tự cố định: **khả năng tiếp cận → chạm → hiệu năng → …**, đúng thứ người lớn tuổi cần. Design system trước, màn hình sau. | [`design-system.md`](docs/design-system.md), 13 màn Stitch | Duyệt màu, chữ, bố cục, 5 trạng thái UI |
+| **3. Technical Plan** | `writing-plans` + `ponytail` | Viết plan **cho một người chưa từng thấy dự án**, nên mỗi task là một gói giao việc tự đủ. `ponytail` cắt mọi thứ không cần. | [`plan.md`](docs/plan.md): 13 task | Duyệt kiến trúc, dữ liệu, quyết định còn thiếu |
+| **4. Backlog** | `gh` CLI | Biến mỗi task thành Issue có AC, phụ thuộc và checklist bằng chứng. | Issue / PR có mô tả chuẩn | Duyệt bản nháp trước khi tạo |
+| **5. Execution** | `ponytail` + TDD | **Thay đổi nhỏ nhất mà đủ**, nhưng **không bao giờ cắt** validation, bảo mật, khả năng tiếp cận. Test viết cùng code. | 1 nhánh + 1 PR mỗi Issue | Test xanh mới commit |
+| **6. Verification** | `verification-before-completion`, Playwright, emulator | **Cấm báo xong bằng lời.** Chạy trình duyệt thật ở 390 px trên database giả lập thật. | CI 3 job, ảnh chụp, [`verification.md`](docs/verification.md) | Đối chiếu đủ AC |
+| **7. Review & Ship** | review + deploy | Rà trùng lặp, bảo mật, bí mật; đối chiếu bảng AC lần cuối. | Workflow deploy, script kiểm tra production | Nghiệm thu trên iPhone thật |
 
-### 3. Technical Plan: kế hoạch mà người khác cũng làm theo được
+## Áp dụng skill có tính toán
 
-`writing-plans` viết kế hoạch như thể người thực hiện chưa từng thấy dự án. Mỗi task ghi: tiêu chí AC liên quan, file tạo/sửa, chữ ký hàm, **test cụ thể với con số cụ thể** (ví dụ `estimateSold(30, 20, 10) === 40`), và bằng chứng phải nộp. `ponytail` giữ mọi thứ ở mức tối thiểu đủ dùng: không thư viện thừa, không tầng trừu tượng thừa.
+Skill không phải để "AI giỏi hơn". Mỗi skill là **một bộ luật cụ thể** áp lên AI ở đúng một loại việc. Dưới đây là luật nào đã thực sự định hình dự án.
 
-### 4–6. Vòng lặp của một task
+### `brainstorming`: tìm điều người dùng thật sự cần
+
+- **Hỏi một câu mỗi lần, kèm phương án và đánh đổi.** Ví dụ câu hỏi về đăng nhập: đặt mật khẩu 4 số hay bỏ hẳn? Chọn **không đăng nhập** (mẹ không nhớ mật khẩu), và rủi ro "ai có link đều vào được" được ghi thẳng vào spec cùng các lớp giảm thiểu (App Check, Firestore Rules, `noindex`).
+- **Không mở lại điều đã quyết.** Khi thêm Sổ nợ giữa chừng, AI chỉ hỏi đúng hai chỗ còn mở: tiền trả nợ có bị tính hai lần vào doanh thu không, và đặt sổ nợ ở đâu.
+- **Hard gate.** Spec lên v1.2 → v1.5 qua bốn lần đổi ý; lần nào spec cũng được cập nhật và duyệt trước khi có code mới.
+
+### `ui-ux-pro-max`: thiết kế theo thứ tự ưu tiên
+
+- **Khả năng tiếp cận và vùng chạm đứng đầu:** chữ ≥ 16 px, nút ≥ 44 px, trạng thái luôn có biểu tượng kèm chữ, không chỉ dựa vào màu.
+- **Design system là nguồn duy nhất:** màu đặt theo ý nghĩa (`danger` = sắp hết, `warning` = nên nhập) thành token, component không dùng mã màu trần.
+- **Không cuộn ngang ở 390 px** trở thành một bài test tự động chạy trên mọi màn hình.
+- Phần biểu đồ có thêm skill `dataviz` chạy bộ kiểm tra màu cho người mù màu. Nó **bắt được một màu không đạt**, và design system được sửa theo.
+
+### `writing-plans`: biến plan thành gói giao việc cho phiên sạch
+
+Đây là skill làm cho mô hình "một Issue một phiên sạch" khả thi. Mỗi task trong [`plan.md`](docs/plan.md) có:
+
+- **AC liên quan và file sẽ tạo/sửa**, để phiên AI biết phạm vi.
+- **Khối Interfaces** (dùng gì từ task trước, cung cấp gì cho task sau), để phiên sau không phải đoán tên hàm của phiên trước.
+- **Test với con số cụ thể lấy từ spec**, ví dụ `estimateSold(30, 20, 10) === 40`, `dayKey(2026-12-04T17:30Z) === "2026-12-05"`.
+- **Review Focus**: năm loại đầu vào spec không nói tới nhưng dễ làm người dùng vấp (dán `1.650.000 đ`, ghi lúc 00:30, bấm Xác nhận hai lần…), mỗi cái được gắn một test.
+- **Bằng chứng phải nộp** khi đóng task.
+
+### `ponytail`: nhỏ nhất mà đủ
+
+- **Dùng thứ đã có trước khi thêm mới.** Phần AI đọc hoá đơn tái dùng hàm khớp tên và quy đổi đơn vị đã viết cho kho; nhập tay tái dùng đúng transaction của nhập bằng ảnh.
+- **Không thêm thư viện cho vài dòng code**, không tầng trừu tượng "để sau dùng".
+- **Không bao giờ cắt**: validation ở ranh giới tin cậy (Firestore Rules kiểm từng trường), xử lý lỗi chống mất dữ liệu, bảo mật, khả năng tiếp cận.
+
+## Gói giao việc cho một phiên sạch
+
+Một Issue được giao cho phiên AI mới bằng prompt chuẩn của Phase 5. Phiên đó không cần biết gì ngoài những file được trỏ tới:
 
 ```text
-nhánh task/N  →  viết test theo plan  →  code tối thiểu cho test xanh
-   →  lint · typecheck · unit/component test · build           (job check)
-   →  Firestore Rules + transaction trên emulator               (job rules)
-   →  Playwright 390 × 844, Chromium + WebKit, chụp màn hình    (job e2e)
-   →  AI tự xem ảnh chụp, sửa chỗ xấu  →  PR có mô tả + bằng chứng  →  người merge
+Dùng skill executing-plans, ponytail và test-driven-development.
+Triển khai Issue #9 (Task 9: đọc hoá đơn bằng AI) bám sát docs/plan.md và docs/spec.md.
+AC: AC-05 … AC-11. Interfaces: dùng toBase, matchItem (Task 3), applyPurchase (Task 4).
+1. Audit trước khi tạo: tái dùng file, hook, service có sẵn; không tạo file trùng.
+2. Viết test cùng code, gồm các trường hợp trong Review Focus.
+3. Không dùng dữ liệu giả thay cho database thật.
+Chạy toàn bộ test và build trước khi báo cáo; báo cáo kèm bảng AC và bằng chứng.
 ```
 
-Vòng lặp này bắt được những lỗi mà đọc code không thấy:
+Phiên kết thúc khi PR có đủ ba job CI xanh và bảng AC được đánh dấu. Orchestrator đọc bằng chứng, merge, rồi mở phiên mới cho Issue tiếp theo.
 
-| Bằng chứng | Lỗi bắt được | Sửa |
+## Bằng chứng đã bắt được gì
+
+Cổng "không bằng chứng, không đi tiếp" bắt được những lỗi mà đọc code không thấy:
+
+| Bằng chứng | Lỗi bắt được | Cách sửa |
 |---|---|---|
-| e2e trên emulator | Chụp hoá đơn ngay khi vừa mở tab thì AI nhận **danh sách món rỗng** (dữ liệu chưa tải xong) | Khoá nút chụp tới khi tải xong |
-| Ảnh chụp màn hình | Biểu đồ **trống** vì ảnh được chụp giữa lúc đang chạy hiệu ứng; thẻ số **bị cắt** ở 390 px | Tắt hiệu ứng, đổi bố cục thẻ |
-| Ảnh chụp màn hình | Thông báo **đè lên nút ＋**; tên loại chi bị **lặp hai lần** | Sửa vị trí, sửa hiển thị |
-| Test emulator | Bấm "Xác nhận" hai lần cùng lúc phải chỉ cộng kho **một lần** | Transaction + khoá chống trùng do client sinh ra |
-| Bộ kiểm tra màu | Màu "chuyển khoản" gần như xám với người mù màu | Đổi màu, cập nhật design system |
+| E2E trên database giả lập | Chụp hoá đơn ngay khi vừa mở tab, AI nhận **danh sách món rỗng** vì dữ liệu chưa tải xong | Khoá nút chụp tới khi tải xong |
+| Ảnh chụp 390 px | Biểu đồ **trống** vì ảnh chụp giữa lúc hiệu ứng đang chạy; thẻ số **bị cắt** | Tắt hiệu ứng, đổi bố cục thẻ |
+| Ảnh chụp 390 px | Thông báo **đè lên nút ＋**; tên loại chi **lặp hai lần** | Sửa vị trí và hiển thị |
+| Test transaction | Bấm Xác nhận **hai lần cùng lúc** phải chỉ cộng kho một lần | Transaction + khoá chống trùng do client sinh ra |
+| Kiểm tra màu | Màu "chuyển khoản" gần như xám với người mù màu | Đổi màu trong design system |
 
-### 7. Review & Ship
+## Bản đồ thay đổi theo yêu cầu
 
-Phần ship đã sẵn sàng: script deploy, workflow tự deploy khi CI xanh, script kiểm tra production (trang có lên không, dữ liệu có bị chặn khi không có App Check không), và danh sách nghiệm thu thủ công trên iPhone trong [`docs/verification.md`](docs/verification.md).
-
-## Khi yêu cầu thay đổi giữa chừng
-
-Yêu cầu mới không đi thẳng vào code. Nó đi qua spec trước, như một PR riêng.
-
-| Phiên bản spec | Thay đổi | Lý do |
+| Spec | Thay đổi | Đi qua |
 |---|---|---|
-| v1.2 | Bản đầu được duyệt | — |
-| v1.3 | Thêm nút ＋ nhập hàng không hoá đơn (AC-23) | Nhiều hàng mua ở chợ không có hoá đơn |
-| v1.4 | Bỏ mật khẩu; nhập tay chỉ ghi số lượng + tổng | Chủ dự án chốt phương án C |
-| v1.5 | Thêm **Sổ nợ** (AC-24 → 26), tab thứ 5 | Mẹ hay bán thiếu cho khách quen |
-
-Với Sổ nợ, AI hỏi lại hai câu trước khi viết spec: tiền trả nợ có bị tính hai lần vào doanh thu không, và đặt sổ nợ ở đâu. Câu trả lời được ghi vào spec, plan thêm Task 13, rồi mới tới code.
+| v1.2 | Bản đầu được duyệt | `brainstorming` |
+| v1.3 | Nút ＋ nhập hàng không hoá đơn (AC-23) | Cập nhật spec → plan → task |
+| v1.4 | Bỏ mật khẩu; nhập tay chỉ ghi số lượng + tổng | Cập nhật spec |
+| v1.5 | Sổ nợ, tab thứ 5 (AC-24 → 26) | `brainstorming` (2 câu hỏi) → spec → plan thêm Task 13 → Issue |
 
 ## Con số
 
 | | |
 |---|---|
-| Thời gian từ spec đầu tiên tới bản sẵn sàng deploy | khoảng 15 giờ (04/12 22:55 → 05/12 13:22) |
-| Pull request | 14, mỗi PR đều xanh CI trước khi merge |
-| Task theo plan | 13 |
-| Tiêu chí nghiệm thu | 26 (đối chiếu trong [`verification.md`](docs/verification.md)) |
-| Test | 176 unit/component · 32 Firestore Rules · 27 lớp dữ liệu trên emulator · 17 luồng e2e × 2 trình duyệt |
+| Từ spec đầu tiên tới bản sẵn sàng deploy | khoảng 15 giờ |
+| Task / PR | 13 task, 14 PR, PR nào cũng xanh CI trước khi merge |
+| Tiêu chí nghiệm thu | 26, đối chiếu trong [`verification.md`](docs/verification.md) |
+| Test | 176 unit/component · 32 Firestore Rules · 27 lớp dữ liệu · 17 luồng e2e × 2 trình duyệt |
 
-## Những chỗ mình điều chỉnh so với quy trình gốc
+## Ghi chú trung thực về lần chạy đầu
 
-Quy trình là khung, không phải luật cứng. Những chỗ làm khác đều có lý do:
+- **Issue và phiên chat:** ở lần xây đầu tiên, các task chạy nối tiếp trong một phiên dài thay vì mỗi Issue một phiên, và Phase 4 được gộp vào mô tả PR. Mô hình vẫn đứng được vì plan đã được viết như gói giao việc tự đủ: mỗi task đọc lại file, không dựa vào lịch sử chat. Từ vòng sau, mỗi Issue là một phiên sạch đúng như mô hình.
+- **Stack:** quy trình gốc dùng Supabase/Vercel; Supabase hết slot miễn phí nên dự án chuyển sang Firebase gói Spark. Quyết định này được ghi vào spec trước khi code.
+- **Ranh giới của AI:** khoá service account, đăng nhập Firebase, quyền repo và nút merge luôn do người làm.
 
-- **Phase 4 (GitHub Issues) được gộp vào PR.** Với một người làm, một PR có mô tả đầy đủ (mục tiêu, AC, bằng chứng) đã làm đúng vai trò của issue mà không phải quản lý thêm một danh sách.
-- **"Một phiên chat cho mỗi issue" được thay bằng "file là bộ nhớ".** Vì spec và plan đủ chi tiết, AI đọc lại file ở đầu mỗi task là đủ ngữ cảnh.
-- **Stack đổi từ Supabase/Vercel sang Firebase.** Supabase hết slot miễn phí; Firebase Spark có sẵn AI (Gemini) và Hosting miễn phí.
-- **AI không được đụng vào bí mật.** Khoá service account, đăng nhập Firebase, đổi tên repo, bấm merge: những việc đó do người làm. AI chuẩn bị sẵn và hướng dẫn từng bước.
+## Bài học: spec đúng chưa chắc là sản phẩm đúng
 
-## Bài học lớn nhất: quy trình đúng vẫn có thể ra sản phẩm sai
+Mẹ dùng thử và nói app **hơi khó xài, nhiều thao tác**. Cả 26 tiêu chí đều có bằng chứng, nhưng spec được viết từ cách *mình* nghĩ mẹ sẽ dùng, chưa từ việc *quan sát* mẹ bán hàng.
 
-Khi cho mẹ dùng thử, mẹ nói app **hơi khó xài và nhiều thao tác**. Mẹ lớn tuổi, ít dùng công nghệ, và không muốn ngồi nhập liệu.
+Trong mô hình SDD, phản hồi này không đi thẳng vào code. Nó đi vào **Phase 1** như mọi yêu cầu khác:
 
-Quy trình đảm bảo app **đúng với spec**: 26/26 tiêu chí có bằng chứng. Nhưng spec được viết từ cách *mình* nghĩ mẹ sẽ dùng, chưa từ việc *quan sát* mẹ bán hàng. Vòng tiếp theo vì thế quay lại **Phase 1** với người dùng thật ngay từ đầu:
+- [ ] Quan sát mẹ bán một buổi; `brainstorming` với người dùng thật
+- [ ] Spec v2.0: màn hình chính chỉ còn vài nút to, ghi bằng giọng nói
+- [ ] Plan v2.0, mỗi task một Issue, mỗi Issue một phiên sạch
+- [ ] Thước đo: mẹ tự mở app mỗi ngày trong 2 tuần
 
-- [ ] Quan sát mẹ bán một buổi, tìm 1–2 việc mẹ hay quên nhất
-- [ ] Spec v2.0: màn hình chính chỉ còn vài nút to, ưu tiên ghi bằng giọng nói
-- [ ] Phần nhập kho, đếm kho, biểu đồ chuyển sang chế độ cho con (người quản lý)
-- [ ] Thước đo: mẹ có tự mở app mỗi ngày trong 2 tuần không
+## Dùng lại cách làm này
 
-## Dùng lại quy trình này
-
-1. Đọc [`docs/sdlc-workflow.md`](docs/sdlc-workflow.md). Mỗi giai đoạn có sẵn một prompt chuẩn.
-2. Cài các skill tương ứng cho trợ lý AI của bạn: `brainstorming`, `ui-ux-pro-max`, `writing-plans`, `ponytail` (cùng nhóm skill kiểm thử, review).
-3. Bắt đầu bằng: *"Chạy Phase 1 theo SDLC Workflow cho dự án …"* và đừng cho AI viết code trước khi bạn duyệt spec.
+1. Lấy [`docs/sdlc-workflow.md`](docs/sdlc-workflow.md) làm quy trình, kèm 7 prompt chuẩn.
+2. Cài các skill: `brainstorming`, `ui-ux-pro-max`, `writing-plans`, `ponytail`, cùng nhóm skill kiểm thử và review.
+3. Đóng vai Orchestrator: bắt đầu bằng *"Chạy Phase 1 theo SDLC Workflow cho dự án …"*, giữ spec và plan trên ổ cứng, và mở một phiên sạch cho mỗi Issue.
 
 ---
 
