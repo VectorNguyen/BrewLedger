@@ -1,6 +1,7 @@
 // Evidence at iPhone 12 size (390×844), against the Firebase emulators.
 import { expect, test } from "@playwright/test";
-import { clearDb, seedShop } from "./emulator";
+import { clearDb, seedHistory, seedShop } from "./emulator";
+import { addDays, dayKey } from "../src/lib/dates";
 
 test.describe.configure({ mode: "serial" });
 
@@ -206,4 +207,30 @@ test("AC-23: ＋ → Dừa 10 + Cam 20, tổng 320.000 → kho tăng, lịch s�
   await expect(page.getByRole("button", { name: /Cam sành/ })).toContainText(`còn ${cam0 + 20} trái`);
   await page.goto("/tien");
   await expect(page.getByRole("list", { name: "Khoản chi" })).toContainText("320.000 đ");
+});
+
+test("Tổng quan: today / week / month with history", async ({ page }) => {
+  await seedHistory(dayKey(), addDays);
+  await page.goto("/");
+  await expect(page.locator('[data-kpi="Thu"]')).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ước tính bán ra" })).toContainText("Cam sành");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/tong-quan-hom-nay.png", fullPage: true });
+  await page.getByRole("tab", { name: "Tuần" }).click();
+  await expect(page.getByRole("region", { name: "Tiền mặt và chuyển khoản theo ngày" }).locator("svg").first()).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/tong-quan-tuan.png", fullPage: true });
+  await page.getByRole("tab", { name: "Tháng" }).click();
+  await expect(page.getByRole("region", { name: "Thu cộng dồn: tháng này so với tháng trước" }).locator("svg").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/tong-quan-thang.png", fullPage: true });
+  await expect(page.locator("body")).not.toContainText("NaN");
+});
+
+test("Tổng quan empty", async ({ page }) => {
+  await clearDb();
+  await page.goto("/");
+  await expect(page.getByText("Chưa ghi tiền hôm nay")).toBeVisible();
+  await expect(page.getByText(/Kỳ này chưa có số liệu/)).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/tong-quan-trong.png" });
+  await seedShop();
 });

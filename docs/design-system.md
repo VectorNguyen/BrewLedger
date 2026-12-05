@@ -26,7 +26,7 @@ Generated with the **ui-ux-pro-max** skill (`scripts/search.py`):
 | `--color-warning` | `#B45309` | Orange "sắp hết" (with `#FEF3C7` background) |
 | `--color-danger` | `#DC2626` | Red "hết / dưới mức đỏ", loss (with `#FEE2E2` background) |
 | `--color-cash` | `#92400E` | Chart: tiền mặt |
-| `--color-transfer` | `#0E7490` | Chart: chuyển khoản (teal, distinct from brown, red and green) |
+| `--color-transfer` | `#0891B2` | Chart: chuyển khoản (teal-cyan; #0E7490 failed the chroma floor of the dataviz palette validator, #0891B2 passes all checks against the brown: CVD ΔE 21.2, normal ΔE 27.2) |
 
 Status is never shown by colour alone. Each status also has an icon and a word: 🔴 → `AlertCircle` + "Sắp hết", 🟠 → `AlertTriangle` + "Nên nhập".
 
