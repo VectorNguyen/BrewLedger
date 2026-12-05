@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only firestore --project demo-cafe007 \"vitest run --config vitest.rules.config.ts\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy": "npm run build && firebase deploy --only hosting,firestore:rules,firestore:indexes --project cafe-007-46b30"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",
