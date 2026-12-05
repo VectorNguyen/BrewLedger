@@ -12,7 +12,7 @@ export function Toast({ message }: { message: string }) {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex w-fit max-w-[440px] items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-body text-background shadow-card"
+      className="fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex w-fit max-w-[440px] items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-body text-background shadow-card"
     >
       <CheckCircle2 size={20} className="text-success" aria-hidden />
       {message}
