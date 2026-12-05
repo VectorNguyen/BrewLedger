@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Camera, ImageUp, Loader2, ReceiptText } from "lucide-react";
+import { Camera, ImageUp, Loader2, Plus, ReceiptText } from "lucide-react";
 import { formatMoney } from "../lib/money";
 import { useItems, usePurchases, useSettings } from "../data/repo";
 import { downscale, readReceipt, type InlineImage } from "../data/receiptAi";
@@ -124,6 +124,14 @@ export default function Purchase() {
           )}
         </section>
       </div>
+      <Link
+        to="/nhap/tay"
+        aria-label="Nhập hàng không hoá đơn"
+        title="Nhập hàng không hoá đơn"
+        className="fixed right-[max(1rem,calc(50%-240px+1rem))] bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-lg active:opacity-90"
+      >
+        <Plus size={28} aria-hidden />
+      </Link>
       {toast && <Toast message={toast} />}
     </>
   );

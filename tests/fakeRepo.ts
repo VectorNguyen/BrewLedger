@@ -10,6 +10,7 @@ export const store = {
   days: [] as Day[],
   debtors: [] as Debtor[],
   debts: [] as Debt[],
+  purchases: [] as Record<string, unknown>[],
   loading: false,
   error: null as Error | null,
 };
@@ -21,6 +22,7 @@ export function resetStore() {
   store.days = [];
   store.debtors = [];
   store.debts = [];
+  store.purchases = [];
   store.loading = false;
   store.error = null;
   for (const fn of [saveItem, saveSettings, saveDay, applyCount, applyPurchase, bulkScaleGroup, renameGroup, addDebt, deleteDebt, saveDebtor]) fn.mockClear();
@@ -33,7 +35,7 @@ export const useSettings = () => live(store.settings);
 export const useMoves = () => live(store.moves);
 export const useDays = () => live(store.days);
 export const useDay = (day: string) => live(store.days.find((d) => d.day === day) ?? { day, cash: 0, transfer: 0, expenses: [] });
-export const usePurchases = () => live([]);
+export const usePurchases = () => live(store.purchases);
 
 export const saveItem = vi.fn(async () => "new-id");
 export const saveSettings = vi.fn(async () => {});
