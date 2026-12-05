@@ -4,6 +4,7 @@ import {
   collection,
   doc,
   documentId,
+  getDoc,
   getDocs,
   limit as limitTo,
   orderBy,
@@ -39,6 +40,8 @@ function clean<T extends Record<string, unknown>>(o: T): T {
 }
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
+/** Round up to one decimal (thresholds scaled by a factor: 5 × 1.5 = 7.5, 3 × 1.3 = 3.9 → 3.9, 7 × 0.5 = 3.5). */
+const ceil1 = (n: number) => Math.ceil(round3(n) * 10) / 10;
 
 // ---------- converters ----------
 
@@ -137,12 +140,26 @@ export async function bulkScaleGroup(db: Firestore, group: string, factor: numbe
     batch.update(
       s.ref,
       clean({
-        red: round3((d.red ?? 0) * factor),
-        orange: typeof d.orange === "number" ? round3(d.orange * factor) : undefined,
+        red: ceil1((d.red ?? 0) * factor),
+        orange: typeof d.orange === "number" ? ceil1(d.orange * factor) : undefined,
         updatedAt: serverTimestamp(),
       }),
     );
   });
+  await batch.commit();
+  return snap.size;
+}
+
+/** Rename a group everywhere: settings list + every item in it. Returns the number of items moved. */
+export async function renameGroup(db: Firestore, from: string, to: string): Promise<number> {
+  const name = to.trim();
+  if (!name) throw new Error("Tên nhóm không được trống");
+  const snap = await getDocs(query(collection(db, "items"), where("group", "==", from)));
+  const settings = settingsFrom(await getDoc(settingsRef(db)));
+  const batch = writeBatch(db);
+  snap.forEach((s) => batch.update(s.ref, { group: name, updatedAt: serverTimestamp() }));
+  const groups = [...new Set(settings.groups.map((g) => (g === from ? name : g)))];
+  batch.set(settingsRef(db), clean({ ...settings, groups, updatedAt: serverTimestamp() }));
   await batch.commit();
   return snap.size;
 }

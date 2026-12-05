@@ -87,6 +87,7 @@ const afterReady =
 
 export const saveItem = afterReady(ops.saveItem);
 export const bulkScaleGroup = afterReady(ops.bulkScaleGroup);
+export const renameGroup = afterReady(ops.renameGroup);
 export const saveDay = afterReady(ops.saveDay);
 export const applyPurchase = afterReady(ops.applyPurchase);
 export const applyCount = afterReady(ops.applyCount);

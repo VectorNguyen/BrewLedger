@@ -14,6 +14,7 @@ import {
   dayFrom,
   itemFrom,
   moveFrom,
+  renameGroup,
   saveDay,
   saveItem,
   saveSettings,
@@ -240,6 +241,20 @@ describe("settings & group thresholds (AC-21)", () => {
     await saveSettings(db, { orangeFactor: 2, daysLeftOn: false });
     const s = settingsFrom(await getDoc(doc(db, "settings", "main")));
     expect(s).toMatchObject({ orangeFactor: 2, daysLeftOn: false, daysLeft: 2, avgWindow: 14 });
+  });
+  it("bulkScaleGroup ×1.3 rounds up to one decimal", async () => {
+    const { dua } = await seed();
+    await bulkScaleGroup(db, "Trái cây", 1.3);
+    expect((await item(dua)).red).toBe(6.5);
+  });
+  it("renameGroup moves items and renames it in settings", async () => {
+    const { dua, cam, bb } = await seed();
+    await saveSettings(db, { groups: ["Bánh bao", "Trái cây"] });
+    expect(await renameGroup(db, "Trái cây", "Hoa quả")).toBe(2);
+    expect((await item(dua)).group).toBe("Hoa quả");
+    expect((await item(cam)).group).toBe("Hoa quả");
+    expect((await item(bb)).group).toBe("Bánh bao");
+    expect(settingsFrom(await getDoc(doc(db, "settings", "main"))).groups).toEqual(["Bánh bao", "Hoa quả"]);
   });
   it("bulkScaleGroup ×2 doubles red and own orange of that group only", async () => {
     const { bb, dua, cam } = await seed();
