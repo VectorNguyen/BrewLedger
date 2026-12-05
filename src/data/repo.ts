@@ -10,7 +10,7 @@ import {
 } from "firebase/firestore";
 import { db, ready } from "./firebase";
 import * as ops from "./ops";
-import { DEFAULT_SETTINGS, type Day, type Item, type Move, type Settings } from "../lib/types";
+import { DEFAULT_SETTINGS, type Day, type Debt, type Debtor, type Item, type Move, type Settings } from "../lib/types";
 
 export type Live<T> = { data: T; loading: boolean; error: Error | null };
 
@@ -73,6 +73,11 @@ export const usePurchases = (n = 20) =>
     [n],
   );
 
+export const useDebtors = (): Live<Debtor[]> => useLive(liveQuery(ops.debtorsQuery(db), ops.debtorFrom), [], []);
+
+export const useDebts = (debtorId: string): Live<Debt[]> =>
+  useLive(liveQuery(ops.debtsQuery(db, debtorId), ops.debtFrom), [], [debtorId]);
+
 const afterReady =
   <A extends unknown[], R>(fn: (d: typeof db, ...a: A) => Promise<R>) =>
   async (...a: A): Promise<R> => {
@@ -86,4 +91,7 @@ export const saveDay = afterReady(ops.saveDay);
 export const applyPurchase = afterReady(ops.applyPurchase);
 export const applyCount = afterReady(ops.applyCount);
 export const saveSettings = afterReady(ops.saveSettings);
-export type { ItemInput, PurchaseInput, PurchaseLineInput, CountInput, DayPatch } from "./ops";
+export const saveDebtor = afterReady(ops.saveDebtor);
+export const addDebt = afterReady(ops.addDebt);
+export const deleteDebt = afterReady(ops.deleteDebt);
+export type { ItemInput, PurchaseInput, PurchaseLineInput, CountInput, DayPatch, DebtInput, DebtorInput } from "./ops";

@@ -35,7 +35,31 @@ export type Move = {
 
 export type Expense = { id: string; amount: number; type: string; note?: string; purchaseId?: string };
 
-export type Day = { day: string; cash: number; transfer: number; note?: string; expenses: Expense[] };
+export type Day = {
+  day: string;
+  cash: number;
+  transfer: number;
+  note?: string;
+  expenses: Expense[];
+  /** Sổ nợ (spec v1.5): credit sold this day / debt repayments received this day. */
+  creditSold?: number;
+  creditPaid?: number;
+};
+
+export type Debtor = { id: string; name: string; phone?: string; note?: string; balance: number; hidden: boolean; lastDay?: string };
+
+export type DebtKind = "sale" | "pay";
+
+export type Debt = {
+  id: string;
+  debtorId: string;
+  kind: DebtKind;
+  amount: number;
+  day: string;
+  items?: string;
+  method?: "cash" | "transfer";
+  at: Date;
+};
 
 export type Settings = {
   orangeFactor: number;

@@ -9,6 +9,8 @@ import Purchase from "./screens/Purchase";
 import ReceiptReview from "./screens/ReceiptReview";
 import ManualPurchase from "./screens/ManualPurchase";
 import Settings from "./screens/Settings";
+import Debts from "./screens/Debts";
+import DebtorDetail from "./screens/DebtorDetail";
 import { Placeholder } from "./screens/Placeholder";
 
 function Layout() {
@@ -35,6 +37,8 @@ export function AppRoutes() {
         <Route path="nhap" element={<Purchase />} />
         <Route path="nhap/soat" element={<ReceiptReview />} />
         <Route path="nhap/tay" element={<ManualPurchase />} />
+        <Route path="no" element={<Debts />} />
+        <Route path="no/:id" element={<DebtorDetail />} />
         <Route path="cai-dat" element={<Settings />} />
         <Route path="*" element={<Placeholder title="Không tìm thấy trang" task={1} showBack />} />
       </Route>

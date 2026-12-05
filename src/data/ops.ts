@@ -22,6 +22,8 @@ import {
   DEFAULT_SETTINGS,
   PURCHASE_EXPENSE,
   type Day,
+  type Debt,
+  type Debtor,
   type Expense,
   type Item,
   type Move,
@@ -82,6 +84,8 @@ export function dayFrom(s: DocumentSnapshot<DocumentData>): Day {
     transfer: d?.transfer ?? 0,
     note: d?.note ?? undefined,
     expenses: (d?.expenses ?? []) as Expense[],
+    creditSold: d?.creditSold ?? undefined,
+    creditPaid: d?.creditPaid ?? undefined,
   }) as Day;
 }
 
@@ -299,5 +303,137 @@ export async function saveSettings(db: Firestore, patch: Partial<Settings>): Pro
   await runTransaction(db, async (tx) => {
     const cur = settingsFrom(await tx.get(ref));
     tx.set(ref, clean({ ...cur, ...patch, updatedAt: serverTimestamp() }));
+  });
+}
+
+// ---------- sổ nợ (spec v1.5) ----------
+
+export function debtorFrom(s: DocumentSnapshot<DocumentData>): Debtor {
+  const d = s.data() ?? {};
+  return clean({
+    id: s.id,
+    name: d.name,
+    phone: d.phone ?? undefined,
+    note: d.note ?? undefined,
+    balance: d.balance ?? 0,
+    hidden: d.hidden ?? false,
+    lastDay: d.lastDay ?? undefined,
+  }) as Debtor;
+}
+
+export function debtFrom(s: DocumentSnapshot<DocumentData>): Debt {
+  const d = s.data() ?? {};
+  return clean({
+    id: s.id,
+    debtorId: d.debtorId,
+    kind: d.kind,
+    amount: d.amount,
+    day: d.day,
+    items: d.items ?? undefined,
+    method: d.method ?? undefined,
+    at: d.at instanceof Timestamp ? d.at.toDate() : new Date(),
+  }) as Debt;
+}
+
+export const debtorsQuery = (db: Firestore) => query(collection(db, "debtors"));
+export const debtsQuery = (db: Firestore, debtorId: string) => query(collection(db, "debts"), where("debtorId", "==", debtorId));
+
+export type DebtorInput = { name: string; phone?: string | null; note?: string | null; hidden?: boolean };
+
+export async function saveDebtor(db: Firestore, input: DebtorInput, id?: string): Promise<string> {
+  const ref = id ? doc(db, "debtors", id) : doc(collection(db, "debtors"));
+  await runTransaction(db, async (tx) => {
+    const cur = await tx.get(ref);
+    const base = cur.exists() ? cur.data() : { balance: 0, hidden: false };
+    tx.set(ref, clean({ ...base, ...input, name: input.name.trim(), updatedAt: serverTimestamp() }));
+  });
+  return ref.id;
+}
+
+export type DebtInput = {
+  /** Client idempotency key (crypto.randomUUID()), created when the sheet opens. */
+  id: string;
+  debtorId?: string;
+  /** Create the person in the same transaction ("gõ tên mới để tạo luôn"). */
+  newDebtor?: DebtorInput;
+  kind: "sale" | "pay";
+  amount: number;
+  day: string;
+  items?: string;
+  method?: "cash" | "transfer";
+};
+
+function dayWithCredit(day: Day, kind: "sale" | "pay", delta: number) {
+  const { day: _id, ...rest } = day;
+  void _id;
+  const key = kind === "sale" ? "creditSold" : "creditPaid";
+  return clean({ ...rest, [key]: Math.max(0, (day[key] ?? 0) + delta), updatedAt: serverTimestamp() });
+}
+
+/**
+ * Credit sale or repayment, atomically: debt line + person's balance + that day's creditSold/creditPaid
+ * (AC-24, AC-25). Same id twice does nothing (AC-26). Returns false when already recorded.
+ */
+export async function addDebt(db: Firestore, p: DebtInput): Promise<{ applied: boolean; debtorId: string }> {
+  if (!Number.isSafeInteger(p.amount) || p.amount <= 0) throw new Error("Số tiền phải lớn hơn 0");
+  if (!p.debtorId && !p.newDebtor?.name.trim()) throw new Error("Chưa chọn người mua thiếu");
+  const debtRef = doc(db, "debts", p.id);
+  return runTransaction(db, async (tx) => {
+    const existing = await tx.get(debtRef);
+    if (existing.exists()) return { applied: false, debtorId: existing.data().debtorId as string };
+    const day = dayFrom(await tx.get(dayRef(db, p.day)));
+    const debtorRef = p.debtorId ? doc(db, "debtors", p.debtorId) : doc(collection(db, "debtors"));
+    let balance = 0;
+    let base: DocumentData = { ...p.newDebtor, name: p.newDebtor?.name.trim(), hidden: false };
+    if (p.debtorId) {
+      const s = await tx.get(debtorRef);
+      if (!s.exists()) throw new Error("Không tìm thấy người này trong sổ nợ");
+      base = s.data();
+      balance = base.balance ?? 0;
+    }
+    const sign = p.kind === "sale" ? 1 : -1;
+    tx.set(
+      debtorRef,
+      clean({
+        ...base,
+        balance: balance + sign * p.amount,
+        hidden: false,
+        lastDay: p.kind === "sale" && (!base.lastDay || p.day > base.lastDay) ? p.day : base.lastDay,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    tx.set(dayRef(db, p.day), dayWithCredit(day, p.kind, p.amount));
+    tx.set(
+      debtRef,
+      clean({
+        debtorId: debtorRef.id,
+        kind: p.kind,
+        amount: p.amount,
+        day: p.day,
+        items: p.items?.trim() || undefined,
+        method: p.kind === "pay" ? (p.method ?? "cash") : undefined,
+        at: serverTimestamp(),
+      }),
+    );
+    return { applied: true, debtorId: debtorRef.id };
+  });
+}
+
+/** Undo a mistaken line: reverses the balance and the day's credit totals, then deletes it (AC-26). */
+export async function deleteDebt(db: Firestore, id: string): Promise<void> {
+  const debtRef = doc(db, "debts", id);
+  await runTransaction(db, async (tx) => {
+    const s = await tx.get(debtRef);
+    if (!s.exists()) return;
+    const debt = debtFrom(s);
+    const debtorRef = doc(db, "debtors", debt.debtorId);
+    const debtor = await tx.get(debtorRef);
+    const day = dayFrom(await tx.get(dayRef(db, debt.day)));
+    if (debtor.exists()) {
+      const sign = debt.kind === "sale" ? -1 : 1;
+      tx.update(debtorRef, { balance: (debtor.data().balance ?? 0) + sign * debt.amount, updatedAt: serverTimestamp() });
+    }
+    tx.set(dayRef(db, debt.day), dayWithCredit(day, debt.kind, -debt.amount));
+    tx.delete(debtRef);
   });
 }

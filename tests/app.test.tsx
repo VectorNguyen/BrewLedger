@@ -15,11 +15,11 @@ const at = (path: string) =>
   );
 
 describe("navigation", () => {
-  it("shows exactly 4 tabs with Vietnamese labels, Kho active on /kho", () => {
+  it("shows exactly 5 tabs with Vietnamese labels, Kho active on /kho", () => {
     at("/kho");
     const nav = screen.getByRole("navigation", { name: "Chức năng chính" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Tổng quan", "Tiền", "Kho", "Nhập hàng"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Tổng quan", "Tiền", "Kho", "Nhập hàng", "Sổ nợ"]);
     expect(within(nav).getByRole("link", { name: "Kho" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Tổng quan" })).not.toHaveAttribute("aria-current");
   });
@@ -36,14 +36,14 @@ describe("navigation", () => {
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent("Cài đặt");
-    for (const other of ["Tổng quan", "Tiền", "Kho", "Nhập hàng"]) {
+    for (const other of ["Tổng quan", "Tiền", "Kho", "Nhập hàng", "Sổ nợ"]) {
       expect(screen.queryByRole("heading", { name: other })).toBeNull();
     }
     expect(screen.queryByRole("link", { current: "page" })).toBeNull();
   });
 
   it("every main tab has a gear link to Cài đặt", () => {
-    for (const path of ["/", "/tien", "/kho", "/nhap"]) {
+    for (const path of ["/", "/tien", "/kho", "/nhap", "/no"]) {
       const { unmount } = at(path);
       expect(screen.getByRole("link", { name: "Cài đặt" })).toHaveAttribute("href", "/cai-dat");
       unmount();

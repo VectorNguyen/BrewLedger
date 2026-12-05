@@ -75,6 +75,9 @@ describe("dayTotals (AC-12)", () => {
     };
     expect(dayTotals(d)).toEqual({ thu: 2_450_000, chi: 370_000, loi: 2_080_000 });
   });
+  it("Sổ nợ: credit sold adds, repayments received are taken out (AC-25)", () => {
+    expect(dayTotals({ cash: 1_000_000, transfer: 0, creditSold: 25_000, creditPaid: 50_000, expenses: [] }).thu).toBe(975_000);
+  });
   it("loss is negative", () => {
     expect(dayTotals({ cash: 0, transfer: 0, expenses: [{ id: "a", amount: 10_000, type: "Khác" }] }).loi).toBe(-10_000);
   });

@@ -88,3 +88,33 @@ test("Tiền: enter a day, it autosaves and survives a reload", async ({ page })
   await expect(page.getByLabel("Tiền mặt")).toHaveValue("1.650.000");
   await expect(page.locator('[data-total="Lời"]')).toHaveText("1.970.000 đ");
 });
+
+test("Sổ nợ: Chú Ba buys on credit, pays part; Thu adjusts", async ({ page }) => {
+  await page.goto("/no");
+  await expect(page.getByText(/Chưa ai mua thiếu/)).toBeVisible();
+  await page.getByRole("button", { name: "Ghi bán thiếu" }).click();
+  await page.getByLabel("Người mua thiếu").fill("Chú Ba xe ôm");
+  await page.getByLabel("Mua gì (tuỳ chọn)").fill("2 cà phê sữa");
+  await page.getByLabel("Số tiền thiếu").fill("25000");
+  await page.screenshot({ path: "test-results/screens/so-no-ghi.png" });
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
+  await expect(page.getByTestId("debt-total")).toHaveText("25.000 đ");
+  await page.getByRole("button", { name: "Ghi bán thiếu" }).click();
+  await page.getByLabel("Người mua thiếu").fill("Cô Tư bán vé số");
+  await page.getByLabel("Số tiền thiếu").fill("120000");
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
+  await expect(page.getByTestId("debt-total")).toHaveText("145.000 đ");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/so-no.png" });
+
+  await page.getByRole("link", { name: /Chú Ba xe ôm/ }).click();
+  await page.getByRole("button", { name: "Trả tiền" }).click();
+  await page.getByLabel("Số tiền trả").fill("20000");
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
+  await expect(page.getByTestId("debtor-balance")).toHaveText("5.000 đ");
+  await page.screenshot({ path: "test-results/screens/so-no-chi-tiet.png" });
+
+  await page.goto("/tien");
+  await expect(page.getByTestId("credit-line")).toContainText("bán thiếu +145.000 đ");
+  await expect(page.getByTestId("credit-line")).toContainText("trừ trả nợ −20.000 đ");
+});
