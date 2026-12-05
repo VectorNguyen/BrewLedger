@@ -118,3 +118,18 @@ test("Sổ nợ: Chú Ba buys on credit, pays part; Thu adjusts", async ({ page 
   await expect(page.getByTestId("credit-line")).toContainText("bán thiếu +145.000 đ");
   await expect(page.getByTestId("credit-line")).toContainText("trừ trả nợ −20.000 đ");
 });
+
+test("Cài đặt: change the factor, scale Trái cây ×2, Kho follows", async ({ page }) => {
+  await page.goto("/cai-dat");
+  await page.getByRole("button", { name: "Tăng Hệ số mức cam" }).click();
+  await expect(page.getByText("Đã lưu")).toBeVisible();
+  await page.getByLabel("Nhóm cần đổi ngưỡng").selectOption("Trái cây");
+  await page.getByRole("button", { name: "×2" }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/cai-dat-day.png", fullPage: true });
+  await page.getByRole("button", { name: "Áp dụng cho nhóm Trái cây" }).click();
+  await expect(page.getByRole("status")).toContainText("Đã đổi ngưỡng");
+  await page.goto("/kho");
+  await expect(page.getByRole("button", { name: /Dừa xiêm/ })).toContainText("Đỏ ≤ 10");
+  await expect(page.getByRole("button", { name: /Cam sành/ })).toContainText("Đỏ ≤ 30 · Cam ≤ 60");
+});
