@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/icon.svg" width="96" height="96" alt="Biểu tượng Sổ Quán 007" />
+<img src="public/logo.png" width="140" height="140" alt="Logo Sổ Quán 007" />
 
 # Sổ Quán 007
 
