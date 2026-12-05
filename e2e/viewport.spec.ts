@@ -158,6 +158,7 @@ test("Nhập hàng: photo → (faked) Gemini → review → Xác nhận → Kho 
     });
   });
   await page.goto("/nhap");
+  await expect(page.getByLabel("Chụp hoá đơn")).toBeEnabled();
   await page.getByLabel("Chụp hoá đơn").setInputFiles({ name: "hoa-don.png", mimeType: "image/png", buffer: PNG_1PX });
   await expect(page.getByRole("heading", { name: "Soát hoá đơn" })).toBeVisible({ timeout: 20_000 });
   expect(prompt).toContain("Bánh bao trứng muối | nhóm Bánh bao | đếm theo cái | 1 bịch = 4 cái");

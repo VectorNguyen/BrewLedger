@@ -53,6 +53,8 @@ export default function Purchase() {
   }
 
   const busy = phase.kind === "reading";
+  // The AI needs the item list to match lines; wait for it instead of sending an empty list.
+  const listReady = !items.loading && !settings.loading;
   return (
     <>
       <TopBar title="Nhập hàng" />
@@ -66,15 +68,15 @@ export default function Purchase() {
             </div>
           ) : (
             <>
-              <label className={`${btnPrimary} h-16 w-full cursor-pointer text-section`}>
+              <label className={`${btnPrimary} h-16 w-full cursor-pointer text-section has-disabled:cursor-wait has-disabled:opacity-50`}>
                 <Camera size={26} aria-hidden /> Chụp hoá đơn
-                <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Chụp hoá đơn" onChange={(e) => onFile(e.target.files?.[0])} />
+                <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Chụp hoá đơn" disabled={!listReady} onChange={(e) => onFile(e.target.files?.[0])} />
               </label>
-              <label className={`${btnSecondary} w-full cursor-pointer`}>
+              <label className={`${btnSecondary} w-full cursor-pointer has-disabled:cursor-wait has-disabled:opacity-50`}>
                 <ImageUp size={20} aria-hidden /> Chọn ảnh có sẵn
-                <input type="file" accept="image/*" className="sr-only" aria-label="Chọn ảnh có sẵn" onChange={(e) => onFile(e.target.files?.[0])} />
+                <input type="file" accept="image/*" className="sr-only" aria-label="Chọn ảnh có sẵn" disabled={!listReady} onChange={(e) => onFile(e.target.files?.[0])} />
               </label>
-              <p className="text-caption text-muted-foreground">Ảnh chỉ dùng để đọc, không lưu lại.</p>
+              <p className="text-caption text-muted-foreground">{listReady ? "Ảnh chỉ dùng để đọc, không lưu lại." : "Đang tải danh sách món…"}</p>
             </>
           )}
         </section>

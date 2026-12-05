@@ -155,6 +155,13 @@ describe("Nhập hàng: reading a photo", () => {
     expect(ai.downscale).toHaveBeenCalledTimes(1);
   });
 
+  it("camera is locked until the item list has loaded (the AI needs it to match)", () => {
+    store.loading = true;
+    openTab();
+    expect(screen.getByLabelText("Chụp hoá đơn")).toBeDisabled();
+    expect(screen.getByText("Đang tải danh sách món…")).toBeInTheDocument();
+  });
+
   it("a receipt with no lines counts as unreadable", async () => {
     ai.readReceipt.mockResolvedValue({ lines: [] });
     openTab();
