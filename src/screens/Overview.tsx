@@ -127,7 +127,7 @@ export default function Overview() {
                   <BarChart data={data.stack} margin={{ top: 4, right: 4, left: -8, bottom: 0 }} barCategoryGap={kind === "week" ? "25%" : "15%"}>
                     <CartesianGrid vertical={false} stroke={C.grid} />
                     <XAxis dataKey="day" tickFormatter={(d: string) => (kind === "week" ? dm(d) : String(Number(d.slice(8))))} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} interval={kind === "month" ? 4 : 0} />
-                    <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={44} />
+                    <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={52} />
                     <Tooltip formatter={(v) => formatMoney(Number(v))} labelFormatter={(d) => dm(String(d))} cursor={{ fill: "var(--color-primary-soft)" }} />
                     <Bar isAnimationActive={false} dataKey="cash" name="Tiền mặt" stackId="a" fill={C.cash} stroke="var(--color-card)" strokeWidth={1} />
                     <Bar isAnimationActive={false} dataKey="transfer" name="Chuyển khoản" stackId="a" fill={C.transfer} stroke="var(--color-card)" strokeWidth={1} radius={[4, 4, 0, 0]} />
@@ -142,7 +142,7 @@ export default function Overview() {
                   <LineChart data={data.cum} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke={C.grid} />
                     <XAxis dataKey="dom" tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} interval={4} />
-                    <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={44} />
+                    <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={52} />
                     <Tooltip formatter={(v) => formatMoney(Number(v))} labelFormatter={(d) => `Ngày ${d}`} />
                     <Line isAnimationActive={false} dataKey="lastMonth" name="Tháng trước" stroke={C.muted} strokeWidth={2} strokeDasharray="4 4" dot={false} connectNulls={false} />
                     <Line isAnimationActive={false} dataKey="thisMonth" name="Tháng này" stroke={C.cash} strokeWidth={2} dot={false} connectNulls={false} activeDot={{ r: 5 }} />
@@ -177,7 +177,7 @@ export default function Overview() {
               <ComposedChart data={data.months} margin={{ top: 4, right: 4, left: -8, bottom: 0 }} barGap={2}>
                 <CartesianGrid vertical={false} stroke={C.grid} />
                 <XAxis dataKey="month" tickFormatter={(m: string) => `T${Number(m.slice(5))}`} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} />
-                <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={44} />
+                <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={52} />
                 <Tooltip formatter={(v) => formatMoney(Number(v))} labelFormatter={(m) => `Tháng ${String(m).slice(5)}/${String(m).slice(0, 4)}`} cursor={{ fill: "var(--color-primary-soft)" }} />
                 <Bar isAnimationActive={false} dataKey="thu" name="Thu" fill={C.cash} radius={[4, 4, 0, 0]} />
                 <Bar isAnimationActive={false} dataKey="chi" name="Chi" fill={C.transfer} radius={[4, 4, 0, 0]} />
@@ -251,12 +251,12 @@ function Kpi({ label, value, delta, prev, tone = "", big = false }: { label: str
     <div data-kpi={label} className={`min-w-0 rounded-card bg-card p-3 shadow-card ${big ? "col-span-2" : ""}`}>
       <p className="text-caption text-muted-foreground">{label}</p>
       <p className={`font-bold tabular ${big ? "text-big" : "text-section"} ${tone}`}>{formatMoney(value)}</p>
-      <p className="mt-0.5 flex flex-wrap items-center gap-0.5 text-caption text-muted-foreground tabular">
+      <p className="mt-0.5 text-caption text-muted-foreground tabular">
         {delta === null ? (
           "chưa có kỳ trước"
         ) : (
           <>
-            {up ? <ArrowUpRight size={14} aria-hidden /> : <ArrowDownRight size={14} aria-hidden />}
+            {up ? <ArrowUpRight size={14} className="inline align-[-2px]" aria-hidden /> : <ArrowDownRight size={14} className="inline align-[-2px]" aria-hidden />}{" "}
             {up ? "+" : "−"}
             {Math.abs(delta) > 999 ? ">999" : formatQty(Math.abs(delta))}% so với {prev}
           </>
