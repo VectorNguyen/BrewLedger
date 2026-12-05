@@ -36,19 +36,29 @@ jobs:
       - name: Firestore rules tests (emulator)
         run: npm run test:rules
 
-  viewport:
+  e2e:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - name: 390×844, no horizontal scroll
-        run: npm run test:e2e
+      - name: Build against the emulators
+        run: npm run build
+        env:
+          VITE_USE_EMULATOR: "1"
+      - name: Playwright 390×844 on Firebase emulators
+        run: npx firebase emulators:exec --only auth,firestore --project demo-cafe007 "npx playwright test"
+      - name: Screenshots (base64, for reviewers without artifact access)
+        if: always()
+        run: for f in test-results/screens/*.png; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,5 +1,6 @@
 import { Outlet, Route, Routes } from "react-router";
 import { TabBar } from "./ui/TabBar";
+import { useStockRows } from "./data/stockRows";
 import Overview from "./screens/Overview";
 import Money from "./screens/Money";
 import Stock from "./screens/Stock";
@@ -11,12 +12,14 @@ import Settings from "./screens/Settings";
 import { Placeholder } from "./screens/Placeholder";
 
 function Layout() {
+  const { rows } = useStockRows();
+  const red = rows.filter((r) => r.status === "red").length;
   return (
     <div className="mx-auto min-h-dvh max-w-[480px] pb-[calc(4rem+env(safe-area-inset-bottom)+16px)]">
       <main>
         <Outlet />
       </main>
-      <TabBar />
+      <TabBar badge={red} />
     </div>
   );
 }

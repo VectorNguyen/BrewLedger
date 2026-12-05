@@ -51,7 +51,7 @@ export function itemStatus(
 const RANK: Record<Status, number> = { red: 0, orange: 1, ok: 2 };
 
 /** Red first, then orange, then by name (AC-15). */
-export function sortByStatus<T extends { name: string }>(rows: { item: T; status: Status }[]) {
+export function sortByStatus<R extends { item: { name: string }; status: Status }>(rows: R[]): R[] {
   return [...rows].sort((a, b) => RANK[a.status] - RANK[b.status] || a.item.name.localeCompare(b.item.name, "vi"));
 }
 
