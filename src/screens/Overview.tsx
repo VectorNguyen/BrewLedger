@@ -257,8 +257,7 @@ function Kpi({ label, value, delta, prev, tone = "", big = false }: { label: str
         ) : (
           <>
             {up ? <ArrowUpRight size={14} className="inline align-[-2px]" aria-hidden /> : <ArrowDownRight size={14} className="inline align-[-2px]" aria-hidden />}{" "}
-            {up ? "+" : "−"}
-            {Math.abs(delta) > 999 ? ">999" : formatQty(Math.abs(delta))}% so với {prev}
+            {Math.abs(delta) > 999 ? (up ? "tăng >999" : "giảm >999") : `${up ? "+" : "−"}${formatQty(Math.abs(delta))}`}% so với {prev}
           </>
         )}
       </p>
