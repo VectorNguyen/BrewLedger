@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { ClipboardList, PackageOpen, Plus, Search } from "lucide-react";
 import { normalizeName } from "../lib/match";
 import { useStockRows, type StockRow } from "../data/stockRows";
@@ -9,11 +9,13 @@ import { StatusChip } from "../ui/StatusChip";
 import { EmptyState, ErrorBox, Skeleton, btnPrimary, btnSecondary } from "../ui/States";
 import { formatQty } from "../ui/format";
 import { ItemSheet } from "./ItemSheet";
+import { Toast } from "../ui/Toast";
 
 const ALL = "Tất cả";
 
 export default function Stock() {
   const { rows, items, settings, loading, error } = useStockRows();
+  const toast = (useLocation().state as { toast?: string } | null)?.toast;
   const [group, setGroup] = useState(ALL);
   const [q, setQ] = useState("");
   const [showHidden, setShowHidden] = useState(false);
@@ -110,6 +112,7 @@ export default function Stock() {
         )}
       </div>
 
+      {toast && <Toast message={toast} />}
       {editing && (
         <ItemSheet
           item={editing.item}
