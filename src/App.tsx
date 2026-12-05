@@ -13,6 +13,7 @@ import Debts from "./screens/Debts";
 import DebtorDetail from "./screens/DebtorDetail";
 import { Placeholder } from "./screens/Placeholder";
 import Home from "./screens/Home";
+import CartHome from "./screens/CartHome";
 
 function Layout() {
   const { rows } = useStockRows();
@@ -30,7 +31,8 @@ function Layout() {
 export function AppRoutes() {
   return (
     <Routes>
-      <Route index element={<Home />} />
+      <Route index element={<CartHome />} />
+      <Route path="noi" element={<Home />} />
       <Route element={<Layout />}>
         <Route path="tong-quan" element={<Overview />} />
         <Route path="tien" element={<Money />} />

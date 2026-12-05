@@ -15,14 +15,40 @@ test.beforeAll(async () => {
   await seedShop();
 });
 
-test("AC-01 / AC-27: the link opens straight on the voice screen, no password / PIN / login", async ({ page }) => {
+test("AC-01 / AC-32: the link opens straight on the 3D coffee cart, no password / PIN / login", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sổ Quán 007");
-  await expect(page.getByRole("button", { name: "Bấm để nói" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Chức năng chính" })).toHaveCount(0);
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await expect(page.getByText(/mật khẩu|đăng nhập|PIN/i)).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  // 3D where WebGL works, the three big buttons where it does not (AC-37); both have the same names.
+  for (const name of ["Tổng quan", "Kho", "Tiền & Sổ nợ"]) await expect(page.getByRole("button", { name })).toBeAttached();
+  await expect(page.getByText("Đang dựng xe cà phê…")).toHaveCount(0, { timeout: 15_000 });
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/xe-cafe.png" });
+});
+
+test("AC-33…35: tapping the cart opens Tổng quan, Kho and Tiền & Sổ nợ with real numbers", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Đang dựng xe cà phê…")).toHaveCount(0, { timeout: 15_000 });
+  for (const [name, shot] of [
+    ["Kho", "xe-cafe-kho"],
+    ["Tiền & Sổ nợ", "xe-cafe-tien"],
+    ["Tổng quan", "xe-cafe-tong-quan"],
+  ] as const) {
+    await page.getByRole("button", { name, exact: true }).dispatchEvent("click");
+    const sheet = page.getByRole("dialog", { name });
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `test-results/screens/${shot}.png` });
+    await sheet.getByRole("button", { name: "Đóng" }).click();
+    await expect(sheet).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Kho", exact: true }).dispatchEvent("click");
+  await page.getByRole("link", { name: "Nhập bằng tay" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nhập không hoá đơn");
 });
 
 for (const [path, name] of [
@@ -272,7 +298,7 @@ test("Nói để ghi: speak → confirm → Tiền, Kho, Sổ nợ updated", asy
       body: JSON.stringify({ candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify(answer) }] }, finishReason: "STOP" }] }),
     });
   });
-  await page.goto("/");
+  await page.goto("/noi");
   const mic = page.getByRole("button", { name: "Bấm để nói" });
   await expect(mic).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

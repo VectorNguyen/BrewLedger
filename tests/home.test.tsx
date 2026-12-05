@@ -38,7 +38,7 @@ const draft: VoiceDraft = {
 
 const open = () =>
   render(
-    <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={["/noi"]}>
       <AppRoutes />
     </MemoryRouter>,
   );

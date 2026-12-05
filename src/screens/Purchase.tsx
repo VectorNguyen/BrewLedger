@@ -1,60 +1,18 @@
-import { useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Camera, ImageUp, Loader2, Plus, ReceiptText } from "lucide-react";
 import { formatMoney } from "../lib/money";
-import { useItems, usePurchases, useSettings } from "../data/repo";
-import { downscale, readReceipt, type InlineImage } from "../data/receiptAi";
+import { usePurchases } from "../data/repo";
+import { useReceiptCapture } from "../ui/useReceiptCapture";
 import { TopBar } from "../ui/TopBar";
 import { Toast } from "../ui/Toast";
 import { EmptyState, ErrorBox, Skeleton, btnPrimary, btnSecondary } from "../ui/States";
 
-type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "error"; message: string; canRetry: boolean };
-
-function errorText(e: unknown): string {
-  const m = e instanceof Error ? e.message : "";
-  if (/timeout|deadline/i.test(m)) return "Đọc lâu quá (mạng yếu?).";
-  if (/app.?check|permission|403|unauth/i.test(m)) return "Ứng dụng chưa được phép gọi AI.";
-  if (/quota|429|exhausted/i.test(m)) return "AI đang quá tải hoặc hết lượt miễn phí hôm nay.";
-  if (/JSON/i.test(m)) return "AI trả kết quả không đọc được.";
-  return "Ảnh mờ hoặc không phải hoá đơn?";
-}
-
 /** Tab Nhập hàng (spec 8.1): photo → AI → review. The photo is never stored (AC-10). */
 export default function Purchase() {
-  const navigate = useNavigate();
   const toast = (useLocation().state as { toast?: string } | null)?.toast;
-  const items = useItems();
-  const settings = useSettings();
   const purchases = usePurchases(10);
-  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
-  const lastImg = useRef<InlineImage | null>(null);
+  const { phase, onFile, retry, busy, listReady } = useReceiptCapture();
 
-  async function read(img: InlineImage) {
-    setPhase({ kind: "reading" });
-    try {
-      const draft = await readReceipt(img, items.data, settings.data.groups);
-      lastImg.current = null; // drop the photo as soon as it has been read
-      if (!draft.lines.length) throw new Error("no lines");
-      navigate("/nhap/soat", { state: { draft } });
-    } catch (e) {
-      setPhase({ kind: "error", message: errorText(e), canRetry: true });
-    }
-  }
-
-  async function onFile(file: File | undefined) {
-    if (!file) return;
-    setPhase({ kind: "reading" });
-    try {
-      lastImg.current = await downscale(file);
-    } catch {
-      return setPhase({ kind: "error", message: "Không mở được ảnh này.", canRetry: false });
-    }
-    await read(lastImg.current);
-  }
-
-  const busy = phase.kind === "reading";
-  // The AI needs the item list to match lines; wait for it instead of sending an empty list.
-  const listReady = !items.loading && !settings.loading;
   return (
     <>
       <TopBar title="Nhập hàng" />
@@ -86,7 +44,7 @@ export default function Purchase() {
             <p className="font-semibold text-danger">Chưa đọc được hoá đơn</p>
             <p className="text-body text-foreground">{phase.message} Thử lại, hoặc nhập tay các dòng hàng.</p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" className={btnSecondary} disabled={!phase.canRetry} onClick={() => lastImg.current && read(lastImg.current)}>
+              <button type="button" className={btnSecondary} disabled={!phase.canRetry} onClick={retry}>
                 Thử lại
               </button>
               <Link to="/nhap/tay" className={btnPrimary}>Nhập tay</Link>
