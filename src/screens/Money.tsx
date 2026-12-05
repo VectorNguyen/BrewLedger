@@ -107,6 +107,13 @@ function DayEditor({ day }: { day: string }) {
         <Total label="Thu" value={totals.thu} />
         <Total label="Chi" value={totals.chi} />
         <Total label="Lời" value={totals.loi} tone={totals.loi < 0 ? "text-danger" : "text-success"} />
+        {(d.creditSold || d.creditPaid) ? (
+          <p data-testid="credit-line" className="col-span-3 text-center text-caption text-muted-foreground tabular">
+            Thu gồm{d.creditSold ? ` bán thiếu +${formatMoney(d.creditSold)}` : ""}
+            {d.creditSold && d.creditPaid ? " ·" : ""}
+            {d.creditPaid ? ` trừ trả nợ −${formatMoney(d.creditPaid)}` : ""}
+          </p>
+        ) : null}
         <p className="col-span-3 flex items-center justify-end gap-1 text-caption text-muted-foreground" aria-live="polite">
           <SaveBadge state={save} onRetry={() => void flush()} />
         </p>

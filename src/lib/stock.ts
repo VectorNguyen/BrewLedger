@@ -55,9 +55,14 @@ export function sortByStatus<R extends { item: { name: string }; status: Status 
   return [...rows].sort((a, b) => RANK[a.status] - RANK[b.status] || a.item.name.localeCompare(b.item.name, "vi"));
 }
 
-/** Thu = cash + transfer; Chi = sum of expenses; Lời = Thu − Chi (spec 7.4, AC-12). */
-export function dayTotals(day: Pick<Day, "cash" | "transfer" | "expenses">): { thu: number; chi: number; loi: number } {
-  const thu = day.cash + day.transfer;
+/**
+ * Thu = cash + transfer + credit sold − repayments received; Chi = sum of expenses; Lời = Thu − Chi
+ * (spec 7.4 v1.5, AC-12, AC-25). Repayments are already inside the counted cash/transfer, so they are taken out.
+ */
+export function dayTotals(
+  day: Pick<Day, "cash" | "transfer" | "expenses" | "creditSold" | "creditPaid">,
+): { thu: number; chi: number; loi: number } {
+  const thu = day.cash + day.transfer + (day.creditSold ?? 0) - (day.creditPaid ?? 0);
   const chi = day.expenses.reduce((sum, e) => sum + e.amount, 0);
   return { thu, chi, loi: thu - chi };
 }

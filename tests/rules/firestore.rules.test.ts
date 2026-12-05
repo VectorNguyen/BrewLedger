@@ -187,3 +187,36 @@ describe("settings", () => {
     await assertFails(setDoc(doc(anon(), "settings/main"), { ...goodSettings, orangeFactor: 9 }));
   });
 });
+
+describe("sổ nợ", () => {
+  const debt = { debtorId: "ba", kind: "sale", amount: 25_000, day: "2026-12-05", items: "2 cà phê", at: serverTimestamp() };
+
+  it("valid debtor and debt → allowed", async () => {
+    await assertSucceeds(setDoc(doc(anon(), "debtors/ba"), { name: "Chú Ba", balance: 25_000, hidden: false, lastDay: "2026-12-05" }));
+    await assertSucceeds(setDoc(doc(anon(), "debts/d1"), debt));
+  });
+  it("amount 0, negative or fractional → denied", async () => {
+    await assertFails(setDoc(doc(anon(), "debts/d1"), { ...debt, amount: 0 }));
+    await assertFails(setDoc(doc(anon(), "debts/d1"), { ...debt, amount: -5 }));
+    await assertFails(setDoc(doc(anon(), "debts/d1"), { ...debt, amount: 1.5 }));
+  });
+  it("unknown kind or method → denied", async () => {
+    await assertFails(setDoc(doc(anon(), "debts/d1"), { ...debt, kind: "gift" }));
+    await assertFails(setDoc(doc(anon(), "debts/d1"), { ...debt, kind: "pay", method: "crypto" }));
+  });
+  it("debt lines cannot be edited, only deleted (undo)", async () => {
+    await assertSucceeds(setDoc(doc(anon(), "debts/d1"), debt));
+    await assertFails(updateDoc(doc(anon(), "debts/d1"), { amount: 1 }));
+    await assertSucceeds(deleteDoc(doc(anon(), "debts/d1")));
+  });
+  it("debtor needs a name and an integer balance; no delete", async () => {
+    await assertFails(setDoc(doc(anon(), "debtors/x"), { name: "", balance: 0, hidden: false }));
+    await assertFails(setDoc(doc(anon(), "debtors/x"), { name: "A", balance: 1.5, hidden: false }));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "debtors/x"), { name: "A", balance: 0, hidden: false }));
+    await assertFails(deleteDoc(doc(anon(), "debtors/x")));
+  });
+  it("day credit totals must be non-negative integers", async () => {
+    await assertSucceeds(setDoc(doc(anon(), "days/2026-12-05"), { ...goodDay, creditSold: 25_000, creditPaid: 0 }));
+    await assertFails(setDoc(doc(anon(), "days/2026-12-05"), { ...goodDay, creditSold: -1 }));
+  });
+});

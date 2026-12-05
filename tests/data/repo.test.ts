@@ -5,8 +5,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { collection, doc, getDoc, getDocs, query, where, type Firestore } from "firebase/firestore";
 import {
+  addDebt,
   applyCount,
   applyPurchase,
+  debtorFrom,
+  deleteDebt,
   bulkScaleGroup,
   dayFrom,
   itemFrom,
@@ -244,5 +247,55 @@ describe("settings & group thresholds (AC-21)", () => {
     expect((await item(dua)).red).toBe(10);
     expect(await item(cam)).toMatchObject({ red: 20, orange: 40 });
     expect((await item(bb)).red).toBe(5);
+  });
+});
+
+describe("sổ nợ (AC-24, AC-25, AC-26)", () => {
+  const debtor = async (id: string) => debtorFrom(await getDoc(doc(db, "debtors", id)));
+  const D1 = "2026-12-04";
+  const D2 = "2026-12-05";
+
+  it("new person, two credit sales on two days → owes 65.000; Thu of each day includes its sale", async () => {
+    const { debtorId: ba } = await addDebt(db, { id: "s1", newDebtor: { name: " Chú Ba " }, kind: "sale", amount: 25_000, day: D1, items: "2 cà phê" });
+    await addDebt(db, { id: "s2", debtorId: ba, kind: "sale", amount: 40_000, day: D2, items: "bánh bao" });
+    expect(await debtor(ba)).toMatchObject({ name: "Chú Ba", balance: 65_000, lastDay: D2 });
+    expect((await day(D1)).creditSold).toBe(25_000);
+    expect((await day(D2)).creditSold).toBe(40_000);
+    const lines = (await getDocs(query(collection(db, "debts"), where("debtorId", "==", ba)))).size;
+    expect(lines).toBe(2);
+  });
+
+  it("repayment 50.000 → owes 15.000; creditPaid on the day received; cash already entered is kept", async () => {
+    const { debtorId: ba } = await addDebt(db, { id: "s1", newDebtor: { name: "Chú Ba" }, kind: "sale", amount: 65_000, day: D1 });
+    await saveDay(db, D2, { cash: 1_000_000, transfer: 0 });
+    await addDebt(db, { id: "p1", debtorId: ba, kind: "pay", amount: 50_000, day: D2, method: "cash" });
+    expect((await debtor(ba)).balance).toBe(15_000);
+    expect(await day(D2)).toMatchObject({ cash: 1_000_000, creditPaid: 50_000 });
+  });
+
+  it("same id twice (double tap) → one line, one balance change", async () => {
+    const p = { id: "dup", newDebtor: { name: "Cô Tư" }, kind: "sale" as const, amount: 30_000, day: D1 };
+    const a = await addDebt(db, p);
+    const b = await addDebt(db, p);
+    expect(a.applied).toBe(true);
+    expect(b).toEqual({ applied: false, debtorId: a.debtorId });
+    expect((await debtor(a.debtorId)).balance).toBe(30_000);
+    expect((await getDocs(collection(db, "debtors"))).size).toBe(1);
+    expect((await day(D1)).creditSold).toBe(30_000);
+  });
+
+  it("deleting a mistaken line restores the balance and the day", async () => {
+    const { debtorId } = await addDebt(db, { id: "s1", newDebtor: { name: "Anh Năm" }, kind: "sale", amount: 20_000, day: D1 });
+    await addDebt(db, { id: "s2", debtorId, kind: "sale", amount: 99_000, day: D1 });
+    await deleteDebt(db, "s2");
+    expect((await debtor(debtorId)).balance).toBe(20_000);
+    expect((await day(D1)).creditSold).toBe(20_000);
+    expect((await getDoc(doc(db, "debts", "s2"))).exists()).toBe(false);
+  });
+
+  it("rejects 0 đ and a missing person before writing", async () => {
+    await expect(addDebt(db, { id: "x", newDebtor: { name: "A" }, kind: "sale", amount: 0, day: D1 })).rejects.toThrow(/lớn hơn 0/);
+    await expect(addDebt(db, { id: "y", kind: "sale", amount: 1000, day: D1 })).rejects.toThrow(/Chưa chọn/);
+    expect((await getDocs(collection(db, "debts"))).size).toBe(0);
   });
 });

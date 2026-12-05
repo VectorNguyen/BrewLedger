@@ -125,12 +125,14 @@ service cloud.firestore {
 
     // ---------- days (money book, id = YYYY-MM-DD in Vietnam time) ----------
     function validDay(d) {
-      return d.keys().hasOnly(['cash', 'transfer', 'note', 'expenses', 'updatedAt'])
+      return d.keys().hasOnly(['cash', 'transfer', 'note', 'expenses', 'creditSold', 'creditPaid', 'updatedAt'])
         && d.keys().hasAll(['cash', 'transfer', 'expenses'])
         && nonNegInt(d.cash)
         && nonNegInt(d.transfer)
         && optStr(d, 'note', 200)
         && d.expenses is list && d.expenses.size() <= 100
+        && optNonNegInt(d, 'creditSold')
+        && optNonNegInt(d, 'creditPaid')
         && optTimestamp(d, 'updatedAt');
     }
 
@@ -138,6 +140,45 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && isDayKey(day) && validDay(request.resource.data);
       allow delete: if false;
+    }
+
+    // ---------- sổ nợ (spec v1.5) ----------
+    function validDebtor(d) {
+      return d.keys().hasOnly(['name', 'phone', 'note', 'balance', 'hidden', 'lastDay', 'updatedAt'])
+        && d.keys().hasAll(['name', 'balance', 'hidden'])
+        && nonEmptyStr(d.name, 60)
+        && optStr(d, 'phone', 20)
+        && optStr(d, 'note', 200)
+        && d.balance is int
+        && d.hidden is bool
+        && (!('lastDay' in d) || isDayKey(d.lastDay))
+        && optTimestamp(d, 'updatedAt');
+    }
+
+    match /debtors/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && validDebtor(request.resource.data);
+      allow delete: if false; // hidden, never deleted
+    }
+
+    function validDebt(d) {
+      return d.keys().hasOnly(['debtorId', 'kind', 'amount', 'day', 'items', 'method', 'at'])
+        && d.keys().hasAll(['debtorId', 'kind', 'amount', 'day', 'at'])
+        && nonEmptyStr(d.debtorId, 64)
+        && d.kind in ['sale', 'pay']
+        && d.amount is int && d.amount > 0
+        && isDayKey(d.day)
+        && optStr(d, 'items', 200)
+        && (!('method' in d) || d.method in ['cash', 'transfer'])
+        && d.at is timestamp;
+    }
+
+    // id = client idempotency key; create once, delete to undo a mistake (the app reverses the totals)
+    match /debts/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validDebt(request.resource.data);
+      allow delete: if signedIn();
+      allow update: if false;
     }
 
     // ---------- settings (single doc "main") ----------
