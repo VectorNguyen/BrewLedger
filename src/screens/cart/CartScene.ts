@@ -38,7 +38,7 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
   sun.position.set(3.5, 6, 4.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
   sun.shadow.bias = -0.0005;
   scene.add(sun);
@@ -397,6 +397,8 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   let curE = base.e;
   let viewOff = 0;
   let zone: Zone | null = null;
+  // With reduced motion nothing moves by itself, so draw only after a change (saves battery, keeps headless CI fast).
+  let dirty = true;
   let yaw = 0;
   let jarOpen = 0;
   const hop = { kho: 0, cart: 0 };
@@ -416,7 +418,10 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 8 || Math.abs(e.clientY - drag.y) > 8) drag.moved = true;
-    if (drag.moved) yaw = Math.max(-0.55, Math.min(0.55, drag.y0 + dx * 0.005));
+    if (drag.moved) {
+      yaw = Math.max(-0.55, Math.min(0.55, drag.y0 + dx * 0.005));
+      dirty = true;
+    }
   };
   const onUp = (e: PointerEvent) => {
     const d = drag;
@@ -445,6 +450,7 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
     R.setSize(W, H, false);
     cam.aspect = W / H;
     cam.updateProjectionMatrix();
+    dirty = true;
   };
   const ro = new ResizeObserver(size);
   ro.observe(canvas);
@@ -477,7 +483,9 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
     dir.set(0.5, curE, 0.8).normalize().applyAxisAngle(UP, yaw);
     cam.position.copy(tmp.copy(dir).multiplyScalar(curD).add(curT));
     cam.lookAt(curT);
+    const prevOff = viewOff;
     viewOff += ((zone ? opts.sheetOffset() * 0.5 : 0) - viewOff) * k;
+    if (!RM || Math.abs(viewOff - prevOff) > 0.5) dirty = true;
     cam.setViewOffset(W, H, 0, viewOff, W, H);
 
     jarOpen += ((zone === "tien" ? 1 : 0) - jarOpen) * k;
@@ -500,6 +508,11 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
       });
       bulbs.forEach((b, i) => b.scale.setScalar(1 + Math.sin(t * 3 + i) * 0.06));
     }
+    if (!dirty) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    dirty = false;
     R.render(scene, cam);
 
     const tags = opts.tags();
@@ -516,10 +529,12 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   return {
     setZone(z) {
       zone = z;
+      dirty = true;
       if (z === "kho") hop.kho = 1;
       if (z === "tongquan") hop.cart = 1;
     },
     setFruit(l) {
+      dirty = true;
       for (const key of Object.keys(fruit) as (keyof typeof fruit)[]) {
         const list = fruit[key];
         const n = Math.max(2, Math.round(l[key] * list.length));

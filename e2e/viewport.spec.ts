@@ -15,8 +15,14 @@ test.beforeAll(async () => {
   await seedShop();
 });
 
-test("AC-01 / AC-32: the link opens straight on the 3D coffee cart, no password / PIN / login", async ({ page }) => {
+// The 3D cart draws only after a change when motion is reduced; CI has no GPU, so screenshots stay fast.
+const stillCart = async (page: import("@playwright/test").Page) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+};
+
+test("AC-01 / AC-32: the link opens straight on the 3D coffee cart, no password / PIN / login", async ({ page }) => {
+  await stillCart(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sổ Quán 007");
   await expect(page.getByRole("navigation", { name: "Chức năng chính" })).toHaveCount(0);
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
@@ -31,7 +37,7 @@ test("AC-01 / AC-32: the link opens straight on the 3D coffee cart, no password 
 });
 
 test("AC-33…35: tapping the cart opens Tổng quan, Kho and Tiền & Sổ nợ with real numbers", async ({ page }) => {
-  await page.goto("/");
+  await stillCart(page);
   await expect(page.getByText("Đang dựng xe cà phê…")).toHaveCount(0, { timeout: 15_000 });
   for (const [name, shot] of [
     ["Kho", "xe-cafe-kho"],
