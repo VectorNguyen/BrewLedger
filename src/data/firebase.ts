@@ -1,4 +1,4 @@
-// Firebase wiring for Cà Phê 007 (plan Task 2).
+// Firebase wiring for Sổ Quán 007 (plan Task 2).
 // - App Check (reCAPTCHA Enterprise) is initialised BEFORE Firestore and AI so every request carries a token.
 // - Anonymous Auth signs in silently: there is no login UI (spec §10, option C).
 // - Firestore keeps a local cache so tabs open fast on a weak connection.

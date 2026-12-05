@@ -1,4 +1,4 @@
-# Cà Phê 007 — Design system (Phase 2)
+# Sổ Quán 007 — Design system (Phase 2)
 
 Generated with the **ui-ux-pro-max** skill (`scripts/search.py`):
 - `--domain product "coffee shop inventory app"`: Inventory & Stock Management. Flat Design + Minimalism & Swiss Style. Palette focus: functional neutral plus traffic-light status (green/amber/red).

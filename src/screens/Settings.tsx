@@ -121,7 +121,7 @@ export default function Settings() {
               hideNote="Ẩn loại chi khỏi danh sách chọn. Khoản chi cũ vẫn giữ tên cũ."
             />
 
-            <p className="text-center text-caption text-muted-foreground">Cà Phê 007 · dữ liệu lưu trên Firebase</p>
+            <p className="text-center text-caption text-muted-foreground">Sổ Quán 007 · quán Cà Phê 007 · dữ liệu lưu trên Firebase</p>
           </>
         )}
       </div>

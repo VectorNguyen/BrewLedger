@@ -1,4 +1,4 @@
-# Cà Phê 007: Kế hoạch triển khai (Phase 3)
+# Sổ Quán 007: Kế hoạch triển khai (Phase 3)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Mỗi task tương ứng một GitHub Issue và được làm trong một phiên chat mới (quy trình SDLC).
 

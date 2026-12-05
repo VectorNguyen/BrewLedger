@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#92400E"/>
+  <!-- steam -->
+  <path d="M206 104c-18 22 18 38 0 62M256 92c-18 24 18 42 0 70M306 104c-18 22 18 38 0 62" fill="none" stroke="#FDE7CF" stroke-width="16" stroke-linecap="round"/>
+  <!-- cup -->
+  <path d="M136 196h240v74c0 62-50 112-112 112h-16c-62 0-112-50-112-112z" fill="#FFFBF5"/>
+  <path d="M376 214h18c30 0 52 22 52 50s-22 50-52 50h-30" fill="none" stroke="#FFFBF5" stroke-width="22"/>
+  <rect x="124" y="396" width="264" height="22" rx="11" fill="#FDE7CF"/>
+  <text x="256" y="312" text-anchor="middle" font-family="Be Vietnam Pro, Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#92400E" letter-spacing="2">007</text>
+</svg>
