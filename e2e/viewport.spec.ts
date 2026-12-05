@@ -66,3 +66,25 @@ test("Đếm kho: Dừa 3 → 1, save, Kho shows the new stock", async ({ page }
   await expect(page.getByRole("button", { name: /Dừa xiêm/ })).toContainText("còn 1 trái");
   await page.screenshot({ path: "test-results/screens/dem-kho-sau.png" });
 });
+
+test("Tiền: enter a day, it autosaves and survives a reload", async ({ page }) => {
+  await page.goto("/tien");
+  await page.getByLabel("Tiền mặt").fill("1650000");
+  await page.getByLabel("Chuyển khoản").fill("800000");
+  await page.getByRole("button", { name: "Thêm khoản chi" }).click();
+  await page.getByLabel("Số tiền").fill("30000");
+  await page.getByLabel("Loại chi").selectOption("Nguyên liệu lặt vặt");
+  await page.getByLabel("Ghi chú (tuỳ chọn)").fill("Đá viên");
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
+  await page.getByRole("button", { name: "Thêm khoản chi" }).click();
+  await page.getByLabel("Số tiền").fill("450000");
+  await page.getByLabel("Loại chi").selectOption("Mặt bằng");
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
+  await expect(page.locator('[data-total="Lời"]')).toHaveText("1.970.000 đ");
+  await expect(page.getByText("Đã lưu")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/tien-nhap.png", fullPage: true });
+  await page.reload();
+  await expect(page.getByLabel("Tiền mặt")).toHaveValue("1.650.000");
+  await expect(page.locator('[data-total="Lời"]')).toHaveText("1.970.000 đ");
+});
