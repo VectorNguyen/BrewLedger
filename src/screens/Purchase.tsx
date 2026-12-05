@@ -113,7 +113,7 @@ export default function Purchase() {
                       <span className="block truncate font-semibold">{(p.supplier as string) || "Không ghi nơi mua"}</span>
                       <span className="block text-caption text-muted-foreground">
                         {day.slice(8)}/{day.slice(5, 7)} · {lines} dòng ·{" "}
-                        <span className="rounded-full bg-primary-soft px-2 text-primary">{p.source === "manual" ? "Nhập tay" : "Từ ảnh"}</span>
+                        <span className="rounded-full bg-primary-soft px-2 text-primary">{p.source === "manual" ? "Nhập tay" : p.source === "voice" ? "Bằng giọng nói" : "Từ ảnh"}</span>
                       </span>
                     </span>
                     <b className="tabular">{formatMoney(Number(p.total ?? 0))}</b>

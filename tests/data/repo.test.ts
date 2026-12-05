@@ -6,6 +6,7 @@ import { initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/
 import { collection, doc, getDoc, getDocs, query, where, type Firestore } from "firebase/firestore";
 import {
   addDebt,
+  addExpense,
   applyCount,
   applyPurchase,
   debtorFrom,
@@ -312,5 +313,23 @@ describe("sổ nợ (AC-24, AC-25, AC-26)", () => {
     await expect(addDebt(db, { id: "x", newDebtor: { name: "A" }, kind: "sale", amount: 0, day: D1 })).rejects.toThrow(/lớn hơn 0/);
     await expect(addDebt(db, { id: "y", kind: "sale", amount: 1000, day: D1 })).rejects.toThrow(/Chưa chọn/);
     expect((await getDocs(collection(db, "debts"))).size).toBe(0);
+  });
+});
+
+describe("voice (Task 14)", () => {
+  it("addExpense appends without touching money or other expenses, and is idempotent by id", async () => {
+    await saveDay(db, DAY, { cash: 1_000_000, expenses: [{ id: "x", amount: 50_000, type: "Khác" }] });
+    expect(await addExpense(db, DAY, { id: "v-1-a1", amount: 30_000, type: "Nguyên liệu lặt vặt", note: "đá" })).toBe(true);
+    expect(await addExpense(db, DAY, { id: "v-1-a1", amount: 30_000, type: "Nguyên liệu lặt vặt", note: "đá" })).toBe(false);
+    const d = await day();
+    expect(d.cash).toBe(1_000_000);
+    expect(d.expenses.map((e) => e.amount)).toEqual([50_000, 30_000]);
+  });
+
+  it("a voice stock-in is stored with source 'voice' and passes the Rules", async () => {
+    const { bb } = await seed();
+    await applyPurchase(db, { id: "v-2-a2", day: DAY, source: "voice", total: 180_000, lines: [{ itemId: bb, qty: 5, unit: "bịch", qtyBase: 20 }] });
+    expect((await item(bb)).stock).toBe(23);
+    expect((await getDoc(doc(db, "purchases", "v-2-a2"))).data()?.source).toBe("voice");
   });
 });

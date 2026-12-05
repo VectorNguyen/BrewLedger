@@ -178,6 +178,20 @@ export async function saveDay(db: Firestore, day: string, patch: DayPatch): Prom
   });
 }
 
+/** Append one expense to a day (no-op when an expense with the same id is already there). */
+export async function addExpense(db: Firestore, day: string, expense: Expense): Promise<boolean> {
+  if (!Number.isSafeInteger(expense.amount) || expense.amount <= 0) throw new Error("Số tiền phải lớn hơn 0");
+  const ref = dayRef(db, day);
+  return runTransaction(db, async (tx) => {
+    const cur = dayFrom(await tx.get(ref));
+    if (cur.expenses.some((e) => e.id === expense.id)) return false;
+    const { day: _id, ...rest } = cur;
+    void _id;
+    tx.set(ref, clean({ ...rest, expenses: [...cur.expenses, clean(expense)], updatedAt: serverTimestamp() }));
+    return true;
+  });
+}
+
 // ---------- purchases ----------
 
 export type NewItem = Omit<ItemInput, "stock" | "hidden" | "countMode"> & Partial<Pick<Item, "countMode">>;
@@ -198,7 +212,7 @@ export type PurchaseInput = {
   /** Client-generated idempotency key (crypto.randomUUID()), created when the screen opens. */
   id: string;
   day: string;
-  source: "photo" | "manual";
+  source: "photo" | "manual" | "voice";
   supplier?: string;
   total: number;
   lines: PurchaseLineInput[];

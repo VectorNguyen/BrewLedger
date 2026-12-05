@@ -43,7 +43,7 @@ describe("navigation", () => {
   });
 
   it("every main tab has a gear link to Cài đặt", () => {
-    for (const path of ["/", "/tien", "/kho", "/nhap", "/no"]) {
+    for (const path of ["/tong-quan", "/tien", "/kho", "/nhap", "/no"]) {
       const { unmount } = at(path);
       expect(screen.getByRole("link", { name: "Cài đặt" })).toHaveAttribute("href", "/cai-dat");
       unmount();
@@ -52,7 +52,7 @@ describe("navigation", () => {
 
   it("routes each tab path to its screen", () => {
     const cases: [string, string][] = [
-      ["/", "Tổng quan"],
+      ["/tong-quan", "Tổng quan"],
       ["/tien", "Tiền"],
       ["/nhap", "Nhập hàng"],
       ["/nhap/soat", "Soát hoá đơn"],

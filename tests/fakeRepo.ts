@@ -25,7 +25,7 @@ export function resetStore() {
   store.purchases = [];
   store.loading = false;
   store.error = null;
-  for (const fn of [saveItem, saveSettings, saveDay, applyCount, applyPurchase, bulkScaleGroup, renameGroup, addDebt, deleteDebt, saveDebtor]) fn.mockClear();
+  for (const fn of [saveItem, saveSettings, saveDay, applyCount, applyPurchase, bulkScaleGroup, renameGroup, addExpense, addDebt, deleteDebt, saveDebtor]) fn.mockClear();
 }
 
 const live = <T,>(data: T) => ({ data, loading: store.loading, error: store.error });
@@ -49,3 +49,4 @@ export const addDebt = vi.fn(async (p: { debtorId?: string }) => ({ applied: tru
 export const deleteDebt = vi.fn(async () => {});
 export const saveDebtor = vi.fn(async () => "debtor-id");
 export const renameGroup = vi.fn(async () => 0);
+export const addExpense = vi.fn(async () => true);

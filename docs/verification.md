@@ -30,12 +30,19 @@ Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.5). "CI" = ch�
 | AC-25 | Trả nợ trừ khỏi Thu ngày nhận | ✅ CI | `tests/lib/stock.test.ts`, `tests/debts.test.tsx` |
 | AC-26 | Bấm 2 lần chỉ ghi 1 dòng; xoá trả lại như cũ | ✅ CI | `tests/data/repo.test.ts` |
 
+| AC-27 | Mở link → màn hình nói để ghi, không thanh tab, "Quản lý ›" | ✅ CI | `tests/home.test.tsx`, e2e AC-01 / AC-27 |
+| AC-28 | Nói tiền mặt / chuyển khoản / khoản chi → xác nhận → tab Tiền đúng | ✅ CI (AI giả lập) · ⏳ iPhone + Gemini thật | `tests/lib/voice.test.ts`, `tests/home.test.tsx`, e2e "Nói để ghi" |
+| AC-29 | Nói nhập hàng → +20 cái, chi Nhập hàng, lịch sử "Bằng giọng nói" | ✅ CI (AI giả lập) | `tests/data/repo.test.ts` (voice), e2e |
+| AC-30 | Nói "còn 3 …" → tồn = 3, chỉ món được nói | ✅ CI (AI giả lập) | `tests/lib/voice.test.ts`, e2e Kho "còn 3 cái" |
+| AC-31 | Nói ghi nợ; không hiểu thì không lưu; ghi âm không được lưu | ✅ CI | `tests/home.test.tsx`, `tests/no-image-storage.test.ts` |
+
 ## Việc nghiệm thu thủ công (chủ dự án làm trên iPhone 12 của mẹ)
 
 1. Mở `https://cafe-007-46b30.web.app` trên Safari → vào thẳng Tổng quan (AC-01). Bấm Chia sẻ → "Thêm vào MH chính" để có biểu tượng.
 2. Tab Nhập hàng → chụp một hoá đơn thật → bấm giờ tới khi hiện màn Soát hoá đơn (AC-05, ≤ 20 s). Kiểm các dòng, Xác nhận → Kho tăng (AC-09).
-3. Cài đặt iPhone → Safari → Xoá lịch sử và dữ liệu trang web → mở lại link: dữ liệu vẫn còn (AC-19).
-4. Firebase console → ⚙️ Usage and billing: gói **Spark**, không gắn thẻ (AC-20).
-5. Sau khi bước 2 chạy được: App Check → bật **Enforce** cho Cloud Firestore và Firebase AI Logic → chạy workflow **Deploy → Run workflow** (job `verify` kiểm AC-18).
+3. Bấm nút micro, nói *"tiền mặt một triệu sáu, chuyển khoản tám trăm"* → thẻ xác nhận đúng số → Đúng rồi, lưu (AC-28). Lần đầu Safari hỏi quyền micro: chọn Cho phép.
+4. Cài đặt iPhone → Safari → Xoá lịch sử và dữ liệu trang web → mở lại link: dữ liệu vẫn còn (AC-19).
+5. Firebase console → ⚙️ Usage and billing: gói **Spark**, không gắn thẻ (AC-20).
+6. Sau khi bước 2 chạy được: App Check → bật **Enforce** cho Cloud Firestore và Firebase AI Logic → chạy workflow **Deploy → Run workflow** (job `verify` kiểm AC-18).
 
 Ghi kết quả (Pass/Fail, ngày, ghi chú) vào bảng trên.

@@ -15,16 +15,18 @@ test.beforeAll(async () => {
   await seedShop();
 });
 
-test("AC-01: the link opens straight on Tổng quan, no password / PIN / login", async ({ page }) => {
+test("AC-01 / AC-27: the link opens straight on the voice screen, no password / PIN / login", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tổng quan");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sổ Quán 007");
+  await expect(page.getByRole("button", { name: "Bấm để nói" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Chức năng chính" })).toHaveCount(0);
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await expect(page.getByText(/mật khẩu|đăng nhập|PIN/i)).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
 for (const [path, name] of [
-  ["/", "tong-quan"],
+  ["/tong-quan", "tong-quan"],
   ["/tien", "tien"],
   ["/kho", "kho"],
   ["/nhap", "nhap-hang"],
@@ -224,7 +226,7 @@ test("AC-23: ＋ → Dừa 10 + Cam 20, tổng 320.000 → kho tăng, lịch s�
 
 test("Tổng quan: today / week / month with history", async ({ page }) => {
   await seedHistory(dayKey(), addDays);
-  await page.goto("/");
+  await page.goto("/tong-quan");
   await expect(page.locator('[data-kpi="Thu"]')).toBeVisible();
   await expect(page.getByRole("region", { name: "Ước tính bán ra" })).toContainText("Cam sành");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -241,9 +243,65 @@ test("Tổng quan: today / week / month with history", async ({ page }) => {
 
 test("Tổng quan empty", async ({ page }) => {
   await clearDb();
-  await page.goto("/");
+  await page.goto("/tong-quan");
   await expect(page.getByText("Chưa ghi tiền hôm nay")).toBeVisible();
   await expect(page.getByText(/Kỳ này chưa có số liệu/)).toBeVisible();
   await page.screenshot({ path: "test-results/screens/tong-quan-trong.png" });
   await seedShop();
+});
+
+// Spec 8.7 (AC-27…AC-31). Chromium only: its fake microphone records a test tone; Gemini's answer is faked,
+// everything else (recording, prompt, parsing, confirm card, writes on the emulator) is real.
+test("Nói để ghi: speak → confirm → Tiền, Kho, Sổ nợ updated", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "fake microphone is Chromium-only");
+  let body = "";
+  await page.route(/generateContent/, async (route) => {
+    body = route.request().postData() ?? "";
+    const answer = {
+      heard: "tiền mặt một triệu sáu, chuyển khoản tám trăm, mua đá ba chục nghìn, nhập 5 bịch bánh bao trứng muối hết 180 nghìn, còn 3 bánh bao trứng muối, chú Ba nợ 25 nghìn 2 cà phê",
+      actions: [
+        { kind: "money", cash: 1600000, transfer: 800000 },
+        { kind: "expense", amount: 30000, expenseType: "Nguyên liệu lặt vặt", note: "đá" },
+        { kind: "stock_in", total: 180000, items: [{ name: "Bánh bao trứng muối", qty: 5, unit: "bịch" }] },
+        { kind: "count", items: [{ name: "Bánh bao trứng muối", qty: 3, unit: "cái" }] },
+        { kind: "debt_sale", person: "Chú Ba", amount: 25000, note: "2 cà phê" },
+      ],
+    };
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify(answer) }] }, finishReason: "STOP" }] }),
+    });
+  });
+  await page.goto("/");
+  const mic = page.getByRole("button", { name: "Bấm để nói" });
+  await expect(mic).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/noi-de-ghi.png" });
+  await mic.click();
+  await expect(page.getByRole("button", { name: "Bấm để dừng" })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: "test-results/screens/noi-de-ghi-dang-nghe.png" });
+  await page.getByRole("button", { name: "Bấm để dừng" }).click();
+  const sheet = page.getByRole("dialog", { name: "Mẹ xem lại giúp con" });
+  await expect(sheet).toBeVisible({ timeout: 20_000 });
+  expect(body).toContain("inlineData");
+  expect(body).toMatch(/audio\/(webm|mp4)/);
+  expect(body).toContain("Bánh bao trứng muối (đếm theo cái; 1 bịch = 4 cái)");
+  await expect(sheet).toContainText("Tiền mặt hôm nay: 1.600.000 đ");
+  await expect(sheet).toContainText("5 bịch × 4 = +20 cái");
+  await page.screenshot({ path: "test-results/screens/noi-de-ghi-xac-nhan.png" });
+  await sheet.getByRole("button", { name: "Đúng rồi, lưu" }).click();
+  await expect(page.getByText("Đã lưu")).toBeVisible();
+  await expect(page.locator('[data-today="Thu"]')).toHaveText("2.425.000 đ");
+
+  await page.goto("/tien");
+  await expect(page.getByLabel("Tiền mặt")).toHaveValue("1.600.000");
+  await expect(page.getByRole("list", { name: "Khoản chi" })).toContainText("30.000 đ");
+  await expect(page.getByRole("list", { name: "Khoản chi" })).toContainText("180.000 đ");
+  await page.goto("/kho");
+  await expect(page.getByRole("button", { name: /Bánh bao trứng muối/ })).toContainText("còn 3 cái");
+  await page.goto("/nhap");
+  await expect(page.getByRole("list", { name: "Lần nhập gần đây" })).toContainText("Bằng giọng nói");
+  await page.goto("/no");
+  await expect(page.getByRole("link", { name: /Chú Ba/ })).toContainText("25.000 đ");
 });

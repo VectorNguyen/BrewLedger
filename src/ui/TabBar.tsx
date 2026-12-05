@@ -4,7 +4,7 @@ import { NavLink } from "react-router";
 type Tab = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 const TABS: Tab[] = [
-  { to: "/", label: "Tổng quan", icon: LayoutDashboard, end: true },
+  { to: "/tong-quan", label: "Tổng quan", icon: LayoutDashboard },
   { to: "/tien", label: "Tiền", icon: Wallet },
   { to: "/kho", label: "Kho", icon: Package },
   { to: "/nhap", label: "Nhập hàng", icon: Camera },
