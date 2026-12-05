@@ -1,6 +1,6 @@
-# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.6
+# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.7
 
-> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ (05/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
+> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
 ## 1. Mục đích và lý do
 
@@ -189,6 +189,20 @@ Ngưỡng bán thay đổi theo mùa (hôm nay 15 trái cam là đủ, hôm nắ
 - Trước khi lưu luôn có **thẻ xác nhận**: câu AI nghe được, từng việc bằng chữ dễ đọc, các chỗ chưa chắc. Nút **Đúng rồi, lưu** · **Nói lại** · **Huỷ**. Một lần bấm lưu tất cả; bấm hai lần không ghi trùng.
 - Tên món không khớp kho → dòng đó được báo "chưa có trong kho" và **không lưu** (người con thêm món ở khu Quản lý). Không hiểu gì → "Chưa nghe rõ, mẹ nói lại nhé".
 - Micro bị chặn → hướng dẫn bật lại quyền micro cho Safari.
+- (v1.7) Màn hình này chuyển sang `/noi`. Nút micro và thẻ xác nhận giữ nguyên, và được dùng lại trong các bảng của xe cà phê (mục 8.8).
+
+### 8.8 Màn hình chính: xe cà phê 3D — v1.7
+**Lý do:** chủ dự án thấy màn nút bấm nhàm, muốn mở app là thấy chiếc xe cà phê của quán và **bấm thẳng vào đồ vật** để làm việc, trực quan và hấp dẫn hơn cho mẹ. Bản xem thử đã được chủ dự án duyệt (05/12/2026).
+
+- Mở link (`/`) → cảnh 3D chiếc xe cà phê "Cà Phê 007": mái sọc nâu–kem, bảng hiệu, máy pha, ly cà phê bốc khói, **hũ tiền** trên bàn, **thùng gỗ trái cây** (cam, chanh dây, chanh) và **chùm dừa** dưới đất. Không có thanh tab, không có lưới nút.
+- Ba vùng chạm, mỗi vùng có nhãn chữ nổi cạnh đồ vật (lần đầu hiện chữ, sau lần chạm đầu thu lại thành chấm nhấp nháy). Nhãn cũng là nút bấm thật (≥ 44 px) để dùng được bằng bàn phím và trình đọc màn hình:
+  - **Chiếc xe / bảng hiệu → Tổng quan**: Lời hôm nay, Thu, Chi, khách đang nợ, các món sắp hết; nút "Xem tổng quan đầy đủ" mở `/tong-quan`.
+  - **Thùng trái cây / chùm dừa → Kho**: nút tròn lớn hình **bàn tay "Nhập bằng tay"** mở màn nhập không hoá đơn (mục 8.1b: các dòng món + số lượng, nút ＋ Thêm dòng, tổng tiền); dưới đó hai nút tròn nhỏ **Chụp hoá đơn** (mở camera → AI đọc → màn soát lại, mục 8.1) và **Nói** (luồng nói để ghi, mục 8.7); danh sách tồn kho (đỏ trước); nút "Mở kho đầy đủ".
+  - **Hũ tiền trên bàn → Tiền & Sổ nợ**: nút **Nói để ghi**; tiền mặt và chuyển khoản hôm nay, nút "Ghi tiền hôm nay" mở `/tien`; tổng khách nợ, vài người nợ nhiều nhất, nút "Mở sổ nợ" mở `/no`.
+- Chạm vào một vùng: camera lia lại gần đồ vật đó, bảng trượt từ dưới lên (cao tối đa khoảng 2/3 màn hình) và đồ vật vẫn thấy ở phía trên. Hũ tiền mở nắp, thùng trái cây nảy nhẹ. Chạm chỗ trống hoặc nút X để đóng.
+- Số trái cây trong thùng và số trái trong chùm dừa **đi theo tồn kho thật** của món có tên tương ứng (cam, chanh dây, chanh, dừa); không có món đó thì thùng hiện đầy.
+- Kéo ngang để xoay xe một chút, thả ra xe tự quay về. Tắt chuyển động khi máy bật "Giảm chuyển động".
+- Máy không chạy được 3D (không có WebGL, hoặc tải mô hình lỗi) → vẫn hiện ba nút lớn Tổng quan / Kho / Tiền & Sổ nợ mở đúng các bảng trên. Mô hình 3D tải riêng (tách gói), không làm chậm các màn khác.
 
 ## 9. Dashboard (tab Tổng quan)
 
@@ -251,11 +265,17 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 | AC-24 | Ghi bán thiếu cho "Chú Ba" 25.000 đ (2 cà phê) hôm nay và 40.000 đ hôm sau → Sổ nợ hiện Chú Ba nợ 65.000 đ với 2 dòng ở 2 ngày; Thu của mỗi ngày tăng đúng số bán thiếu ngày đó. |
 | AC-25 | Chú Ba trả 50.000 đ tiền mặt → còn nợ 15.000 đ. Thu của ngày nhận tiền bị trừ 50.000 đ (vì mẹ đã ghi số tiền mặt đếm trong két, gồm cả 50.000 đ đó), nên khoản bán không bị tính hai lần. |
 | AC-26 | Bấm Lưu hai lần khi mạng chậm chỉ ghi một dòng nợ. Xoá một dòng ghi nhầm thì số nợ và Thu của ngày đó trở lại như trước. |
-| AC-27 | Mở link → màn hình **Nói để ghi** với nút micro lớn (≥ 120 px) và số hôm nay; không có thanh tab; "Quản lý ›" mở khu 5 tab, tab đầu ở `/tong-quan`. |
+| AC-27 (v1.7) | Mở `/noi` → màn hình **Nói để ghi** với nút micro lớn (≥ 120 px) và số hôm nay; không có thanh tab; "Quản lý ›" mở khu 5 tab, tab đầu ở `/tong-quan`. |
 | AC-28 | Nói "tiền mặt một triệu sáu, chuyển khoản tám trăm, mua đá ba chục nghìn" → thẻ xác nhận: tiền mặt 1.600.000 đ, chuyển khoản 800.000 đ, chi 30.000 đ → Đúng rồi → tab Tiền hôm nay đúng các số đó. |
 | AC-29 | Nói "nhập 5 bịch bánh bao trứng muối, hết 180 nghìn" → thẻ hiện "5 bịch × 4 = +20 cái", tổng 180.000 đ → lưu → kho +20, có khoản chi Nhập hàng 180.000 đ, lịch sử ghi "Bằng giọng nói". |
 | AC-30 | Nói "còn 3 bánh bao trứng muối" → lưu → tồn = 3, có một lần đếm; món không được nói không đổi. |
 | AC-31 | Nói "chú Ba nợ 25 nghìn" → Sổ nợ của Chú Ba +25.000 đ (tạo người mới nếu chưa có). Món hoặc câu không hiểu → không lưu gì, có lời nhắc nói lại. Ghi âm không được lưu. |
+| AC-32 | Mở link (`/`) trên iPhone 12 → thấy cảnh xe cà phê 3D và ba nhãn Tổng quan / Kho / Tiền & Sổ nợ; không có thanh tab, không có màn mật khẩu. |
+| AC-33 | Chạm xe (hoặc nhãn Tổng quan) → bảng Tổng quan hiện Lời, Thu, Chi hôm nay khớp tab Tiền, tổng khách nợ khớp Sổ nợ, các món sắp hết; "Xem tổng quan đầy đủ" mở `/tong-quan`. |
+| AC-34 | Chạm thùng trái cây (hoặc nhãn Kho) → bảng Kho có nút bàn tay "Nhập bằng tay" mở màn nhập không hoá đơn (có nút ＋ Thêm dòng), nút "Chụp hoá đơn" mở camera/chọn ảnh rồi đi tới màn soát lại, nút "Nói" chạy luồng nói để ghi; danh sách tồn kho đỏ trước. |
+| AC-35 | Chạm hũ tiền (hoặc nhãn Tiền & Sổ nợ) → bảng có Nói để ghi, tiền mặt / chuyển khoản hôm nay và nút mở `/tien`, tổng khách nợ và nút mở `/no`. |
+| AC-36 | Số trái trong thùng cam đi theo tồn kho món "Cam": tồn thấp thì thùng gần trống, nhập thêm thì đầy lên. |
+| AC-37 | Không có WebGL → vẫn có ba nút lớn mở đúng ba bảng. Mã 3D nằm ở gói tải riêng, không có trong gói chính. |
 | AC-20 | Chạy trên Firebase gói Spark, không gắn thẻ. Có link web công khai, mở được trên iPhone 12. |
 
 ## 13. Những phần để người xây tự quyết
@@ -266,6 +286,7 @@ Thư viện biểu đồ, cấu trúc thư mục, tên collection trên Firestor
 
 - Thu gồm tiền mặt + chuyển khoản (+ bán thiếu − tiền trả nợ, từ v1.5). Không có mục "tiền tại quầy" riêng, vì tiền tại quầy đã nằm trong tiền mặt.
 - Màn hình nói để ghi (v1.6): thay giao diện mẹ thấy (chủ dự án chọn); luôn có thẻ xác nhận trước khi lưu.
+- Xe cà phê 3D (v1.7): thay màn hình chính (chủ dự án chọn sau khi xem bản thử). Các bảng trên xe là lối tắt: việc nhập chi tiết vẫn dùng các màn đã có (Nhập không hoá đơn, Soát hoá đơn, Tiền, Sổ nợ) để không viết lại logic đã có test. Dựng mô hình bằng Three.js thuần bằng code (không dùng file .glb), tách gói tải riêng.
 - Sổ nợ (v1.5): app tự trừ tiền trả nợ khỏi Thu ngày nhận (chủ dự án chọn); đặt ở tab thứ 5 (chủ dự án chọn).
 - Danh sách loại chi ở mục 7.4.
 - Các giá trị mặc định của ngưỡng (người dùng đổi được): hệ số cam 1,5; còn đủ ≤ 2 ngày; tính trung bình bán trên 14 ngày; cảnh báo lệch doanh thu 15%.
