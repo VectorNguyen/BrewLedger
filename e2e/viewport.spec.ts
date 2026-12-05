@@ -175,3 +175,35 @@ test("Nhập hàng: photo → (faked) Gemini → review → Xác nhận → Kho 
   await expect(page.getByRole("button", { name: /Bánh bao trứng muối/ })).toContainText("còn 27 cái");
   await expect(page.getByRole("button", { name: /Sữa đặc Ông Thọ/ })).toContainText("còn 2 lon");
 });
+
+test("AC-23: ＋ → Dừa 10 + Cam 20, tổng 320.000 → kho tăng, lịch sử 'Nhập tay', chi Nhập hàng", async ({ page }) => {
+  await page.goto("/kho");
+  const before = async (name: RegExp) => Number(((await page.getByRole("button", { name }).textContent()) ?? "").match(/còn ([\d.,]+)/)![1]!.replace(",", "."));
+  const dua0 = await before(/Dừa xiêm/);
+  const cam0 = await before(/Cam sành/);
+
+  await page.goto("/nhap");
+  await page.getByRole("link", { name: "Nhập hàng không hoá đơn" }).click();
+  for (const [line, q, name, qty] of [[1, "dua", "Dừa xiêm", "10"], [2, "cam", "Cam sành", "20"]] as const) {
+    if (line === 2) await page.getByRole("button", { name: "Thêm dòng" }).click();
+    await page.getByRole("button", { name: `Chọn món dòng ${line}` }).click();
+    await page.getByPlaceholder("Tìm hoặc gõ tên món mới…").fill(q);
+    await page.getByRole("list", { name: "Kết quả" }).getByRole("button", { name: new RegExp(name) }).click();
+    await page.getByLabel(`Số lượng ${name}`, { exact: true }).fill(qty);
+    await page.getByLabel(`Số lượng ${name}`, { exact: true }).blur();
+  }
+  await page.getByLabel("Tổng tiền cả đơn").fill("320000");
+  await expect(page.getByText(/Đơn giá/)).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/nhap-tay.png", fullPage: true });
+  await page.getByRole("button", { name: "Xác nhận nhập kho" }).click();
+  await expect(page.getByRole("status")).toContainText("nhập tay");
+  await expect(page.getByRole("list", { name: "Lần nhập gần đây" }).getByText("Nhập tay").first()).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/nhap-hang-fab.png" });
+
+  await page.goto("/kho");
+  await expect(page.getByRole("button", { name: /Dừa xiêm/ })).toContainText(`còn ${dua0 + 10} trái`);
+  await expect(page.getByRole("button", { name: /Cam sành/ })).toContainText(`còn ${cam0 + 20} trái`);
+  await page.goto("/tien");
+  await expect(page.getByRole("list", { name: "Khoản chi" })).toContainText("320.000 đ");
+});
