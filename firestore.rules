@@ -110,7 +110,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['day', 'source', 'supplier', 'lines', 'total', 'createdAt'])
         && d.keys().hasAll(['day', 'source', 'lines', 'total', 'createdAt'])
         && isDayKey(d.day)
-        && d.source in ['photo', 'manual']
+        && d.source in ['photo', 'manual', 'voice']
         && optStr(d, 'supplier', 120)
         && d.lines is list && d.lines.size() > 0 && d.lines.size() <= 50
         && nonNegInt(d.total)

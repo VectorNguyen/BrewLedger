@@ -1,4 +1,4 @@
-// AC-10: receipt photos are never uploaded or written to Firestore. Static check over src/.
+// AC-10 / AC-31: receipt photos and voice notes are never uploaded or written to Firestore. Static check over src/.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -20,7 +20,7 @@ describe("AC-10: no image storage", () => {
     for (const { p, text } of src) expect(text, p).not.toMatch(/localStorage\.setItem|indexedDB\.open/);
   });
   it("the Firestore layer never sees base64 / inlineData", () => {
-    for (const { p, text } of src.filter((f) => f.p.includes(`${join("src", "data")}`) && !f.p.endsWith("receiptAi.ts"))) {
+    for (const { p, text } of src.filter((f) => f.p.includes(`${join("src", "data")}`) && !f.p.endsWith("receiptAi.ts") && !f.p.endsWith("voiceAi.ts"))) {
       expect(text, p).not.toMatch(/base64|inlineData/);
     }
   });

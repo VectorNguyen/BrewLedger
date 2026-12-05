@@ -147,6 +147,10 @@ describe("purchases", () => {
     await assertFails(setDoc(doc(anon(), "purchases/p1"), { ...goodPurchase, total: 1.5 }));
   });
 
+  it("voice source → allowed (spec v1.6)", async () => {
+    await assertSucceeds(setDoc(doc(anon(), "purchases/p1"), { ...goodPurchase, source: "voice" }));
+  });
+
   it("unknown source → denied", async () => {
     await assertFails(setDoc(doc(anon(), "purchases/p1"), { ...goodPurchase, source: "import" }));
   });

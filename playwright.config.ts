@@ -8,7 +8,16 @@ export default defineConfig({
   workers: 1,
   // Chromium (fast, screenshots) and WebKit (Safari engine, what the iPhone runs).
   projects: [
-    { name: "chromium", use: { ...iphone, browserName: "chromium" } },
+    {
+      name: "chromium",
+      use: {
+        ...iphone,
+        browserName: "chromium",
+        // Fake microphone for the voice screen (spec 8.7)
+        permissions: ["microphone"],
+        launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] },
+      },
+    },
     { name: "webkit", use: { ...iphone, browserName: "webkit" } },
   ],
   webServer: { command: "npm run preview -- --host 127.0.0.1 --port 4173", port: 4173, reuseExistingServer: true },

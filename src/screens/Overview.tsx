@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { ArrowDownRight, ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, ClipboardList, PencilLine, TriangleAlert } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, ClipboardList, Mic, PencilLine, TriangleAlert } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { addDays, dayKey, periodRange, shiftPeriod, type PeriodKind } from "../lib/dates";
 import { formatMoney } from "../lib/money";
@@ -73,6 +73,9 @@ export default function Overview() {
     <>
       <TopBar title="Tổng quan" />
       <div className="flex flex-col gap-3 px-4 pt-1 pb-4">
+        <Link to="/" className="flex min-h-11 items-center gap-2 self-start rounded-full bg-primary-soft px-4 text-caption font-semibold text-primary">
+          <Mic size={16} aria-hidden /> Màn hình nói để ghi
+        </Link>
         <div role="tablist" aria-label="Khoảng thời gian" className="grid grid-cols-3 gap-1 rounded-control bg-border/60 p-1">
           {KINDS.map(([k, label]) => (
             <button

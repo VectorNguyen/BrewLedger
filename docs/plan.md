@@ -269,6 +269,18 @@ Index: `moves` theo (`itemId`, `at`) và (`day`). `purchases` theo `createdAt de
 - [ ] Test component: danh sách xếp nợ nhiều trước, tổng nợ; ghi bán thiếu cho người mới; trả tiền mặc định = số nợ; tab Tiền hiện dòng "gồm bán thiếu"
 - [ ] **Bằng chứng:** CI xanh, ảnh 390 px tab Sổ nợ, chi tiết một người, sheet ghi bán thiếu
 
+### Task 14: Màn hình chính "Nói để ghi" (spec v1.6)
+**AC:** AC-27 … AC-31
+**Files:** Create `src/lib/voice.ts`, `src/data/voiceAi.ts`, `src/data/voiceApply.ts`, `src/ui/useRecorder.ts`, `src/screens/Home.tsx`, `tests/lib/voice.test.ts`, `tests/home.test.tsx`; Modify `src/App.tsx` (`/` = Home ngoài layout tab, `/tong-quan` = Overview), `src/ui/TabBar.tsx`, `src/data/ops.ts` (`addExpense`, purchase `source: 'voice'`), `firestore.rules`, tests và e2e liên quan
+**Interfaces:**
+- `buildVoicePrompt(items, expenseTypes, debtorNames): string`
+- `parseVoice(text, items, debtors, today): VoiceDraft` với `VoiceDraft = { heard, actions: VoiceAction[], problems: string[] }`; `VoiceAction` = `money{cash?, transfer?}` · `expense{amount, type, note?}` · `stockIn{lines[{itemId, qty, unit, qtyBase, label}], total}` · `count{counts[{itemId, value}]}` · `debt{kind: sale|pay, debtorId? | newName, amount, items?, method?}`
+- `readVoice(audio: {base64, mime}, items, settings, debtors): Promise<VoiceDraft>`; `applyVoice(draft, day)` dùng `saveDay`, `addExpense`, `applyPurchase({source:'voice'})`, `applyCount`, `addDebt` với id ổn định theo thẻ
+- [ ] Test lib: "một triệu sáu" do AI chuẩn hoá thành 1600000 được giữ đúng; món khớp mờ + quy đổi bịch; món không khớp → problem, không có action; người nợ khớp không dấu; JSON hỏng → lỗi
+- [ ] Test component: Home hiện micro + số hôm nay, không có tab bar; nghe → thẻ xác nhận đúng chữ; Đúng rồi gọi đúng hàm; Nói lại không lưu; micro bị chặn → hướng dẫn
+- [ ] Test emulator: `addExpense` nối thêm không đè; purchase `source: 'voice'` qua Rules
+- [ ] **Bằng chứng:** e2e Chromium với micro giả + câu trả lời Gemini giả lập: nói → xác nhận → tab Tiền / Kho / Sổ nợ đúng; ảnh 390 px màn Home và thẻ xác nhận
+
 ---
 
 ## Thứ tự và phụ thuộc

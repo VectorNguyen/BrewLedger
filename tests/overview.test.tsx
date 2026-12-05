@@ -15,7 +15,7 @@ const today = dayKey();
 const yesterday = addDays(today, -1);
 const open = () =>
   render(
-    <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={["/tong-quan"]}>
       <AppRoutes />
     </MemoryRouter>,
   );
