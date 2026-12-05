@@ -1,6 +1,6 @@
-# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.5
+# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.6
 
-> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ (05/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
+> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ (05/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
 ## 1. Mục đích và lý do
 
@@ -174,6 +174,22 @@ Ngưỡng bán thay đổi theo mùa (hôm nay 15 trái cam là đủ, hôm nắ
 - Ghi nhầm thì xoá được dòng đó (có hỏi lại); số nợ và Thu của ngày đó tự cập nhật.
 - Tab Tiền: dưới Thu hiện thêm dòng "gồm bán thiếu +… · trừ trả nợ −…" khi ngày đó có.
 
+### 8.7 Màn hình chính cho mẹ: nói để ghi — v1.6
+**Lý do:** mẹ dùng thử bản v1.5 và thấy nhiều thao tác, ngại nhập liệu. Chủ dự án chọn: **màn hình mẹ thấy khi mở app là một nút micro lớn**; các tab hiện có thành khu "Quản lý" cho người con.
+
+- Mở link → màn hình **Nói để ghi**: ngày hôm nay, một nút micro tròn rất lớn, các số của hôm nay (Thu, Chi, Lời, khách đang nợ, số món sắp hết), vài câu nói mẫu. Không có thanh tab. Dưới cùng có liên kết nhỏ **Quản lý ›** mở khu quản lý (5 tab như v1.5, tab Tổng quan chuyển sang `/tong-quan`).
+- **Bấm một lần để nói, bấm lần nữa để dừng** (dễ hơn giữ nút với người lớn tuổi); tự dừng sau 30 giây; có đồng hồ đếm.
+- Đoạn ghi âm được gửi cho Gemini qua Firebase AI Logic kèm danh sách món, loại chi, tên người nợ. **Không lưu ghi âm** ở đâu cả (giống ảnh hoá đơn).
+- Một câu nói có thể gồm nhiều việc. Các việc hiểu được:
+  - **Tiền hôm nay**: "tiền mặt một triệu sáu, chuyển khoản tám trăm" → **thay** số tiền mặt / chuyển khoản của hôm nay (thẻ xác nhận hiện số cũ → số mới).
+  - **Khoản chi**: "mua đá ba chục nghìn" → thêm một khoản chi.
+  - **Nhập hàng**: "nhập 5 bịch bánh bao trứng muối, 20 trái dừa, hết 320 nghìn" → như nhập không hoá đơn (số lượng + tổng tiền, quy đổi bịch → cái).
+  - **Đếm kho**: "còn 3 bánh bao trứng muối, 10 trái cam" → ghi số đếm cho đúng những món được nói.
+  - **Bán thiếu / trả nợ**: "chú Ba nợ 25 nghìn, 2 cà phê" · "cô Tư trả 50 nghìn".
+- Trước khi lưu luôn có **thẻ xác nhận**: câu AI nghe được, từng việc bằng chữ dễ đọc, các chỗ chưa chắc. Nút **Đúng rồi, lưu** · **Nói lại** · **Huỷ**. Một lần bấm lưu tất cả; bấm hai lần không ghi trùng.
+- Tên món không khớp kho → dòng đó được báo "chưa có trong kho" và **không lưu** (người con thêm món ở khu Quản lý). Không hiểu gì → "Chưa nghe rõ, mẹ nói lại nhé".
+- Micro bị chặn → hướng dẫn bật lại quyền micro cho Safari.
+
 ## 9. Dashboard (tab Tổng quan)
 
 Có bộ chọn khoảng thời gian: **Hôm nay / Tuần / Tháng**, và mũi tên để lùi hoặc tới kỳ trước, kỳ sau.
@@ -211,7 +227,7 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 
 | ID | Tiêu chí |
 |---|---|
-| AC-01 | Mở link trên iPhone 12 thì vào thẳng tab Tổng quan. Không có màn mật khẩu, PIN hay đăng nhập. |
+| AC-01 (v1.5) | Mở link trên iPhone 12 thì vào thẳng tab Tổng quan. Không có màn mật khẩu, PIN hay đăng nhập. |
 | AC-02 | Có thanh 5 tab Tổng quan / Tiền / Kho / Nhập hàng / Sổ nợ. Mỗi tab chỉ hiện chức năng của tab đó. |
 | AC-03 | Trên iPhone 12 (390 px): không có thanh cuộn ngang, chữ nội dung ≥ 16 px, nút ≥ 44 px. |
 | AC-04 | Thêm, sửa, ẩn được món (tên, nhóm, đơn vị, quy cách, mức tối thiểu, giá bán, đếm theo ngày/tuần). Tạo được nhóm mới. |
@@ -235,6 +251,11 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 | AC-24 | Ghi bán thiếu cho "Chú Ba" 25.000 đ (2 cà phê) hôm nay và 40.000 đ hôm sau → Sổ nợ hiện Chú Ba nợ 65.000 đ với 2 dòng ở 2 ngày; Thu của mỗi ngày tăng đúng số bán thiếu ngày đó. |
 | AC-25 | Chú Ba trả 50.000 đ tiền mặt → còn nợ 15.000 đ. Thu của ngày nhận tiền bị trừ 50.000 đ (vì mẹ đã ghi số tiền mặt đếm trong két, gồm cả 50.000 đ đó), nên khoản bán không bị tính hai lần. |
 | AC-26 | Bấm Lưu hai lần khi mạng chậm chỉ ghi một dòng nợ. Xoá một dòng ghi nhầm thì số nợ và Thu của ngày đó trở lại như trước. |
+| AC-27 | Mở link → màn hình **Nói để ghi** với nút micro lớn (≥ 120 px) và số hôm nay; không có thanh tab; "Quản lý ›" mở khu 5 tab, tab đầu ở `/tong-quan`. |
+| AC-28 | Nói "tiền mặt một triệu sáu, chuyển khoản tám trăm, mua đá ba chục nghìn" → thẻ xác nhận: tiền mặt 1.600.000 đ, chuyển khoản 800.000 đ, chi 30.000 đ → Đúng rồi → tab Tiền hôm nay đúng các số đó. |
+| AC-29 | Nói "nhập 5 bịch bánh bao trứng muối, hết 180 nghìn" → thẻ hiện "5 bịch × 4 = +20 cái", tổng 180.000 đ → lưu → kho +20, có khoản chi Nhập hàng 180.000 đ, lịch sử ghi "Bằng giọng nói". |
+| AC-30 | Nói "còn 3 bánh bao trứng muối" → lưu → tồn = 3, có một lần đếm; món không được nói không đổi. |
+| AC-31 | Nói "chú Ba nợ 25 nghìn" → Sổ nợ của Chú Ba +25.000 đ (tạo người mới nếu chưa có). Món hoặc câu không hiểu → không lưu gì, có lời nhắc nói lại. Ghi âm không được lưu. |
 | AC-20 | Chạy trên Firebase gói Spark, không gắn thẻ. Có link web công khai, mở được trên iPhone 12. |
 
 ## 13. Những phần để người xây tự quyết
@@ -244,6 +265,7 @@ Thư viện biểu đồ, cấu trúc thư mục, tên collection trên Firestor
 ## 14. Các quyết định do Claude đề xuất (chủ dự án kiểm tra lại)
 
 - Thu gồm tiền mặt + chuyển khoản (+ bán thiếu − tiền trả nợ, từ v1.5). Không có mục "tiền tại quầy" riêng, vì tiền tại quầy đã nằm trong tiền mặt.
+- Màn hình nói để ghi (v1.6): thay giao diện mẹ thấy (chủ dự án chọn); luôn có thẻ xác nhận trước khi lưu.
 - Sổ nợ (v1.5): app tự trừ tiền trả nợ khỏi Thu ngày nhận (chủ dự án chọn); đặt ở tab thứ 5 (chủ dự án chọn).
 - Danh sách loại chi ở mục 7.4.
 - Các giá trị mặc định của ngưỡng (người dùng đổi được): hệ số cam 1,5; còn đủ ≤ 2 ngày; tính trung bình bán trên 14 ngày; cảnh báo lệch doanh thu 15%.
