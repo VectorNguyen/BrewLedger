@@ -281,6 +281,17 @@ Index: `moves` theo (`itemId`, `at`) và (`day`). `purchases` theo `createdAt de
 - [ ] Test emulator: `addExpense` nối thêm không đè; purchase `source: 'voice'` qua Rules
 - [ ] **Bằng chứng:** e2e Chromium với micro giả + câu trả lời Gemini giả lập: nói → xác nhận → tab Tiền / Kho / Sổ nợ đúng; ảnh 390 px màn Home và thẻ xác nhận
 
+### Task 15: Màn hình chính "Xe cà phê 3D" (spec v1.7)
+**AC:** AC-32 … AC-37 (AC-27 chuyển sang `/noi`)
+**Files:** Create `src/screens/CartHome.tsx`, `src/screens/cart/CartScene.ts`, `src/lib/cart.ts`, `src/ui/useVoiceCapture.tsx`, `tests/cart.test.tsx`, `tests/lib/cart.test.ts`; Modify `src/App.tsx` (`/` = CartHome, `/noi` = Home), `src/screens/Home.tsx` (dùng `useVoiceCapture`), `src/screens/Purchase.tsx` (tách `useReceiptCapture`), `src/ui/Sheet.tsx` (prop `overlay`), `tests/home.test.tsx`, `e2e/viewport.spec.ts`, `package.json` (`three`)
+**Interfaces:**
+- `fruitLevels(items: Item[]): Record<'cam'|'chanhDay'|'chanh'|'dua', number>` (0,1…1; không có món → 1)
+- `mountCartScene(canvas, { onPick(zone), tags: Record<Zone, HTMLElement>, sheetOffset(): number, reducedMotion }) → { setZone(zone|null), setFruit(levels), dispose() }`; tải bằng `import()` động
+- `useVoiceCapture()` → `{ mic, status, overlay }` dùng chung cho Home và các bảng của xe; `useReceiptCapture()` → `{ onFile, busy, error }` dùng chung cho tab Nhập hàng và bảng Kho
+- [ ] Test lib: cam tồn 2/đỏ 15 → mức thấp; không có món → 1; "Chanh dây" không bị tính là "Chanh"
+- [ ] Test component (jsdom, không WebGL → nút dự phòng): `/` không có tab bar, 3 nút; bảng Tổng quan đúng số; bảng Kho có link `/nhap/tay`, ô ảnh "Chụp hoá đơn", nút Nói; bảng Tiền có link `/tien`, `/no` và tổng nợ; Home ở `/noi` vẫn qua hết test cũ
+- [ ] **Bằng chứng:** CI xanh; e2e Chromium 390 px: ảnh cảnh xe, bảng Kho, bảng Tiền; `npm run build` cho thấy three nằm ở chunk riêng
+
 ---
 
 ## Thứ tự và phụ thuộc
@@ -293,3 +304,4 @@ Index: `moves` theo (`itemId`, `at`) và (`day`). `purchases` theo `createdAt de
 - Không i18n: chỉ có tiếng Việt.
 - Không có PWA hay offline (ngoài phạm vi).
 - Chỉ dùng một package biểu đồ (Recharts) và một package icon (lucide-react).
+- 3D (v1.7): chỉ thêm `three`, không thêm React Three Fiber/drei; mô hình dựng bằng code, không có file model.
