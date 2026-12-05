@@ -138,7 +138,7 @@ function DayEditor({ day }: { day: string }) {
                   <button type="button" onClick={() => setSheet(e)} className="flex min-h-14 w-full items-center gap-3 py-2 text-left">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{e.note || e.type}</span>
-                      <span className="block text-caption text-muted-foreground">{e.type}</span>
+                      {e.note && <span className="block text-caption text-muted-foreground">{e.type}</span>}
                     </span>
                     <b className="tabular">{formatMoney(e.amount)}</b>
                   </button>
