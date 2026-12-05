@@ -133,3 +133,45 @@ test("Cài đặt: change the factor, scale Trái cây ×2, Kho follows", async 
   await expect(page.getByRole("button", { name: /Dừa xiêm/ })).toContainText("Đỏ ≤ 10");
   await expect(page.getByRole("button", { name: /Cam sành/ })).toContainText("Đỏ ≤ 30 · Cam ≤ 60");
 });
+
+// Gemini can't run in CI (no real project / App Check), so its HTTP answer is faked here;
+// everything else — downscale, prompt, parsing, review, transaction on the emulator — is real.
+const PNG_1PX = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+test("Nhập hàng: photo → (faked) Gemini → review → Xác nhận → Kho +20", async ({ page }) => {
+  let prompt = "";
+  await page.route(/generateContent/, async (route) => {
+    prompt = route.request().postData() ?? "";
+    const receipt = {
+      supplier: "Tiệm bánh Như Lan",
+      date: null,
+      total: 240000,
+      lines: [
+        { name: "BB trứng muối", qty: "5", unit: "bịch", unitPrice: 36000, matchName: "Bánh bao trứng muối", confident: true },
+        { name: "Sữa đặc Ông Thọ", qty: "2", unit: "lon", unitPrice: 30000, matchName: "", newGroup: "Khác", newUnit: "lon", confident: true },
+        { name: "Cam ??", qty: "20", unit: "trái", matchName: "Cam sành", confident: false },
+      ],
+    };
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify(receipt) }] }, finishReason: "STOP" }] }),
+    });
+  });
+  await page.goto("/nhap");
+  await expect(page.getByLabel("Chụp hoá đơn")).toBeEnabled();
+  await page.getByLabel("Chụp hoá đơn").setInputFiles({ name: "hoa-don.png", mimeType: "image/png", buffer: PNG_1PX });
+  await expect(page.getByRole("heading", { name: "Soát hoá đơn" })).toBeVisible({ timeout: 20_000 });
+  expect(prompt).toContain("Bánh bao trứng muối | nhóm Bánh bao | đếm theo cái | 1 bịch = 4 cái");
+  expect(prompt).toContain("inlineData");
+  await expect(page.getByText(/5 bịch × 4 = \+20 cái/)).toBeVisible();
+  await expect(page.getByText("AI chưa chắc, kiểm tra lại")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/soat-hoa-don.png", fullPage: true });
+  await page.getByRole("button", { name: "Xác nhận nhập kho" }).click();
+  await expect(page.getByRole("status")).toContainText("Đã nhập kho 3 dòng");
+  await expect(page.getByRole("list", { name: "Lần nhập gần đây" })).toContainText("Tiệm bánh Như Lan");
+  await page.screenshot({ path: "test-results/screens/nhap-hang-lich-su.png" });
+  await page.goto("/kho");
+  await expect(page.getByRole("button", { name: /Bánh bao trứng muối/ })).toContainText("còn 27 cái");
+  await expect(page.getByRole("button", { name: /Sữa đặc Ông Thọ/ })).toContainText("còn 2 lon");
+});
