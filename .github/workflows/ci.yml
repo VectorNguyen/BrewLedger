@@ -49,12 +49,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: Build against the emulators
         run: npm run build
         env:
           VITE_USE_EMULATOR: "1"
-      - name: Playwright 390×844 on Firebase emulators
+      - name: Playwright 390×844 (Chromium + WebKit) on Firebase emulators
         run: npx firebase emulators:exec --only auth,firestore --project demo-cafe007 "npx playwright test"
       - name: Screenshots (base64, for reviewers without artifact access)
         if: always()

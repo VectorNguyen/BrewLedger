@@ -37,6 +37,15 @@ export function readConfig(env: Env): AppConfig {
   if (!get("VITE_RECAPTCHA_SITE_KEY") && !useEmulator && env.DEV !== true) {
     throw new Error("Thiếu VITE_RECAPTCHA_SITE_KEY cho App Check");
   }
+  if (useEmulator) {
+    // Emulators always run as the offline demo project, even if a real config is present (.env.production).
+    return {
+      firebase: { apiKey: "demo-key", authDomain: "demo-cafe007.firebaseapp.com", projectId: "demo-cafe007", storageBucket: "", messagingSenderId: "", appId: "1:0:web:demo" },
+      recaptchaSiteKey: "",
+      geminiModel: get("VITE_GEMINI_MODEL") || "gemini-flash-latest",
+      useEmulator,
+    };
+  }
   return {
     firebase: {
       apiKey: get("VITE_FIREBASE_API_KEY") || "demo-key",

@@ -5,9 +5,22 @@ import { addDays, dayKey } from "../src/lib/dates";
 
 test.describe.configure({ mode: "serial" });
 
+// Screenshots come from Chromium only; WebKit runs the same flows as the Safari check.
+test.beforeEach(async ({ page, browserName }) => {
+  if (browserName !== "chromium") page.screenshot = (async () => Buffer.alloc(0)) as typeof page.screenshot;
+});
+
 test.beforeAll(async () => {
   await clearDb();
   await seedShop();
+});
+
+test("AC-01: the link opens straight on Tổng quan, no password / PIN / login", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tổng quan");
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.getByText(/mật khẩu|đăng nhập|PIN/i)).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
 for (const [path, name] of [

@@ -34,6 +34,10 @@ describe("readConfig", () => {
     expect(c.firebase.projectId).toBe("demo-cafe007");
   });
 
+  it("emulator mode always uses the demo project, even with the real config present", () => {
+    expect(readConfig({ ...full, VITE_USE_EMULATOR: "1" }).firebase.projectId).toBe("demo-cafe007");
+  });
+
   it("honours a custom Gemini model", () => {
     expect(readConfig({ ...full, VITE_GEMINI_MODEL: "gemini-3.5-flash" }).geminiModel).toBe("gemini-3.5-flash");
   });
