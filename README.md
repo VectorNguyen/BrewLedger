@@ -8,7 +8,7 @@
 
 *Spec và plan là bản đồ tổng. Skill là luật cho từng bước. Bằng chứng là điều kiện để đi tiếp.*
 
-[![CI](https://github.com/VectorNguyen/so-quan-007/actions/workflows/ci.yml/badge.svg)](https://github.com/VectorNguyen/so-quan-007/actions/workflows/ci.yml)
+[![CI](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml/badge.svg)](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml)
 
 [Quy trình](docs/sdlc-workflow.md) · [Spec](docs/spec.md) · [Plan](docs/plan.md) · [Design system](docs/design-system.md) · [Nghiệm thu](docs/verification.md)
 
@@ -27,7 +27,25 @@ Trong dự án này mình không "chat với AI để làm app". Mình đóng va
 3. Mở **một phiên chat sạch cho mỗi Issue**, giao kèm đúng skill cho loại việc đó. AI không cần nhớ gì ngoài những gì nằm trong file.
 4. Chỉ cho đi tiếp khi có **bằng chứng**: CI xanh, test cụ thể cho từng AC, ảnh chụp màn hình thật.
 
-Sản phẩm làm ra là **Sổ Quán 007**, sổ ghi chép trên iPhone cho quán cà phê của mẹ mình: nhập hàng bằng ảnh hoá đơn, kho, sổ tiền, sổ nợ, tổng quan. Nhưng thứ repo này muốn cho thấy là **cách điều phối** để AI làm ra nó một cách có kiểm soát.
+Sản phẩm làm ra là **Sổ Quán 007**, sổ ghi chép trên iPhone cho quán cà phê của mẹ mình. Mở app là thấy **chiếc xe cà phê 3D** của quán; mẹ chạm vào đồ vật để làm việc:
+
+| Chạm vào | Mở ra |
+|---|---|
+| Chiếc xe | **Tổng quan**: lời, thu, chi hôm nay, khách nợ, món sắp hết |
+| Thùng trái cây / chùm dừa | **Kho**: nút bàn tay *Nhập bằng tay* (＋ Thêm dòng), *Chụp hoá đơn* (AI đọc → soát lại), *Nói*; tồn kho đỏ trước. Số trái trong thùng đi theo tồn kho thật |
+| Hũ tiền trên bàn | **Tiền & Sổ nợ**: *Nói để ghi*, tiền hôm nay, khách đang nợ |
+
+Phía sau là khu **Quản lý** 5 tab (Tổng quan, Tiền, Kho, Nhập hàng, Sổ nợ) và màn **Nói để ghi** ở `/noi`: một câu nói như *"tiền mặt một triệu sáu, nhập 5 bịch bánh bao, chú Ba nợ 25 nghìn"* được AI tách thành từng việc và luôn có thẻ xác nhận trước khi lưu.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/xe-cafe.png" width="200" alt="Màn hình chính: xe cà phê 3D" /></td>
+    <td><img src="docs/screenshots/xe-cafe-kho.png" width="200" alt="Chạm thùng trái cây: bảng Kho" /></td>
+    <td><img src="docs/screenshots/xe-cafe-tien.png" width="200" alt="Chạm hũ tiền: bảng Tiền và Sổ nợ" /></td>
+  </tr>
+</table>
+
+Nhưng thứ repo này muốn cho thấy là **cách điều phối** để AI làm ra nó một cách có kiểm soát.
 
 ## Mô hình vận hành
 
@@ -68,9 +86,9 @@ Quy trình đầy đủ cùng prompt chuẩn cho từng bước nằm ở [`docs
 
 | Giai đoạn | Skill | Vì sao chọn skill này | Đầu ra | Cổng duyệt |
 |---|---|---|---|---|
-| **1. Discovery & Spec** | `brainstorming` | Có **hard gate**: không được viết code trước khi spec được duyệt. Buộc AI hỏi **từng câu một** và đưa 2–3 phương án có đánh đổi thay vì tự đoán. | [`spec.md`](docs/spec.md) với 26 tiêu chí `AC-xx` | Duyệt từng lựa chọn, duyệt spec |
-| **2. UI/UX Design** | `ui-ux-pro-max` + Google Stitch | Ưu tiên theo thứ tự cố định: **khả năng tiếp cận → chạm → hiệu năng → …**, đúng thứ người lớn tuổi cần. Design system trước, màn hình sau. | [`design-system.md`](docs/design-system.md), 13 màn Stitch | Duyệt màu, chữ, bố cục, 5 trạng thái UI |
-| **3. Technical Plan** | `writing-plans` + `ponytail` | Viết plan **cho một người chưa từng thấy dự án**, nên mỗi task là một gói giao việc tự đủ. `ponytail` cắt mọi thứ không cần. | [`plan.md`](docs/plan.md): 13 task | Duyệt kiến trúc, dữ liệu, quyết định còn thiếu |
+| **1. Discovery & Spec** | `brainstorming` | Có **hard gate**: không được viết code trước khi spec được duyệt. Buộc AI hỏi **từng câu một** và đưa 2–3 phương án có đánh đổi thay vì tự đoán. | [`spec.md`](docs/spec.md) (v1.7) với 36 tiêu chí `AC-xx` | Duyệt từng lựa chọn, duyệt spec |
+| **2. UI/UX Design** | `ui-ux-pro-max` + Google Stitch | Ưu tiên theo thứ tự cố định: **khả năng tiếp cận → chạm → hiệu năng → …**, đúng thứ người lớn tuổi cần. Design system trước, màn hình sau. | [`design-system.md`](docs/design-system.md), 13 màn Stitch; bản xem thử 3D cho v1.7 | Duyệt màu, chữ, bố cục, 5 trạng thái UI |
+| **3. Technical Plan** | `writing-plans` + `ponytail` | Viết plan **cho một người chưa từng thấy dự án**, nên mỗi task là một gói giao việc tự đủ. `ponytail` cắt mọi thứ không cần. | [`plan.md`](docs/plan.md): 15 task | Duyệt kiến trúc, dữ liệu, quyết định còn thiếu |
 | **4. Backlog** | `gh` CLI | Biến mỗi task thành Issue có AC, phụ thuộc và checklist bằng chứng. | Issue / PR có mô tả chuẩn | Duyệt bản nháp trước khi tạo |
 | **5. Execution** | `ponytail` + TDD | **Thay đổi nhỏ nhất mà đủ**, nhưng **không bao giờ cắt** validation, bảo mật, khả năng tiếp cận. Test viết cùng code. | 1 nhánh + 1 PR mỗi Issue | Test xanh mới commit |
 | **6. Verification** | `verification-before-completion`, Playwright, emulator | **Cấm báo xong bằng lời.** Chạy trình duyệt thật ở 390 px trên database giả lập thật. | CI 3 job, ảnh chụp, [`verification.md`](docs/verification.md) | Đối chiếu đủ AC |
@@ -84,7 +102,7 @@ Skill không phải để "AI giỏi hơn". Mỗi skill là **một bộ luật 
 
 - **Hỏi một câu mỗi lần, kèm phương án và đánh đổi.** Ví dụ câu hỏi về đăng nhập: đặt mật khẩu 4 số hay bỏ hẳn? Chọn **không đăng nhập** (mẹ không nhớ mật khẩu), và rủi ro "ai có link đều vào được" được ghi thẳng vào spec cùng các lớp giảm thiểu (App Check, Firestore Rules, `noindex`).
 - **Không mở lại điều đã quyết.** Khi thêm Sổ nợ giữa chừng, AI chỉ hỏi đúng hai chỗ còn mở: tiền trả nợ có bị tính hai lần vào doanh thu không, và đặt sổ nợ ở đâu.
-- **Hard gate.** Spec lên v1.2 → v1.5 qua bốn lần đổi ý; lần nào spec cũng được cập nhật và duyệt trước khi có code mới.
+- **Hard gate.** Spec lên v1.2 → v1.7 qua sáu lần đổi ý; lần nào spec cũng được cập nhật và duyệt trước khi có code mới.
 
 ### `ui-ux-pro-max`: thiết kế theo thứ tự ưu tiên
 
@@ -106,7 +124,7 @@ Skill không phải để "AI giỏi hơn". Mỗi skill là **một bộ luật 
 ### `ponytail`: nhỏ nhất mà đủ
 
 - **Dùng thứ đã có trước khi thêm mới.** Phần AI đọc hoá đơn tái dùng hàm khớp tên và quy đổi đơn vị đã viết cho kho; nhập tay tái dùng đúng transaction của nhập bằng ảnh.
-- **Không thêm thư viện cho vài dòng code**, không tầng trừu tượng "để sau dùng".
+- **Không thêm thư viện cho vài dòng code**, không tầng trừu tượng "để sau dùng". Xe 3D chỉ thêm `three` (không React Three Fiber, không file model), và các bảng trên xe mở lại đúng những màn đã có test thay vì viết lại logic: luồng nói và luồng chụp hoá đơn được tách thành hook dùng chung.
 - **Không bao giờ cắt**: validation ở ranh giới tin cậy (Firestore Rules kiểm từng trường), xử lý lỗi chống mất dữ liệu, bảo mật, khả năng tiếp cận.
 
 ## Gói giao việc cho một phiên sạch
@@ -136,6 +154,9 @@ Cổng "không bằng chứng, không đi tiếp" bắt được những lỗi m
 | Ảnh chụp 390 px | Thông báo **đè lên nút ＋**; tên loại chi **lặp hai lần** | Sửa vị trí và hiển thị |
 | Test transaction | Bấm Xác nhận **hai lần cùng lúc** phải chỉ cộng kho một lần | Transaction + khoá chống trùng do client sinh ra |
 | Kiểm tra màu | Màu "chuyển khoản" gần như xám với người mù màu | Đổi màu trong design system |
+| Đọc kết quả `npm run build` | `three` bị gom vào chunk `vendor` tải ngay từ đầu, làm nặng mọi màn | Tách chunk `three` chỉ tải khi mở màn xe |
+| Chụp app thật đã build | Chạm vào **hũ tiền** lại mở Tổng quan, vì vùng chạm của cả chiếc xe bao trùm cái hũ | Vật nhỏ dưới ngón tay được ưu tiên hơn chiếc xe |
+| E2E trên CI (không có GPU) | Cảnh 3D vẽ liên tục làm **chụp ảnh quá 30 giây** | Khi bật Giảm chuyển động chỉ vẽ lại khi có thay đổi (đỡ pin luôn) |
 
 ## Bản đồ thay đổi theo yêu cầu
 
@@ -145,32 +166,36 @@ Cổng "không bằng chứng, không đi tiếp" bắt được những lỗi m
 | v1.3 | Nút ＋ nhập hàng không hoá đơn (AC-23) | Cập nhật spec → plan → task |
 | v1.4 | Bỏ mật khẩu; nhập tay chỉ ghi số lượng + tổng | Cập nhật spec |
 | v1.5 | Sổ nợ, tab thứ 5 (AC-24 → 26) | `brainstorming` (2 câu hỏi) → spec → plan thêm Task 13 → Issue |
+| v1.6 | Mẹ thấy nhiều thao tác: màn hình chính thành **nút micro "Nói để ghi"** (AC-27 → 31) | spec → plan thêm Task 14 → PR |
+| v1.7 | Màn hình chính thành **xe cà phê 3D**, chạm đồ vật để làm việc; màn nói chuyển sang `/noi` (AC-32 → 37) | Bản xem thử được duyệt → spec → plan thêm Task 15 → PR |
 
 ## Con số
 
 | | |
 |---|---|
 | Từ spec đầu tiên tới bản sẵn sàng deploy | khoảng 15 giờ |
-| Task / PR | 13 task, 14 PR, PR nào cũng xanh CI trước khi merge |
-| Tiêu chí nghiệm thu | 26, đối chiếu trong [`verification.md`](docs/verification.md) |
-| Test | 176 unit/component · 32 Firestore Rules · 27 lớp dữ liệu · 17 luồng e2e × 2 trình duyệt |
+| Task / PR | 15 task, 17 PR, PR nào cũng xanh CI trước khi merge |
+| Tiêu chí nghiệm thu | 36 (AC-01 → AC-37, không có AC-22), đối chiếu trong [`verification.md`](docs/verification.md) |
+| Test | 202 unit/component · 33 Firestore Rules · 29 lớp dữ liệu · 19 luồng e2e × 2 trình duyệt (luồng micro chỉ chạy Chromium) |
 
 ## Ghi chú trung thực về lần chạy đầu
 
 - **Issue và phiên chat:** ở lần xây đầu tiên, các task chạy nối tiếp trong một phiên dài thay vì mỗi Issue một phiên, và Phase 4 được gộp vào mô tả PR. Mô hình vẫn đứng được vì plan đã được viết như gói giao việc tự đủ: mỗi task đọc lại file, không dựa vào lịch sử chat. Từ vòng sau, mỗi Issue là một phiên sạch đúng như mô hình.
 - **Stack:** quy trình gốc dùng Supabase/Vercel; Supabase hết slot miễn phí nên dự án chuyển sang Firebase gói Spark. Quyết định này được ghi vào spec trước khi code.
 - **Ranh giới của AI:** khoá service account, đăng nhập Firebase, quyền repo và nút merge luôn do người làm.
+- **Deploy:** workflow Deploy chỉ đẩy lên Firebase khi repo có secret `FIREBASE_SERVICE_ACCOUNT`; thiếu secret thì job vẫn báo xanh nhưng **bỏ qua** bước deploy. Hiện tại deploy bằng tay: `npm run deploy`.
+- **Xe 3D (v1.7):** các bảng trên xe là lối tắt, việc nhập chi tiết vẫn mở các màn đã có. Mô hình dựng bằng code nên đổi màu, thêm đồ vật đều sửa trong `src/screens/cart/CartScene.ts`.
 
 ## Bài học: spec đúng chưa chắc là sản phẩm đúng
 
-Mẹ dùng thử và nói app **hơi khó xài, nhiều thao tác**. Cả 26 tiêu chí đều có bằng chứng, nhưng spec được viết từ cách *mình* nghĩ mẹ sẽ dùng, chưa từ việc *quan sát* mẹ bán hàng.
+Bản v1.5 có đủ bằng chứng cho cả 26 tiêu chí, nhưng mẹ dùng thử và nói app **hơi khó xài, nhiều thao tác**. Spec đã được viết từ cách *mình* nghĩ mẹ sẽ dùng, chưa từ việc *quan sát* mẹ bán hàng.
 
-Trong mô hình SDD, phản hồi này không đi thẳng vào code. Nó đi vào **Phase 1** như mọi yêu cầu khác:
+Trong mô hình SDD, phản hồi này không đi thẳng vào code. Nó đi vào **Phase 1** như mọi yêu cầu khác, và mỗi vòng là một phiên bản spec mới:
 
-- [ ] Quan sát mẹ bán một buổi; `brainstorming` với người dùng thật
-- [ ] Spec v2.0: màn hình chính chỉ còn vài nút to, ghi bằng giọng nói
-- [ ] Plan v2.0, mỗi task một Issue, mỗi Issue một phiên sạch
-- [ ] Thước đo: mẹ tự mở app mỗi ngày trong 2 tuần
+- [x] **v1.6:** màn hình chính chỉ còn một nút micro to, nói một câu là ghi được nhiều việc, luôn có thẻ xác nhận
+- [x] **v1.7:** màn hình chính là chiếc xe cà phê 3D, chạm đồ vật thay vì tìm nút; dựng bản xem thử để duyệt trước khi viết spec
+- [ ] Mẹ dùng thử bản v1.7 trên iPhone thật; ghi lại chỗ mẹ không tự tìm ra (ví dụ có cần nhãn gợi ý cạnh đồ vật không)
+- [ ] Thước đo: mẹ tự mở app ghi sổ mỗi ngày trong 2 tuần
 
 ## Dùng lại cách làm này
 
@@ -183,7 +208,14 @@ Trong mô hình SDD, phản hồi này không đi thẳng vào code. Nó đi và
 <details>
 <summary><b>Phụ lục: chạy dự án</b></summary>
 
-Công nghệ: React 19, TypeScript, Tailwind CSS v4, Firebase (Firestore, Auth ẩn danh, App Check, AI Logic, Hosting), Vitest, Playwright, GitHub Actions. Yêu cầu Node 24 và Java 21 (cho emulator).
+Công nghệ: React 19, TypeScript, Tailwind CSS v4, Three.js (xe 3D, tải riêng), Firebase (Firestore, Auth ẩn danh, App Check, AI Logic với Gemini, Hosting), Vitest, Playwright, GitHub Actions. Yêu cầu Node 24 và Java 21 (cho emulator).
+
+| Đường dẫn | Màn hình |
+|---|---|
+| `/` | Xe cà phê 3D (máy không có WebGL: ba nút lớn) |
+| `/noi` | Nói để ghi |
+| `/tong-quan` · `/tien` · `/kho` · `/nhap` · `/no` | Khu Quản lý 5 tab |
+| `/cai-dat` | Cài đặt |
 
 ```bash
 npm ci
@@ -192,7 +224,8 @@ VITE_USE_EMULATOR=1 npm run dev        # terminal khác
 
 npm run lint && npm run typecheck && npm test    # job check
 npm run test:rules                               # job rules (emulator)
-npm run deploy                                   # sau khi npx firebase login
+npx playwright test                              # job e2e (cần emulator đang chạy và build với VITE_USE_EMULATOR=1)
+npm run deploy                                   # build + deploy hosting và Firestore rules; cần npx firebase login
 ```
 
 </details>
@@ -201,6 +234,12 @@ npm run deploy                                   # sau khi npx firebase login
 <summary><b>Phụ lục: ảnh màn hình (390 × 844, chụp tự động trong CI)</b></summary>
 
 <table>
+  <tr>
+    <td><img src="docs/screenshots/xe-cafe.png" width="180" alt="Xe cà phê 3D" /></td>
+    <td><img src="docs/screenshots/xe-cafe-kho.png" width="180" alt="Bảng Kho trên xe" /></td>
+    <td><img src="docs/screenshots/xe-cafe-tien.png" width="180" alt="Bảng Tiền và Sổ nợ trên xe" /></td>
+    <td><img src="docs/screenshots/so-no-chi-tiet.png" width="180" alt="Chi tiết một người nợ" /></td>
+  </tr>
   <tr>
     <td><img src="docs/screenshots/tong-quan.png" width="180" alt="Tổng quan" /></td>
     <td><img src="docs/screenshots/tien.png" width="180" alt="Tiền" /></td>
