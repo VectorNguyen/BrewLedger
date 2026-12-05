@@ -38,10 +38,15 @@ Quán Cà Phê 007 bán cà phê, nước ép (cam, chanh dây, dừa) và bánh
     <td align="center"><img src="docs/screenshots/kho.png" width="200" alt="Kho" /><br /><sub><b>Kho</b>: món sắp hết lên đầu</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/sua-mon.png" width="200" alt="Sửa món" /><br /><sub><b>Sửa món</b>: ngưỡng đỏ / cam</sub></td>
+    <td align="center"><img src="docs/screenshots/soat-hoa-don.png" width="200" alt="Soát hoá đơn" /><br /><sub><b>Soát hoá đơn</b>: AI đọc, người dùng duyệt</sub></td>
+    <td align="center"><img src="docs/screenshots/nhap-tay.png" width="200" alt="Nhập không hoá đơn" /><br /><sub><b>Nhập không hoá đơn</b>: số lượng + tổng</sub></td>
     <td align="center"><img src="docs/screenshots/dem-kho.png" width="200" alt="Đếm kho" /><br /><sub><b>Đếm kho</b>: ước tính số đã bán</sub></td>
-    <td align="center"><img src="docs/screenshots/nhap-tay.png" width="200" alt="Nhập không hoá đơn" /><br /><sub><b>Nhập không hoá đơn</b>: chỉ số lượng + tổng</sub></td>
+    <td align="center"><img src="docs/screenshots/sua-mon.png" width="200" alt="Sửa món" /><br /><sub><b>Sửa món</b>: ngưỡng đỏ / cam</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/screenshots/so-no.png" width="200" alt="Sổ nợ" /><br /><sub><b>Sổ nợ</b>: ai nợ bao nhiêu</sub></td>
+    <td align="center"><img src="docs/screenshots/so-no-chi-tiet.png" width="200" alt="Chi tiết một người nợ" /><br /><sub><b>Một người nợ</b>: lịch sử, trả một phần</sub></td>
+    <td align="center"><img src="docs/screenshots/cai-dat.png" width="200" alt="Cài đặt" /><br /><sub><b>Cài đặt</b>: ngưỡng, nhóm, loại chi</sub></td>
   </tr>
 </table>
 
