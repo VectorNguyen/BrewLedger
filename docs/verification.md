@@ -1,10 +1,10 @@
 # Sổ Quán 007 — Nghiệm thu (Task 12)
 
-Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.5). "CI" = chạy tự động ở mỗi PR (GitHub Actions: `check` = lint + typecheck + unit/component tests + build, `rules` = Firestore Rules + data layer trên emulator, `e2e` = Playwright 390 × 844 trên Firebase emulators, Chromium **và WebKit**).
+Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.7). "CI" = chạy tự động ở mỗi PR (GitHub Actions: `check` = lint + typecheck + unit/component tests + build, `rules` = Firestore Rules + data layer trên emulator, `e2e` = Playwright 390 × 844 trên Firebase emulators, Chromium **và WebKit**).
 
 | AC | Nội dung ngắn | Trạng thái | Bằng chứng |
 |---|---|---|---|
-| AC-01 | Mở link vào thẳng Tổng quan, không mật khẩu/PIN | ✅ CI · ⏳ iPhone | e2e `AC-01` (không có ô mật khẩu, có noindex) |
+| AC-01 | Mở link vào thẳng app (từ v1.7: xe cà phê 3D), không mật khẩu/PIN | ✅ CI · ⏳ iPhone | e2e `AC-01 / AC-32` (không có ô mật khẩu, có noindex) |
 | AC-02 | 5 tab, mỗi tab một chức năng | ✅ CI | `tests/app.test.tsx` |
 | AC-03 | 390 px không cuộn ngang, chữ ≥ 16 px, nút ≥ 44 px | ✅ CI | e2e `scrollWidth ≤ 390` trên mọi màn; ngoại lệ có chủ đích: nhãn thanh 5 tab 13 px |
 | AC-04 | Thêm/sửa/ẩn món, nhóm mới | ✅ CI | `tests/stock.test.tsx`, e2e Kho |
@@ -30,17 +30,23 @@ Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.5). "CI" = ch�
 | AC-25 | Trả nợ trừ khỏi Thu ngày nhận | ✅ CI | `tests/lib/stock.test.ts`, `tests/debts.test.tsx` |
 | AC-26 | Bấm 2 lần chỉ ghi 1 dòng; xoá trả lại như cũ | ✅ CI | `tests/data/repo.test.ts` |
 
-| AC-27 | Mở link → màn hình nói để ghi, không thanh tab, "Quản lý ›" | ✅ CI | `tests/home.test.tsx`, e2e AC-01 / AC-27 |
+| AC-27 | `/noi` → màn hình nói để ghi, không thanh tab, "Quản lý ›" | ✅ CI | `tests/home.test.tsx`, e2e "Nói để ghi" |
 | AC-28 | Nói tiền mặt / chuyển khoản / khoản chi → xác nhận → tab Tiền đúng | ✅ CI (AI giả lập) · ⏳ iPhone + Gemini thật | `tests/lib/voice.test.ts`, `tests/home.test.tsx`, e2e "Nói để ghi" |
 | AC-29 | Nói nhập hàng → +20 cái, chi Nhập hàng, lịch sử "Bằng giọng nói" | ✅ CI (AI giả lập) | `tests/data/repo.test.ts` (voice), e2e |
 | AC-30 | Nói "còn 3 …" → tồn = 3, chỉ món được nói | ✅ CI (AI giả lập) | `tests/lib/voice.test.ts`, e2e Kho "còn 3 cái" |
 | AC-31 | Nói ghi nợ; không hiểu thì không lưu; ghi âm không được lưu | ✅ CI | `tests/home.test.tsx`, `tests/no-image-storage.test.ts` |
+| AC-32 | `/` → xe cà phê 3D với 3 nhãn, không thanh tab, không mật khẩu | ✅ CI · ⏳ iPhone | `tests/cart.test.tsx`, e2e AC-01 / AC-32 (ảnh `xe-cafe.png`) |
+| AC-33 | Chạm xe → Tổng quan đúng số hôm nay, khách nợ, món sắp hết | ✅ CI | `tests/cart.test.tsx`, e2e AC-33…35 |
+| AC-34 | Chạm thùng trái cây → Kho: Nhập bằng tay (＋ Thêm dòng), Chụp hoá đơn → Soát, Nói | ✅ CI | `tests/cart.test.tsx`, e2e AC-33…35 (ảnh `xe-cafe-kho.png`) |
+| AC-35 | Chạm hũ tiền → Tiền & Sổ nợ, lối vào `/tien`, `/no` | ✅ CI | `tests/cart.test.tsx`, e2e (ảnh `xe-cafe-tien.png`) |
+| AC-36 | Số trái trong thùng cam đi theo tồn kho | ✅ CI | `tests/lib/cart.test.ts` |
+| AC-37 | Không WebGL → 3 nút lớn; three.js ở chunk riêng | ✅ CI | `tests/cart.test.tsx` (jsdom không có WebGL), `npm run build` (`three-*.js` chỉ nạp qua dynamic import) |
 
 ## Việc nghiệm thu thủ công (chủ dự án làm trên iPhone 12 của mẹ)
 
-1. Mở `https://cafe-007-46b30.web.app` trên Safari → vào thẳng Tổng quan (AC-01). Bấm Chia sẻ → "Thêm vào MH chính" để có biểu tượng.
+1. Mở `https://cafe-007-46b30.web.app` trên Safari → thấy ngay xe cà phê 3D (AC-01, AC-32). Chạm xe, thùng trái cây, hũ tiền: mỗi chỗ mở đúng bảng (AC-33…35). Bấm Chia sẻ → "Thêm vào MH chính" để có biểu tượng.
 2. Tab Nhập hàng → chụp một hoá đơn thật → bấm giờ tới khi hiện màn Soát hoá đơn (AC-05, ≤ 20 s). Kiểm các dòng, Xác nhận → Kho tăng (AC-09).
-3. Bấm nút micro, nói *"tiền mặt một triệu sáu, chuyển khoản tám trăm"* → thẻ xác nhận đúng số → Đúng rồi, lưu (AC-28). Lần đầu Safari hỏi quyền micro: chọn Cho phép.
+3. Mở `/noi` (hoặc chạm hũ tiền → Nói để ghi), bấm nút micro, nói *"tiền mặt một triệu sáu, chuyển khoản tám trăm"* → thẻ xác nhận đúng số → Đúng rồi, lưu (AC-28). Lần đầu Safari hỏi quyền micro: chọn Cho phép.
 4. Cài đặt iPhone → Safari → Xoá lịch sử và dữ liệu trang web → mở lại link: dữ liệu vẫn còn (AC-19).
 5. Firebase console → ⚙️ Usage and billing: gói **Spark**, không gắn thẻ (AC-20).
 6. Sau khi bước 2 chạy được: App Check → bật **Enforce** cho Cloud Firestore và Firebase AI Logic → chạy workflow **Deploy → Run workflow** (job `verify` kiểm AC-18).
