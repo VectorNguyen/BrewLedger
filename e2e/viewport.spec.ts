@@ -54,7 +54,7 @@ test("Kho empty", async ({ page }) => {
 
 test("Đếm kho: Dừa 3 → 1, save, Kho shows the new stock", async ({ page }) => {
   await page.goto("/kho/dem");
-  const input = page.getByLabel("Dừa xiêm (trái)");
+  const input = page.getByLabel("Dừa xiêm (trái)", { exact: true });
   await expect(input).toHaveValue("3");
   await page.getByRole("button", { name: "Giảm Dừa xiêm (trái)" }).click();
   await page.getByRole("button", { name: "Giảm Dừa xiêm (trái)" }).click();
