@@ -4,194 +4,189 @@
 
 # Sổ Quán 007
 
-**Sổ ghi chép trên điện thoại cho quán Cà Phê 007: nhập hàng bằng ảnh hoá đơn, kho, sổ tiền, sổ nợ và tổng quan doanh thu.**
+**Một web app thật cho quán cà phê của mẹ, xây bằng AI theo một quy trình phát triển phần mềm (SDLC) có kỷ luật.**
 
-*A mobile-first web app that runs a small Vietnamese family café: AI receipt scanning, inventory with low-stock alerts, daily cash book, credit ledger and revenue dashboard.*
+*Người quyết định, AI thực thi, mọi bước đều có bằng chứng.*
 
 [![CI](https://github.com/VectorNguyen/so-quan-007/actions/workflows/ci.yml/badge.svg)](https://github.com/VectorNguyen/so-quan-007/actions/workflows/ci.yml)
-![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
-![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![Firebase Spark](https://img.shields.io/badge/Firebase-Spark%20(free)-FFCA28?logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/tests-176%20unit%20·%2059%20emulator%20·%2034%20e2e-15803D)
 
-[Ứng dụng](https://cafe-007-46b30.web.app) · [Đặc tả](docs/spec.md) · [Kế hoạch](docs/plan.md) · [Thiết kế](docs/design-system.md) · [Nghiệm thu](docs/verification.md)
+[Quy trình gốc](docs/sdlc-workflow.md) · [Đặc tả](docs/spec.md) · [Thiết kế](docs/design-system.md) · [Kế hoạch](docs/plan.md) · [Nghiệm thu](docs/verification.md)
 
 </div>
 
 ---
 
-## Giới thiệu
+## README này nói về cách làm, không phải công nghệ
 
-Quán Cà Phê 007 bán cà phê, nước ép (cam, chanh dây, dừa) và bánh bao. Trước đây mọi thứ ghi tay: nhập hàng bao nhiêu, cuối ngày thu được bao nhiêu, ai còn nợ tiền, món nào sắp hết. **Sổ Quán 007** đưa cuốn sổ đó lên chiếc iPhone 12 của chủ quán, với ba nguyên tắc:
+Viết code bằng AI giờ rất nhanh. Cái khó là giữ cho AI **làm đúng thứ mình cần**: không tự bịa yêu cầu, không quên quyết định cũ sau vài chục lượt chat, không báo "xong rồi" khi chưa chạy thử.
 
-- **Nhanh hơn ghi tay.** Chụp hoá đơn là AI đọc ra từng dòng hàng; người dùng chỉ soát lại rồi bấm xác nhận.
-- **Không cần học.** Mở link là dùng: không đăng nhập, không mật khẩu, chữ to, nút to, toàn bộ tiếng Việt.
-- **Miễn phí khi vận hành.** Chạy trọn trên gói Firebase Spark, không máy chủ riêng, không thẻ thanh toán.
+Dự án này là bài thực hành của mình về chuyện đó. Mình viết một **quy trình 7 giai đoạn có cổng duyệt** ([`docs/sdlc-workflow.md`](docs/sdlc-workflow.md)), gắn mỗi giai đoạn với một bộ **skill** cho AI, rồi dùng nó để xây trọn một sản phẩm cho một người dùng thật: mẹ mình, chủ quán Cà Phê 007, với chiếc iPhone 12.
 
-## Ảnh màn hình
+Kết quả là app ghi nhập hàng (chụp hoá đơn), kho, sổ tiền, sổ nợ và tổng quan doanh thu. Nhưng thứ đáng xem trong repo này là **dấu vết của quy trình**: đặc tả có mã nghiệm thu, kế hoạch từng task, 14 pull request, mỗi cái có bằng chứng chạy thử.
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/tong-quan.png" width="200" alt="Tổng quan hôm nay" /><br /><sub><b>Tổng quan</b>: Thu, Chi, Lời, chi theo loại</sub></td>
-    <td align="center"><img src="docs/screenshots/tong-quan-thang.png" width="200" alt="Tổng quan theo tháng" /><br /><sub><b>Theo tháng</b>: tiền mặt / chuyển khoản, cộng dồn</sub></td>
-    <td align="center"><img src="docs/screenshots/tien.png" width="200" alt="Sổ tiền" /><br /><sub><b>Tiền</b>: tự lưu, tóm tắt luôn hiện</sub></td>
-    <td align="center"><img src="docs/screenshots/kho.png" width="200" alt="Kho" /><br /><sub><b>Kho</b>: món sắp hết lên đầu</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/soat-hoa-don.png" width="200" alt="Soát hoá đơn" /><br /><sub><b>Soát hoá đơn</b>: AI đọc, người dùng duyệt</sub></td>
-    <td align="center"><img src="docs/screenshots/nhap-tay.png" width="200" alt="Nhập không hoá đơn" /><br /><sub><b>Nhập không hoá đơn</b>: số lượng + tổng</sub></td>
-    <td align="center"><img src="docs/screenshots/dem-kho.png" width="200" alt="Đếm kho" /><br /><sub><b>Đếm kho</b>: ước tính số đã bán</sub></td>
-    <td align="center"><img src="docs/screenshots/sua-mon.png" width="200" alt="Sửa món" /><br /><sub><b>Sửa món</b>: ngưỡng đỏ / cam</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/so-no.png" width="200" alt="Sổ nợ" /><br /><sub><b>Sổ nợ</b>: ai nợ bao nhiêu</sub></td>
-    <td align="center"><img src="docs/screenshots/so-no-chi-tiet.png" width="200" alt="Chi tiết một người nợ" /><br /><sub><b>Một người nợ</b>: lịch sử, trả một phần</sub></td>
-    <td align="center"><img src="docs/screenshots/cai-dat.png" width="200" alt="Cài đặt" /><br /><sub><b>Cài đặt</b>: ngưỡng, nhóm, loại chi</sub></td>
-  </tr>
-</table>
+## Năm nguyên tắc
 
-## Tính năng
+| # | Nguyên tắc | Trong dự án này nghĩa là |
+|---|---|---|
+| 1 | **Không có spec thì không có code** | Dòng code đầu tiên chỉ được viết sau khi [`spec.md`](docs/spec.md) có bảng tiêu chí nghiệm thu `AC-01 … AC-26` và được duyệt. |
+| 2 | **File là bộ nhớ duy nhất** | Mọi quyết định đều ghi xuống `docs/`. Khi đổi ý giữa chừng, spec lên phiên bản mới (v1.2 → v1.5) trước rồi mới sửa code. AI đọc lại file, không dựa vào trí nhớ của phiên chat. |
+| 3 | **Một task, một nhánh, một PR** | 13 task trong [`plan.md`](docs/plan.md) thành 13 nhánh `task/N-…`. Mỗi PR chỉ làm đúng một việc. |
+| 4 | **Không dữ liệu giả âm thầm** | Không mock thay cho database thật. Test chạy trên **Firebase Emulator** với Rules thật và transaction thật. |
+| 5 | **Bằng chứng thay cho lời hứa** | Không có "chắc là chạy". Mỗi PR phải xanh CI, có ảnh chụp màn hình 390 px, và bảng AC tương ứng được đánh dấu bằng test cụ thể. |
 
-| Tab | Làm được gì |
-|---|---|
-| 📊 **Tổng quan** | Thu / Chi / Lời theo **Hôm nay · Tuần · Tháng**, so với kỳ trước. Cột chồng tiền mặt và chuyển khoản theo ngày, đường thu cộng dồn tháng này so với tháng trước, 6 tháng gần nhất, chi theo loại. **Ước tính bán ra** từ số đếm kho, cảnh báo khi lệch với tiền thu thực tế. Danh sách sắp hết hàng. |
-| 💵 **Tiền** | Ghi tiền mặt, chuyển khoản, các khoản chi cho từng ngày; sửa được ngày cũ. Ô tiền mở bàn phím số, tự thêm dấu chấm, hiểu cả `50k` hay `1.650.000 đ`. **Tự lưu** sau khi ngừng gõ. Sổ theo ngày của cả tháng. |
-| 📦 **Kho** | Tồn kho theo nhóm, tìm kiếm không dấu. Cảnh báo **đỏ (sắp hết) / cam (nên nhập)** theo ngưỡng riêng từng món, theo hệ số chung, hoặc theo "chỉ còn đủ bán N ngày". **Đếm kho** cuối ngày bằng nút −/+ lớn; app tự tính số đã bán. Quy cách nhập: *1 bịch = 4 cái*. |
-| 📷 **Nhập hàng** | **Chụp hoá đơn** → Gemini đọc từng dòng → màn **soát lại** (sửa mọi ô, dòng AI chưa chắc tô vàng, món mới được đánh dấu, cảnh báo lệch tổng) → xác nhận một lần là cộng kho và ghi khoản chi. Nút **＋** để **nhập không hoá đơn**: chỉ món, số lượng và tổng tiền. |
-| 📒 **Sổ nợ** | Ghi **bán thiếu** cho khách quen, theo dõi một người nợ qua nhiều ngày, **trả một phần** bằng tiền mặt hoặc chuyển khoản. Bán thiếu được tính vào doanh thu ngày bán; tiền trả nợ được tự trừ khỏi Thu ngày nhận nên không bị tính hai lần. |
-| ⚙️ **Cài đặt** | Hệ số mức cam, cảnh báo số ngày còn bán được, mức lệch doanh thu, **nhân ngưỡng cả nhóm** (ví dụ mùa nắng: Trái cây ×2), quản lý nhóm món và loại chi. |
-
-## Điểm kỹ thuật đáng chú ý
-
-- **Đọc hoá đơn bằng AI mà không lưu ảnh.** Ảnh được thu nhỏ ngay trên máy (canvas, ≤ 1600 px), gửi thẳng tới Gemini qua Firebase AI Logic với **response schema** JSON, rồi bỏ đi. Prompt kèm danh sách món hiện có để AI ghép đúng món. Kết quả qua một bước hậu xử lý thuần (khớp mờ tên không dấu, `BB` → *bánh bao*, quy đổi đơn vị, cờ "chưa chắc"). Có test tĩnh quét toàn bộ mã nguồn để chắc không có API upload hay lưu ảnh nào.
-- **Ghi dữ liệu an toàn khi mạng chập chờn.** Mỗi lần nhập hàng là **một transaction Firestore**, khoá idempotency do client sinh ra: bấm Xác nhận hai lần (kể cả cùng lúc) thì kho chỉ cộng một lần. Lịch sử kho là sổ cái **chỉ thêm, không sửa**.
-- **Không đăng nhập nhưng vẫn có lớp bảo vệ.** Anonymous Auth chạy ngầm, **App Check (reCAPTCHA Enterprise)** chặn request không đến từ app, **Firestore Rules** kiểm kiểu và miền giá trị từng trường (tiền là số nguyên không âm, ngày đúng định dạng, không xoá dữ liệu). Rules có 32 test trên emulator.
-- **Đúng giờ Việt Nam.** Mọi khoá ngày tính theo `Asia/Ho_Chi_Minh`: ghi lúc 00:30 vẫn vào đúng ngày mới. Tuần bắt đầu từ thứ Hai.
-- **Logic thuần, dễ kiểm chứng.** Mọi phép tính (tiền, quy đổi, đã bán, cảnh báo, dashboard) là hàm thuần trong `src/lib/`, không phụ thuộc Firebase.
-- **Thiết kế cho người lớn tuổi.** Chữ ≥ 16 px, nút ≥ 44 px, trạng thái luôn có biểu tượng kèm chữ (không chỉ dựa vào màu). Bảng màu biểu đồ đã chạy qua bộ kiểm tra cho người mù màu.
-
-## Kiến trúc
+## Bảy giai đoạn và các cổng duyệt
 
 ```mermaid
 flowchart LR
-  subgraph Phone["iPhone · Safari"]
-    UI["React 19 UI<br/>5 tab + Cài đặt"]
-    LIB["src/lib<br/>logic thuần"]
-    DATA["src/data<br/>ops (transaction) · hooks"]
-    UI --> LIB
-    UI --> DATA
-  end
-  subgraph Firebase["Firebase (Spark)"]
-    HOST["Hosting"]
-    AUTH["Anonymous Auth"]
-    AC["App Check<br/>reCAPTCHA Enterprise"]
-    FS[("Firestore<br/>+ Rules")]
-    AI["AI Logic<br/>Gemini"]
-  end
-  HOST -. tải app .-> UI
-  DATA --> AUTH
-  DATA -- token --> AC
-  DATA <--> FS
-  DATA -- ảnh thu nhỏ, không lưu --> AI
+  P1["1 · Discovery & Spec<br/><i>brainstorming</i>"] -->|duyệt spec| P2["2 · UI/UX Design<br/><i>ui-ux-pro-max · Stitch</i>"]
+  P2 -->|duyệt giao diện| P3["3 · Technical Plan<br/><i>writing-plans · ponytail</i>"]
+  P3 -->|duyệt plan| P4["4 · Backlog<br/><i>gh CLI</i>"]
+  P4 --> P5["5 · Execution & TDD<br/><i>ponytail · TDD</i>"]
+  P5 --> P6["6 · Verification<br/><i>Playwright · emulator</i>"]
+  P6 -->|merge PR| P5
+  P6 --> P7["7 · Review & Ship"]
+  P7 -->|người dùng thật| P1
 ```
 
-### Dữ liệu (Firestore)
+| Giai đoạn | Skill / công cụ | Đầu ra trong repo | Cổng duyệt (người quyết) |
+|---|---|---|---|
+| **1. Discovery & Spec** | `brainstorming` | [`docs/spec.md`](docs/spec.md): luồng, dữ liệu, 26 tiêu chí AC | Trả lời từng câu hỏi lựa chọn, duyệt spec |
+| **2. UI/UX Design** | `ui-ux-pro-max`, Google Stitch (qua MCP) | [`docs/design-system.md`](docs/design-system.md), [`docs/stitch-prompt.md`](docs/stitch-prompt.md), 13 màn trên Stitch | Duyệt màu, chữ, bố cục |
+| **3. Technical Plan** | `writing-plans`, `ponytail` | [`docs/plan.md`](docs/plan.md): 13 task, mỗi task có AC, file, interface, test và bằng chứng | Duyệt kế hoạch trước khi code |
+| **4. Backlog** | `gh` CLI | *Đã gộp vào PR* (xem phần [Điều chỉnh](#những-chỗ-mình-điều-chỉnh-so-với-quy-trình-gốc)) | — |
+| **5. Execution & TDD** | `ponytail`, test-driven development | 13 nhánh `task/*`, test viết cùng lúc với code | Merge PR |
+| **6. Verification** | Playwright, Firebase Emulator, `dataviz` | CI 3 job + ảnh chụp từng màn + [`docs/verification.md`](docs/verification.md) | Không merge khi CI đỏ |
+| **7. Review & Ship** | Firebase Hosting, App Check | Workflow deploy, script kiểm tra production | Nghiệm thu trên iPhone của mẹ |
 
-| Collection | Nội dung |
-|---|---|
-| `items` | Món: tên, nhóm, đơn vị đếm, quy cách nhập, tồn, ngưỡng đỏ/cam, giá bán, giá nhập gần nhất, đếm hằng ngày/tuần, ẩn |
-| `moves` | Biến động kho (nhập / đếm / điều chỉnh), chỉ thêm |
-| `purchases` | Lần nhập hàng (id = khoá idempotency), từ ảnh hoặc nhập tay |
-| `days/{YYYY-MM-DD}` | Tiền mặt, chuyển khoản, khoản chi, ghi chú, bán thiếu / trả nợ trong ngày |
-| `debtors`, `debts` | Người nợ (số đang nợ) và từng dòng bán thiếu / trả nợ |
-| `settings/main` | Hệ số, ngưỡng cảnh báo, nhóm món, loại chi |
+## Từng giai đoạn đã diễn ra thế nào
 
-## Công nghệ
+### 1. Discovery & Spec: hỏi từng câu, không đoán
 
-| Lớp | Lựa chọn |
-|---|---|
-| Giao diện | React 19, React Router 7, Tailwind CSS v4 (design tokens), lucide-react, Be Vietnam Pro |
-| Biểu đồ | Recharts |
-| Backend | Firebase: Firestore (cache cục bộ), Anonymous Auth, App Check, AI Logic (Gemini), Hosting |
-| Ngôn ngữ / build | TypeScript strict, Vite |
-| Kiểm thử | Vitest + Testing Library, `@firebase/rules-unit-testing`, Playwright (Chromium + WebKit) trên Firebase Emulator Suite |
-| CI/CD | GitHub Actions: lint, typecheck, test, build, Rules, e2e; deploy tự động khi có secret |
+Skill `brainstorming` buộc AI **hỏi từng câu một, kèm 2–3 phương án và đánh đổi**, thay vì tự đoán rồi viết luôn. Vài quyết định quan trọng đến từ những câu hỏi đó:
 
-## Cấu trúc thư mục
+- **Đăng nhập:** mật khẩu 4 số hay bỏ hẳn? → Chọn **không đăng nhập** (mẹ không nhớ mật khẩu). Rủi ro "ai có link đều vào được" được ghi rõ trong spec và giảm bằng App Check, Firestore Rules và `noindex`.
+- **Ảnh hoá đơn:** có lưu không? → **Không lưu**, chỉ đọc rồi bỏ. Sau này có cả một test tự động để chứng minh điều đó.
+- **Nhập hàng không có hoá đơn:** ghi giá từng món hay chỉ tổng? → **Chỉ số lượng và tổng tiền**, đúng cách mẹ mua ở chợ.
+- **Backend:** Supabase đã hết slot miễn phí → chuyển sang **Firebase gói Spark**, ghi vào spec cùng lý do.
+
+### 2. UI/UX Design: hệ thống trước, màn hình sau
+
+`ui-ux-pro-max` dựng design system trước: màu theo ý nghĩa (đỏ = sắp hết, cam = nên nhập), chữ ≥ 16 px, nút ≥ 44 px, trạng thái luôn có biểu tượng kèm chữ. Sau đó mới tạo 13 màn hình trên Google Stitch qua MCP. Khi tới phần biểu đồ, skill `dataviz` chạy bộ kiểm tra màu cho người mù màu và **bắt được một màu xanh không đạt**, nên màu đó đã được đổi trong design system.
+
+### 3. Technical Plan: kế hoạch mà người khác cũng làm theo được
+
+`writing-plans` viết kế hoạch như thể người thực hiện chưa từng thấy dự án. Mỗi task ghi: tiêu chí AC liên quan, file tạo/sửa, chữ ký hàm, **test cụ thể với con số cụ thể** (ví dụ `estimateSold(30, 20, 10) === 40`), và bằng chứng phải nộp. `ponytail` giữ mọi thứ ở mức tối thiểu đủ dùng: không thư viện thừa, không tầng trừu tượng thừa.
+
+### 4–6. Vòng lặp của một task
 
 ```text
-src/
-  lib/        logic thuần: money, dates (giờ VN), units, stock, match, receipt, dashboard
-  data/       Firebase: config, firebase (App Check, Auth, Firestore, AI), ops (transaction), repo (hooks), receiptAi
-  screens/    Tổng quan, Tiền, Kho, Đếm kho, Nhập hàng, Soát hoá đơn, Nhập tay, Sổ nợ, Cài đặt
-  ui/         TopBar, TabBar, Sheet, Stepper, MoneyInput, StatusChip, Toast, trạng thái trống/tải/lỗi
-tests/        unit + component (Vitest), rules/ và data/ (Firestore emulator)
-e2e/          Playwright 390 × 844 trên emulator, có dữ liệu mẫu
-docs/         spec, plan, design system, prompt Stitch, nghiệm thu, ảnh màn hình
-firestore.rules · firebase.json · .github/workflows/
+nhánh task/N  →  viết test theo plan  →  code tối thiểu cho test xanh
+   →  lint · typecheck · unit/component test · build           (job check)
+   →  Firestore Rules + transaction trên emulator               (job rules)
+   →  Playwright 390 × 844, Chromium + WebKit, chụp màn hình    (job e2e)
+   →  AI tự xem ảnh chụp, sửa chỗ xấu  →  PR có mô tả + bằng chứng  →  người merge
 ```
 
-## Chất lượng và kiểm thử
+Vòng lặp này bắt được những lỗi mà đọc code không thấy:
 
-| Bộ test | Số lượng | Chạy ở đâu |
+| Bằng chứng | Lỗi bắt được | Sửa |
 |---|---|---|
-| Unit + component | 176 | `npm test` (jsdom) |
-| Firestore Rules | 32 | `npm run test:rules` (emulator) |
-| Lớp dữ liệu (transaction, idempotency, sổ nợ) | 27 | `npm run test:rules` (emulator) |
-| E2E 390 × 844 | 17 luồng × 2 trình duyệt | `npm run test:e2e` trên emulator, Chromium + WebKit |
+| e2e trên emulator | Chụp hoá đơn ngay khi vừa mở tab thì AI nhận **danh sách món rỗng** (dữ liệu chưa tải xong) | Khoá nút chụp tới khi tải xong |
+| Ảnh chụp màn hình | Biểu đồ **trống** vì ảnh được chụp giữa lúc đang chạy hiệu ứng; thẻ số **bị cắt** ở 390 px | Tắt hiệu ứng, đổi bố cục thẻ |
+| Ảnh chụp màn hình | Thông báo **đè lên nút ＋**; tên loại chi bị **lặp hai lần** | Sửa vị trí, sửa hiển thị |
+| Test emulator | Bấm "Xác nhận" hai lần cùng lúc phải chỉ cộng kho **một lần** | Transaction + khoá chống trùng do client sinh ra |
+| Bộ kiểm tra màu | Màu "chuyển khoản" gần như xám với người mù màu | Đổi màu, cập nhật design system |
 
-Mỗi PR phải xanh cả ba job CI (`check`, `rules`, `e2e`). Bảng đối chiếu 26 tiêu chí nghiệm thu nằm ở [`docs/verification.md`](docs/verification.md).
+### 7. Review & Ship
 
-## Bắt đầu
+Phần ship đã sẵn sàng: script deploy, workflow tự deploy khi CI xanh, script kiểm tra production (trang có lên không, dữ liệu có bị chặn khi không có App Check không), và danh sách nghiệm thu thủ công trên iPhone trong [`docs/verification.md`](docs/verification.md).
 
-Yêu cầu: **Node 24**, **Java 21** (cho Firebase Emulator).
+## Khi yêu cầu thay đổi giữa chừng
+
+Yêu cầu mới không đi thẳng vào code. Nó đi qua spec trước, như một PR riêng.
+
+| Phiên bản spec | Thay đổi | Lý do |
+|---|---|---|
+| v1.2 | Bản đầu được duyệt | — |
+| v1.3 | Thêm nút ＋ nhập hàng không hoá đơn (AC-23) | Nhiều hàng mua ở chợ không có hoá đơn |
+| v1.4 | Bỏ mật khẩu; nhập tay chỉ ghi số lượng + tổng | Chủ dự án chốt phương án C |
+| v1.5 | Thêm **Sổ nợ** (AC-24 → 26), tab thứ 5 | Mẹ hay bán thiếu cho khách quen |
+
+Với Sổ nợ, AI hỏi lại hai câu trước khi viết spec: tiền trả nợ có bị tính hai lần vào doanh thu không, và đặt sổ nợ ở đâu. Câu trả lời được ghi vào spec, plan thêm Task 13, rồi mới tới code.
+
+## Con số
+
+| | |
+|---|---|
+| Thời gian từ spec đầu tiên tới bản sẵn sàng deploy | khoảng 15 giờ (04/12 22:55 → 05/12 13:22) |
+| Pull request | 14, mỗi PR đều xanh CI trước khi merge |
+| Task theo plan | 13 |
+| Tiêu chí nghiệm thu | 26 (đối chiếu trong [`verification.md`](docs/verification.md)) |
+| Test | 176 unit/component · 32 Firestore Rules · 27 lớp dữ liệu trên emulator · 17 luồng e2e × 2 trình duyệt |
+
+## Những chỗ mình điều chỉnh so với quy trình gốc
+
+Quy trình là khung, không phải luật cứng. Những chỗ làm khác đều có lý do:
+
+- **Phase 4 (GitHub Issues) được gộp vào PR.** Với một người làm, một PR có mô tả đầy đủ (mục tiêu, AC, bằng chứng) đã làm đúng vai trò của issue mà không phải quản lý thêm một danh sách.
+- **"Một phiên chat cho mỗi issue" được thay bằng "file là bộ nhớ".** Vì spec và plan đủ chi tiết, AI đọc lại file ở đầu mỗi task là đủ ngữ cảnh.
+- **Stack đổi từ Supabase/Vercel sang Firebase.** Supabase hết slot miễn phí; Firebase Spark có sẵn AI (Gemini) và Hosting miễn phí.
+- **AI không được đụng vào bí mật.** Khoá service account, đăng nhập Firebase, đổi tên repo, bấm merge: những việc đó do người làm. AI chuẩn bị sẵn và hướng dẫn từng bước.
+
+## Bài học lớn nhất: quy trình đúng vẫn có thể ra sản phẩm sai
+
+Khi cho mẹ dùng thử, mẹ nói app **hơi khó xài và nhiều thao tác**. Mẹ lớn tuổi, ít dùng công nghệ, và không muốn ngồi nhập liệu.
+
+Quy trình đảm bảo app **đúng với spec**: 26/26 tiêu chí có bằng chứng. Nhưng spec được viết từ cách *mình* nghĩ mẹ sẽ dùng, chưa từ việc *quan sát* mẹ bán hàng. Vòng tiếp theo vì thế quay lại **Phase 1** với người dùng thật ngay từ đầu:
+
+- [ ] Quan sát mẹ bán một buổi, tìm 1–2 việc mẹ hay quên nhất
+- [ ] Spec v2.0: màn hình chính chỉ còn vài nút to, ưu tiên ghi bằng giọng nói
+- [ ] Phần nhập kho, đếm kho, biểu đồ chuyển sang chế độ cho con (người quản lý)
+- [ ] Thước đo: mẹ có tự mở app mỗi ngày trong 2 tuần không
+
+## Dùng lại quy trình này
+
+1. Đọc [`docs/sdlc-workflow.md`](docs/sdlc-workflow.md). Mỗi giai đoạn có sẵn một prompt chuẩn.
+2. Cài các skill tương ứng cho trợ lý AI của bạn: `brainstorming`, `ui-ux-pro-max`, `writing-plans`, `ponytail` (cùng nhóm skill kiểm thử, review).
+3. Bắt đầu bằng: *"Chạy Phase 1 theo SDLC Workflow cho dự án …"* và đừng cho AI viết code trước khi bạn duyệt spec.
+
+---
+
+<details>
+<summary><b>Phụ lục: chạy dự án</b></summary>
+
+Công nghệ: React 19, TypeScript, Tailwind CSS v4, Firebase (Firestore, Auth ẩn danh, App Check, AI Logic, Hosting), Vitest, Playwright, GitHub Actions. Yêu cầu Node 24 và Java 21 (cho emulator).
 
 ```bash
-git clone https://github.com/VectorNguyen/so-quan-007.git
-cd so-quan-007
 npm ci
-
-# Chạy với dữ liệu giả lập (không đụng dự án thật)
 npx firebase emulators:start --only auth,firestore --project demo-cafe007
 VITE_USE_EMULATOR=1 npm run dev        # terminal khác
 
-# Kiểm tra
-npm run lint && npm run typecheck && npm test
-npm run test:rules
-npm run build && npx firebase emulators:exec --only auth,firestore --project demo-cafe007 "npm run test:e2e"
+npm run lint && npm run typecheck && npm test    # job check
+npm run test:rules                               # job rules (emulator)
+npm run deploy                                   # sau khi npx firebase login
 ```
 
-Cấu hình web Firebase trong `.env.production` là công khai theo thiết kế (luôn nằm trong bundle). Dữ liệu được bảo vệ bằng App Check và Firestore Rules.
+</details>
 
-## Triển khai
+<details>
+<summary><b>Phụ lục: ảnh màn hình (390 × 844, chụp tự động trong CI)</b></summary>
 
-**Từ máy cá nhân**
+<table>
+  <tr>
+    <td><img src="docs/screenshots/tong-quan.png" width="180" alt="Tổng quan" /></td>
+    <td><img src="docs/screenshots/tien.png" width="180" alt="Tiền" /></td>
+    <td><img src="docs/screenshots/kho.png" width="180" alt="Kho" /></td>
+    <td><img src="docs/screenshots/soat-hoa-don.png" width="180" alt="Soát hoá đơn" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/nhap-tay.png" width="180" alt="Nhập không hoá đơn" /></td>
+    <td><img src="docs/screenshots/dem-kho.png" width="180" alt="Đếm kho" /></td>
+    <td><img src="docs/screenshots/so-no.png" width="180" alt="Sổ nợ" /></td>
+    <td><img src="docs/screenshots/cai-dat.png" width="180" alt="Cài đặt" /></td>
+  </tr>
+</table>
 
-```bash
-npx firebase login
-npm run deploy     # build + Hosting + Firestore rules/indexes (gói Spark)
-```
+</details>
 
-**Tự động sau mỗi lần merge vào `main`:** thêm secret `FIREBASE_SERVICE_ACCOUNT` (khoá JSON của service account `firebase-adminsdk`) vào GitHub Actions. Workflow `Deploy` chạy sau khi CI xanh, rồi kiểm tra trang production bằng `scripts/check-prod.mjs`.
-
-Sau khi đọc hoá đơn thật chạy ổn trên production, bật **Enforce** App Check cho Cloud Firestore và Firebase AI Logic, rồi chạy `node scripts/check-prod.mjs --expect-enforced`.
-
-## Bảo mật và quyền riêng tư
-
-- Không có tài khoản hay mật khẩu. Đây là lựa chọn có chủ đích cho một người dùng duy nhất; rủi ro *"ai có link đều xem/sửa được"* đã được chủ dự án chấp nhận và giảm bằng App Check, Firestore Rules, `noindex` và `robots.txt`.
-- Ảnh hoá đơn không bao giờ được lưu (không Storage, không localStorage, không Firestore).
-- Không có secret nào trong repo. Khoá service account chỉ nằm trong GitHub Secrets.
-
-## Quy trình phát triển
-
-Dự án theo quy trình 7 bước có kỷ luật: **đặc tả** ([spec v1.5](docs/spec.md), 26 tiêu chí nghiệm thu) → **thiết kế** ([design system](docs/design-system.md), màn hình dựng bằng Google Stitch) → **kế hoạch** ([13 task](docs/plan.md)) → mỗi task một nhánh và một PR, test viết trước, CI xanh mới merge → **nghiệm thu** trên thiết bị thật.
-
-## Lộ trình
-
-- [ ] Deploy production và nghiệm thu trên iPhone 12 (đọc hoá đơn thật trong ≤ 20 giây, xoá lịch sử Safari vẫn còn dữ liệu)
-- [ ] Bật enforcement App Check
-- [ ] Xuất báo cáo tháng (PDF / Excel)
-
-## Tác giả
-
-**Vector Nguyen** ([@VectorNguyen](https://github.com/VectorNguyen)) · làm cho mẹ và quán Cà Phê 007.
+**Tác giả:** Vector Nguyen ([@VectorNguyen](https://github.com/VectorNguyen)) · làm cho mẹ và quán Cà Phê 007.
