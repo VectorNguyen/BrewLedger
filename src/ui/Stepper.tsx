@@ -19,10 +19,16 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, hint }: Pro
   const set = (v: number) => onChange(Math.max(min, Math.round(v * 1000) / 1000));
   return (
     <div className="flex items-center justify-between gap-3 py-2">
-      <label htmlFor={id} className="min-w-0">
-        <span className="block text-body font-medium">{label}</span>
-        {hint && <span className="block text-caption text-muted-foreground">{hint}</span>}
-      </label>
+      <div className="min-w-0">
+        <label htmlFor={id} className="block text-body font-medium">
+          {label}
+        </label>
+        {hint && (
+          <span id={`${id}-hint`} className="block text-caption text-muted-foreground">
+            {hint}
+          </span>
+        )}
+      </div>
       <div className="flex shrink-0 items-center gap-1">
         <button
           type="button"
@@ -35,6 +41,7 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, hint }: Pro
         </button>
         <input
           id={id}
+          aria-describedby={hint ? `${id}-hint` : undefined}
           inputMode="decimal"
           value={draft ?? formatQty(value)}
           onFocus={(e) => {

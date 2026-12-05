@@ -51,3 +51,18 @@ test("Kho empty", async ({ page }) => {
   await page.screenshot({ path: "test-results/screens/kho-empty.png" });
   await seedShop();
 });
+
+test("Đếm kho: Dừa 3 → 1, save, Kho shows the new stock", async ({ page }) => {
+  await page.goto("/kho/dem");
+  const input = page.getByLabel("Dừa xiêm (trái)", { exact: true });
+  await expect(input).toHaveValue("3");
+  await page.getByRole("button", { name: "Giảm Dừa xiêm (trái)" }).click();
+  await page.getByRole("button", { name: "Giảm Dừa xiêm (trái)" }).click();
+  await expect(page.getByText("hệ thống: 3 → bán ~2")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/dem-kho-truoc.png" });
+  await page.getByRole("button", { name: /Lưu số đếm/ }).click();
+  await expect(page.getByRole("status")).toContainText("Đã lưu số đếm");
+  await expect(page.getByRole("button", { name: /Dừa xiêm/ })).toContainText("còn 1 trái");
+  await page.screenshot({ path: "test-results/screens/dem-kho-sau.png" });
+});
