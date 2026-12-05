@@ -49,7 +49,7 @@ Numbers use `font-variant-numeric: tabular-nums`. Money is formatted as `1.650.0
 - Motion: 150–250 ms ease-out for presses and sheet open/close. Respect `prefers-reduced-motion`. No scroll animations.
 
 ## Components
-- **Bottom tab bar** (4 tabs + safe-area inset): Tổng quan `LayoutDashboard`, Tiền `Wallet`, Kho `Package`, Nhập hàng `Camera`. Active tab = brown icon + label on a `primary-soft` pill. The Kho tab shows a red badge with the count of red items.
+- **Bottom tab bar** (5 tabs + safe-area inset, v1.5): Tổng quan `LayoutDashboard`, Tiền `Wallet`, Kho `Package`, Nhập hàng `Camera`, Sổ nợ `NotebookPen`. Active tab = brown icon + label on a `primary-soft` pill. The Kho tab shows a red badge with the count of red items.
 - **Top bar**: screen title left, gear `Settings` right (44 × 44).
 - **Money input**: label above, numeric keypad, 32 px value, thousands separator while typing.
 - **Stepper row** (stock count, thresholds): name + unit left, `[−] value [+]` right.

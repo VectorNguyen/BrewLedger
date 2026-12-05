@@ -253,12 +253,26 @@ Index: `moves` theo (`itemId`, `at`) và (`day`). `purchases` theo `createdAt de
   - mở link, chụp một hoá đơn thật
   - xoá lịch sử Safari rồi mở lại, dữ liệu vẫn còn (AC-19)
   - Firebase console vẫn ở Spark, không có billing (AC-20)
-- [ ] **Bằng chứng:** bảng AC-01…AC-23 (Pass/Fail) trong `docs/verification.md`, kèm log CI, ảnh chụp và link production.
+- [ ] **Bằng chứng:** bảng AC-01…AC-26 (Pass/Fail) trong `docs/verification.md`, kèm log CI, ảnh chụp và link production.
+
+### Task 13: Sổ nợ (spec v1.5)
+**AC:** AC-02 (5 tab), AC-24, AC-25, AC-26
+**Files:** Create `src/screens/Debts.tsx`, `src/screens/DebtorDetail.tsx`, `src/screens/DebtSheet.tsx`, `tests/debts.test.tsx`; Modify `src/lib/{types,stock}.ts`, `src/data/{ops,repo}.ts`, `firestore.rules`, `src/ui/TabBar.tsx`, `src/App.tsx`, `src/screens/Money.tsx`, tests rules/data
+**Firestore:** `debtors/{id}`: `name` ≤ 60 · `phone?` · `note?` · `balance: int` · `hidden: bool` · `lastAt?` · `updatedAt`. `debts/{id}` (id = idempotency key): `debtorId` · `kind: 'sale'|'pay'` · `amount: int > 0` · `day` · `items?` ≤ 200 · `method?: 'cash'|'transfer'` · `at`. `days/{day}` thêm `creditSold?: int ≥ 0`, `creditPaid?: int ≥ 0`.
+**Interfaces:**
+- `dayTotals(day)` → Thu = cash + transfer + creditSold − creditPaid
+- `addDebt({id, debtorId? | newDebtor, kind, amount, day, items?, method?})`: một transaction, idempotent theo id; cập nhật `balance` và `days/{day}.creditSold|creditPaid`
+- `deleteDebt(id)`: transaction đảo ngược đúng các số trên
+- `useDebtors()`, `useDebts(debtorId)`, `saveDebtor()`
+- [ ] Test lib: `dayTotals({cash:1_000_000, transfer:0, creditSold:25_000, creditPaid:50_000, expenses:[]}).thu === 975_000`
+- [ ] Test emulator: 25.000 + 40.000 ở 2 ngày → balance 65.000, `creditSold` đúng từng ngày; trả 50.000 → balance 15.000, `creditPaid` 50.000; cùng id hai lần → một dòng; xoá → về như cũ; Rules chặn số tiền ≤ 0 hoặc lẻ
+- [ ] Test component: danh sách xếp nợ nhiều trước, tổng nợ; ghi bán thiếu cho người mới; trả tiền mặc định = số nợ; tab Tiền hiện dòng "gồm bán thiếu"
+- [ ] **Bằng chứng:** CI xanh, ảnh 390 px tab Sổ nợ, chi tiết một người, sheet ghi bán thiếu
 
 ---
 
 ## Thứ tự và phụ thuộc
-`1 → 2 → 3 → 4 → (5 → 6) · 7 · 8 · (9 → 10) → 11 → 12`. Task 3 làm song song được với Task 2. Các Task 5, 7, 8, 9 chỉ cần 3 và 4.
+`1 → 2 → 3 → 4 → (5 → 6) · 7 · 8 · (9 → 10) → 11 → 12`. Task 13 (Sổ nợ, thêm ở spec v1.5) cần 4 và 7, làm trước Task 11 để dashboard dùng Thu đã gồm bán thiếu. Task 3 làm song song được với Task 2. Các Task 5, 7, 8, 9 chỉ cần 3 và 4.
 
 ## Ghi chú Ponytail
 - Không thêm state library: `onSnapshot` + hook là đủ.

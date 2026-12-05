@@ -1,6 +1,6 @@
-# Cà Phê 007 — Đặc tả (Spec) v1.4
+# Cà Phê 007 — Đặc tả (Spec) v1.5
 
-> Trạng thái: **chờ duyệt** · Ngày: 04/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
+> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ (05/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
 ## 1. Mục đích và lý do
 
@@ -59,7 +59,7 @@ Bối cảnh thêm: từ 01/01/2026 hộ kinh doanh bỏ thuế khoán, chuyển
 
 ## 6. Điều hướng
 
-Có **4 tab** ở thanh dưới cùng. Mỗi tab làm một việc, không gộp chức năng:
+Có **5 tab** ở thanh dưới cùng (v1.5 thêm tab Sổ nợ, chủ dự án chọn tab riêng thay vì đặt trong tab Tiền). Mỗi tab làm một việc, không gộp chức năng:
 
 | Tab | Nội dung |
 |---|---|
@@ -67,6 +67,7 @@ Có **4 tab** ở thanh dưới cùng. Mỗi tab làm một việc, không gộp
 | 💵 **Tiền** | Nhập tiền theo ngày, xem sổ thu chi |
 | 📦 **Kho** | Danh sách tồn kho, đếm kho, quản lý món |
 | 📷 **Nhập hàng** | Chụp hoá đơn → soát lại → xác nhận; lịch sử các lần nhập |
+| 📒 **Sổ nợ** | Khách mua thiếu: ai nợ bao nhiêu, mua gì, trả lúc nào (mục 8.6) |
 
 Mở link là vào thẳng tab **Tổng quan**, không có mật khẩu hay PIN (mục 10). Biểu tượng ⚙️ ở góc trên bên phải của mọi tab mở màn **Cài đặt** (mục 8.5).
 
@@ -99,7 +100,14 @@ Ngày, nhà cung cấp (nếu đọc được), các dòng hàng (tên đọc đ
 ### 7.4 Ngày tiền (`day`)
 Gồm ngày, **tiền mặt**, **chuyển khoản**, ghi chú, và danh sách **khoản chi** (số tiền, loại, ghi chú).
 - Các loại chi: **Nhập hàng** (tự tạo từ hoá đơn), Mặt bằng, Điện nước, Lương, Nguyên liệu lặt vặt (đá, ly…), Khác.
-- **Thu** = tiền mặt + chuyển khoản. **Chi** = tổng các khoản chi. **Lời** = Thu − Chi.
+- **Thu** = tiền mặt + chuyển khoản **+ bán thiếu trong ngày − tiền khách trả nợ nhận trong ngày** (v1.5, mục 8.6). **Chi** = tổng các khoản chi. **Lời** = Thu − Chi.
+- Tiền mặt và chuyển khoản là số mẹ đếm thực tế trong két / xem trong tài khoản, đã gồm cả tiền khách trả nợ. App tự trừ phần trả nợ để một khoản bán không bị tính hai lần.
+
+### 7.6 Sổ nợ (`debtor`, `debt`) — v1.5
+- **Người nợ** (`debtor`): tên (ví dụ "Chú Ba xe ôm"), số điện thoại (tuỳ chọn), ghi chú, **số đang nợ** (tự tính), ẩn.
+- **Dòng nợ** (`debt`): người nợ, ngày, loại **bán thiếu** hoặc **trả tiền**, số tiền (số nguyên VND > 0), mua gì (chữ tự do, tuỳ chọn), cách trả (tiền mặt / chuyển khoản, chỉ với dòng trả tiền).
+- Một người có nhiều dòng qua nhiều ngày. Số đang nợ = tổng bán thiếu − tổng đã trả. Trả một phần được.
+- Không trừ kho: bán thiếu chỉ là ghi tiền, số đã bán vẫn tính từ đếm kho.
 
 ### 7.5 Lưu giữ
 Giữ toàn bộ dữ liệu, không tự xoá (dữ liệu rất nhỏ so với 1 GiB miễn phí). Dashboard mặc định chỉ hiển thị 12 tháng gần nhất.
@@ -159,6 +167,13 @@ Ngưỡng bán thay đổi theo mùa (hôm nay 15 trái cam là đủ, hôm nắ
 - **Danh mục:** thêm, đổi tên, ẩn các **nhóm món** và **loại chi**.
 - Đổi ngưỡng thì màu cảnh báo ở tab Kho và Tổng quan cập nhật ngay, không cần tải lại trang.
 
+### 8.6 Sổ nợ (tab Sổ nợ) — v1.5
+- Đầu màn: **Tổng khách đang nợ**. Danh sách người đang nợ, nợ nhiều nhất lên trước, mỗi dòng có tên, số nợ, lần mua thiếu gần nhất. Người đã trả hết gom vào mục "Đã trả hết".
+- Nút **Ghi bán thiếu**: chọn người (hoặc gõ tên mới để tạo luôn), mua gì, bao nhiêu tiền, ngày (mặc định hôm nay). Lưu xong số nợ của người đó tăng ngay.
+- Bấm vào một người: số đang nợ thật to, lịch sử theo ngày (mua gì, bao nhiêu; trả bao nhiêu), hai nút **Ghi bán thiếu** và **Trả tiền** (mặc định điền số đang nợ, sửa được để trả một phần, chọn tiền mặt / chuyển khoản).
+- Ghi nhầm thì xoá được dòng đó (có hỏi lại); số nợ và Thu của ngày đó tự cập nhật.
+- Tab Tiền: dưới Thu hiện thêm dòng "gồm bán thiếu +… · trừ trả nợ −…" khi ngày đó có.
+
 ## 9. Dashboard (tab Tổng quan)
 
 Có bộ chọn khoảng thời gian: **Hôm nay / Tuần / Tháng**, và mũi tên để lùi hoặc tới kỳ trước, kỳ sau.
@@ -197,7 +212,7 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 | ID | Tiêu chí |
 |---|---|
 | AC-01 | Mở link trên iPhone 12 thì vào thẳng tab Tổng quan. Không có màn mật khẩu, PIN hay đăng nhập. |
-| AC-02 | Có thanh 4 tab Tổng quan / Tiền / Kho / Nhập hàng. Mỗi tab chỉ hiện chức năng của tab đó. |
+| AC-02 | Có thanh 5 tab Tổng quan / Tiền / Kho / Nhập hàng / Sổ nợ. Mỗi tab chỉ hiện chức năng của tab đó. |
 | AC-03 | Trên iPhone 12 (390 px): không có thanh cuộn ngang, chữ nội dung ≥ 16 px, nút ≥ 44 px. |
 | AC-04 | Thêm, sửa, ẩn được món (tên, nhóm, đơn vị, quy cách, mức tối thiểu, giá bán, đếm theo ngày/tuần). Tạo được nhóm mới. |
 | AC-05 | Chụp hoặc chọn ảnh hoá đơn → trong ≤ 20 giây hiện màn soát lại, gồm các dòng đọc được và món gợi ý khớp. |
@@ -217,6 +232,9 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 | AC-19 | Xoá lịch sử Safari rồi mở lại link, hoặc mở link từ một máy khác: vẫn thấy đúng dữ liệu đó. |
 | AC-23 | Bấm nút tròn ＋ ở tab Nhập hàng, thêm hai dòng "Dừa 10 trái" và "Cam 20 trái", nhập tổng tiền 320.000 đ rồi Xác nhận. Kết quả: kho Dừa +10, Cam +20; có lần nhập nhãn "Nhập tay" và khoản chi "Nhập hàng" 320.000 đ trong ngày; giá nhập gần nhất của Dừa và Cam không đổi. Màn này không có ô đơn giá. |
 | AC-21 | Đổi mức đỏ hoặc cam của một món, hệ số cam, số ngày N, ngưỡng lệch doanh thu trong Cài đặt thì màu cảnh báo và cảnh báo lệch cập nhật ngay theo giá trị mới. Sửa ngưỡng hàng loạt theo nhóm thì áp dụng cho mọi món trong nhóm. |
+| AC-24 | Ghi bán thiếu cho "Chú Ba" 25.000 đ (2 cà phê) hôm nay và 40.000 đ hôm sau → Sổ nợ hiện Chú Ba nợ 65.000 đ với 2 dòng ở 2 ngày; Thu của mỗi ngày tăng đúng số bán thiếu ngày đó. |
+| AC-25 | Chú Ba trả 50.000 đ tiền mặt → còn nợ 15.000 đ. Thu của ngày nhận tiền bị trừ 50.000 đ (vì mẹ đã ghi số tiền mặt đếm trong két, gồm cả 50.000 đ đó), nên khoản bán không bị tính hai lần. |
+| AC-26 | Bấm Lưu hai lần khi mạng chậm chỉ ghi một dòng nợ. Xoá một dòng ghi nhầm thì số nợ và Thu của ngày đó trở lại như trước. |
 | AC-20 | Chạy trên Firebase gói Spark, không gắn thẻ. Có link web công khai, mở được trên iPhone 12. |
 
 ## 13. Những phần để người xây tự quyết
@@ -225,7 +243,8 @@ Thư viện biểu đồ, cấu trúc thư mục, tên collection trên Firestor
 
 ## 14. Các quyết định do Claude đề xuất (chủ dự án kiểm tra lại)
 
-- Thu chỉ gồm tiền mặt + chuyển khoản. Không có mục "tiền tại quầy" riêng, vì tiền tại quầy đã nằm trong tiền mặt.
+- Thu gồm tiền mặt + chuyển khoản (+ bán thiếu − tiền trả nợ, từ v1.5). Không có mục "tiền tại quầy" riêng, vì tiền tại quầy đã nằm trong tiền mặt.
+- Sổ nợ (v1.5): app tự trừ tiền trả nợ khỏi Thu ngày nhận (chủ dự án chọn); đặt ở tab thứ 5 (chủ dự án chọn).
 - Danh sách loại chi ở mục 7.4.
 - Các giá trị mặc định của ngưỡng (người dùng đổi được): hệ số cam 1,5; còn đủ ≤ 2 ngày; tính trung bình bán trên 14 ngày; cảnh báo lệch doanh thu 15%.
 - Giữ toàn bộ dữ liệu, dashboard hiển thị 12 tháng.
