@@ -1,4 +1,4 @@
-# Cà Phê 007 — Nghiệm thu (Task 12)
+# Sổ Quán 007 — Nghiệm thu (Task 12)
 
 Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.5). "CI" = chạy tự động ở mỗi PR (GitHub Actions: `check` = lint + typecheck + unit/component tests + build, `rules` = Firestore Rules + data layer trên emulator, `e2e` = Playwright 390 × 844 trên Firebase emulators, Chromium **và WebKit**).
 

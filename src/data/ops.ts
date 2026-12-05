@@ -1,4 +1,4 @@
-// Firestore reads/writes for Cà Phê 007. Every function takes `db` so the same code
+// Firestore reads/writes for Sổ Quán 007. Every function takes `db` so the same code
 // runs against the real project (src/data/repo.ts) and the emulator in tests.
 import {
   collection,

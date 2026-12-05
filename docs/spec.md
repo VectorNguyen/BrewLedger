@@ -1,4 +1,4 @@
-# Cà Phê 007 — Đặc tả (Spec) v1.5
+# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.5
 
 > Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ (05/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
