@@ -1,6 +1,6 @@
-# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.7
+# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.8
 
-> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
+> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026); v1.8 xe đen–vàng có logo quán, ghi sổ ngay trong bảng trên xe (06/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
 ## 1. Mục đích và lý do
 
@@ -204,6 +204,20 @@ Ngưỡng bán thay đổi theo mùa (hôm nay 15 trái cam là đủ, hôm nắ
 - Kéo ngang để xoay xe một chút, thả ra xe tự quay về. Tắt chuyển động khi máy bật "Giảm chuyển động".
 - Máy không chạy được 3D (không có WebGL, hoặc tải mô hình lỗi) → vẫn hiện ba nút lớn Tổng quan / Kho / Tiền & Sổ nợ mở đúng các bảng trên. Mô hình 3D tải riêng (tách gói), không làm chậm các màn khác.
 
+### 8.9 Xe đen–vàng, logo quán, ghi sổ ngay trên xe — v1.8
+**Lý do:** chủ dự án muốn xe mang logo thật của quán (huy hiệu tròn vàng trên nền đen "Café La Pavoni 007") và tông **đen – vàng gold**; việc hằng ngày làm luôn trong bảng bật lên trên xe, không nhảy sang màn cũ.
+
+- **Màu và logo:** thân xe, mái sọc, bảng hiệu đen bóng viền vàng gold; cột, vành bánh, nắp hũ tiền vàng gold. Logo quán là **biển tròn trên nóc** và in trên **mặt trước thân xe**. Nền màn hình chính tối, ánh vàng; các bảng bật lên vẫn nền sáng, chữ đen để dễ đọc (AC-03 giữ nguyên).
+- **Bảng Kho** làm hết việc nhập ngay trong bảng:
+  - Nút bàn tay **Nhập bằng tay** mở phiếu nhập trong bảng (các dòng món + số lượng, nút **＋ Thêm dòng**, chọn món hoặc tạo món mới, tổng tiền cả đơn) — đúng luật mục 8.1b.
+  - **Chụp hoá đơn** → AI đọc → phần **soát lại hiện trong bảng** (đúng luật mục 8.1) → Xác nhận → kho cộng, có thông báo, quay về bảng Kho.
+  - **Nói**: luồng mục 8.7.
+- **Bảng Tiền & Sổ nợ** có hai thẻ:
+  - **Tiền hôm nay**: ô tiền mặt, chuyển khoản, danh sách khoản chi (thêm / sửa / xoá), Thu–Chi–Lời cập nhật ngay; tự lưu như tab Tiền (mục 8.3).
+  - **Sổ nợ**: tổng khách nợ, danh sách người đang nợ; chạm một người → **Bán thiếu thêm** / **Trả tiền**; nút **Ghi bán thiếu** cho người mới (đúng luật mục 8.6).
+  - Nút **Nói để ghi** ở đầu bảng.
+- **Màn đầy đủ chỉ còn cho chi tiết và quản lý:** "Mở kho đầy đủ" (thêm/sửa món, đếm kho) và khu **Quản lý** 5 tab ở góc trên. Các bảng không còn nút dẫn sang màn nhập không hoá đơn, màn soát hoá đơn hay tab Tiền.
+
 ## 9. Dashboard (tab Tổng quan)
 
 Có bộ chọn khoảng thời gian: **Hôm nay / Tuần / Tháng**, và mũi tên để lùi hoặc tới kỳ trước, kỳ sau.
@@ -276,6 +290,10 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 | AC-35 | Chạm hũ tiền (hoặc nhãn Tiền & Sổ nợ) → bảng có Nói để ghi, tiền mặt / chuyển khoản hôm nay và nút mở `/tien`, tổng khách nợ và nút mở `/no`. |
 | AC-36 | Số trái trong thùng cam đi theo tồn kho món "Cam": tồn thấp thì thùng gần trống, nhập thêm thì đầy lên. |
 | AC-37 | Không có WebGL → vẫn có ba nút lớn mở đúng ba bảng. Mã 3D nằm ở gói tải riêng, không có trong gói chính. |
+| AC-38 | Xe tông đen – vàng gold; logo quán ở biển tròn trên nóc và mặt trước thân xe; bảng bật lên vẫn nền sáng, chữ ≥ 16 px. |
+| AC-39 | Bảng Kho: Nhập bằng tay (＋ Thêm dòng, tổng tiền) và soát hoá đơn sau khi chụp đều nằm trong bảng; Xác nhận → kho cộng và khoản chi "Nhập hàng" như mục 8.1/8.1b, không rời màn xe. |
+| AC-40 | Bảng Tiền & Sổ nợ: sửa tiền mặt / chuyển khoản / khoản chi hôm nay ngay trong bảng và được lưu; ghi bán thiếu, trả tiền ngay trong bảng; số khớp tab Tiền và Sổ nợ. |
+| AC-41 | Các bảng trên xe không có nút dẫn sang màn nhập không hoá đơn, soát hoá đơn hay tab Tiền; chỉ còn "Mở kho đầy đủ" và "Quản lý". |
 | AC-20 | Chạy trên Firebase gói Spark, không gắn thẻ. Có link web công khai, mở được trên iPhone 12. |
 
 ## 13. Những phần để người xây tự quyết
@@ -286,7 +304,7 @@ Thư viện biểu đồ, cấu trúc thư mục, tên collection trên Firestor
 
 - Thu gồm tiền mặt + chuyển khoản (+ bán thiếu − tiền trả nợ, từ v1.5). Không có mục "tiền tại quầy" riêng, vì tiền tại quầy đã nằm trong tiền mặt.
 - Màn hình nói để ghi (v1.6): thay giao diện mẹ thấy (chủ dự án chọn); luôn có thẻ xác nhận trước khi lưu.
-- Xe cà phê 3D (v1.7): thay màn hình chính (chủ dự án chọn sau khi xem bản thử). Các bảng trên xe là lối tắt: việc nhập chi tiết vẫn dùng các màn đã có (Nhập không hoá đơn, Soát hoá đơn, Tiền, Sổ nợ) để không viết lại logic đã có test. Dựng mô hình bằng Three.js thuần bằng code (không dùng file .glb), tách gói tải riêng.
+- Xe cà phê 3D (v1.7): thay màn hình chính (chủ dự án chọn sau khi xem bản thử). v1.8: việc nhập hằng ngày chuyển hẳn vào các bảng trên xe; form nhập tay, soát hoá đơn và sổ tiền một ngày được tách thành component dùng chung giữa bảng và màn đầy đủ, không viết lại logic. Các bảng trên xe là lối tắt: việc nhập chi tiết vẫn dùng các màn đã có (Nhập không hoá đơn, Soát hoá đơn, Tiền, Sổ nợ) để không viết lại logic đã có test. Dựng mô hình bằng Three.js thuần bằng code (không dùng file .glb), tách gói tải riêng.
 - Sổ nợ (v1.5): app tự trừ tiền trả nợ khỏi Thu ngày nhận (chủ dự án chọn); đặt ở tab thứ 5 (chủ dự án chọn).
 - Danh sách loại chi ở mục 7.4.
 - Các giá trị mặc định của ngưỡng (người dùng đổi được): hệ số cam 1,5; còn đủ ≤ 2 ngày; tính trung bình bán trên 14 ngày; cảnh báo lệch doanh thu 15%.
