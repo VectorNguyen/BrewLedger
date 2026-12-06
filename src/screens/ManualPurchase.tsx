@@ -26,6 +26,18 @@ const blank = (): Line => ({ key: `m${++seq}`, qty: 1, unit: "" });
  */
 export default function ManualPurchase() {
   const navigate = useNavigate();
+  return (
+    <>
+      <TopBar title="Nhập không hoá đơn" showBack showSettings={false} />
+      <ManualPurchaseForm onDone={(toast) => navigate("/nhap", { replace: true, state: { toast } })} onCancel={() => navigate("/nhap", { replace: true })} />
+    </>
+  );
+}
+
+type FormProps = { onDone: (message: string) => void; onCancel: () => void; /** Inside a sheet on the 3D cart (spec 8.9). */ embedded?: boolean };
+
+/** Nhập hàng không hoá đơn (spec 8.1b): used by the full screen and by the Kho sheet on the cart. */
+export function ManualPurchaseForm({ onDone, onCancel, embedded = false }: FormProps) {
   const items = useItems().data.filter((i) => !i.hidden);
   const { groups } = useSettings().data;
   const today = dayKey();
@@ -74,7 +86,7 @@ export default function ManualPurchase() {
     setBusy(true);
     try {
       await applyPurchase({ id, day, source: "manual", total, lines: payload, ...(supplier.trim() ? { supplier: supplier.trim() } : {}) });
-      navigate("/nhap", { replace: true, state: { toast: `Đã nhập kho ${payload.length} dòng (nhập tay)` } });
+      onDone(`Đã nhập kho ${payload.length} dòng (nhập tay)`);
     } catch {
       setError("Chưa lưu được, kiểm tra mạng rồi bấm Xác nhận lại");
       setBusy(false);
@@ -84,11 +96,10 @@ export default function ManualPurchase() {
   const pickingLine = lines.find((l) => l.key === picking);
   return (
     <>
-      <TopBar title="Nhập không hoá đơn" showBack showSettings={false} />
-      <div className="flex flex-col gap-3 px-4 pt-1 pb-28">
+      <div className={`flex flex-col gap-3 ${embedded ? "pb-2" : "px-4 pt-1 pb-28"}`}>
         <section className="grid grid-cols-2 gap-2">
           {[today, addDays(today, -1)].map((d, i) => (
-            <button key={d} type="button" aria-pressed={day === d} onClick={() => setDay(d)} className="h-11 rounded-control border border-border bg-card aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary">
+            <button key={d} type="button" aria-pressed={day === d} onClick={() => setDay(d)} className="h-11 rounded-control border border-border bg-card aria-pressed:border-gold aria-pressed:bg-coal aria-pressed:text-gold-soft">
               {i === 0 ? "Hôm nay" : "Hôm qua"}
             </button>
           ))}
@@ -130,7 +141,7 @@ export default function ManualPurchase() {
                     {units.length > 1 && (
                       <div role="group" aria-label={`Đơn vị ${name}`} className="flex gap-2">
                         {units.map((u) => (
-                          <button key={u} type="button" aria-pressed={l.unit === u} onClick={() => update(l.key, { unit: u })} className="h-10 rounded-full border border-border px-4 text-caption font-medium aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary">
+                          <button key={u} type="button" aria-pressed={l.unit === u} onClick={() => update(l.key, { unit: u })} className="h-10 rounded-full border border-border px-4 text-caption font-medium aria-pressed:border-gold aria-pressed:bg-coal aria-pressed:text-gold-soft">
                             {u}
                           </button>
                         ))}
@@ -153,8 +164,8 @@ export default function ManualPurchase() {
         {error && <ErrorBox message={error} />}
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto grid max-w-[480px] grid-cols-[1fr_2fr] gap-2 border-t border-border bg-background px-4 py-3">
-        <button type="button" className={btnSecondary} disabled={busy} onClick={() => navigate("/nhap", { replace: true })}>Huỷ</button>
+      <div className={embedded ? "sticky -bottom-3 z-10 -mx-4 grid grid-cols-[1fr_2fr] gap-2 border-t border-border bg-card px-4 py-3" : "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto grid max-w-[480px] grid-cols-[1fr_2fr] gap-2 border-t border-border bg-background px-4 py-3"}>
+        <button type="button" className={btnSecondary} disabled={busy} onClick={onCancel}>Huỷ</button>
         <button type="button" className={btnPrimary} disabled={busy} onClick={confirm}>{busy ? "Đang nhập kho…" : "Xác nhận nhập kho"}</button>
       </div>
 

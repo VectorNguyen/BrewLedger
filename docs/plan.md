@@ -292,6 +292,16 @@ Index: `moves` theo (`itemId`, `at`) và (`day`). `purchases` theo `createdAt de
 - [ ] Test component (jsdom, không WebGL → nút dự phòng): `/` không có tab bar, 3 nút; bảng Tổng quan đúng số; bảng Kho có link `/nhap/tay`, ô ảnh "Chụp hoá đơn", nút Nói; bảng Tiền có link `/tien`, `/no` và tổng nợ; Home ở `/noi` vẫn qua hết test cũ
 - [ ] **Bằng chứng:** CI xanh; e2e Chromium 390 px: ảnh cảnh xe, bảng Kho, bảng Tiền; `npm run build` cho thấy three nằm ở chunk riêng
 
+### Task 16: Xe đen–vàng có logo, ghi sổ ngay trên xe (spec v1.8)
+**AC:** AC-38 … AC-41
+**Files:** Create `src/assets/logo-007.webp`; Modify `src/screens/cart/CartScene.ts` (màu, logo), `src/screens/CartHome.tsx` (bảng nhập), `src/screens/ManualPurchase.tsx` (tách `ManualPurchaseForm`), `src/screens/ReceiptReview.tsx` (tách `ReceiptReviewForm`), `src/screens/Money.tsx` (xuất `DayEditor` có chế độ nhúng), `src/ui/useReceiptCapture.ts` (`onDraft`), `tests/cart.test.tsx`, `e2e/viewport.spec.ts`
+**Interfaces:**
+- `ManualPurchaseForm({ onDone(message), onCancel, embedded })`, `ReceiptReviewForm({ draft, onDone(message), onCancel, embedded })`: màn đầy đủ và bảng trên xe dùng chung; màn đầy đủ vẫn điều hướng về `/nhap` như cũ
+- `DayEditor({ day, embedded })` từ `Money.tsx`
+- `useReceiptCapture({ onDraft? })`: có `onDraft` thì trao bản đọc cho bảng thay vì mở `/nhap/soat`
+- [ ] Test component: Nhập bằng tay trong bảng → `applyPurchase` đúng dòng, không đổi route; ảnh → soát trong bảng → Xác nhận; sửa tiền mặt trong bảng → `saveDay`; Ghi bán thiếu / Trả tiền trong bảng → `addDebt`; bảng không có link `/nhap/tay`, `/nhap/soat`, `/tien`
+- [ ] **Bằng chứng:** CI xanh; ảnh e2e xe đen–vàng có logo, bảng Kho đang nhập tay, bảng Tiền
+
 ---
 
 ## Thứ tự và phụ thuộc

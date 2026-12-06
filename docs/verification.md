@@ -1,6 +1,6 @@
 # Sổ Quán 007 — Nghiệm thu (Task 12)
 
-Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.7). "CI" = chạy tự động ở mỗi PR (GitHub Actions: `check` = lint + typecheck + unit/component tests + build, `rules` = Firestore Rules + data layer trên emulator, `e2e` = Playwright 390 × 844 trên Firebase emulators, Chromium **và WebKit**).
+Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.8). "CI" = chạy tự động ở mỗi PR (GitHub Actions: `check` = lint + typecheck + unit/component tests + build, `rules` = Firestore Rules + data layer trên emulator, `e2e` = Playwright 390 × 844 trên Firebase emulators, Chromium **và WebKit**).
 
 | AC | Nội dung ngắn | Trạng thái | Bằng chứng |
 |---|---|---|---|
@@ -41,6 +41,10 @@ Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.7). "CI" = ch�
 | AC-35 | Chạm hũ tiền → Tiền & Sổ nợ, lối vào `/tien`, `/no` | ✅ CI | `tests/cart.test.tsx`, e2e (ảnh `xe-cafe-tien.png`) |
 | AC-36 | Số trái trong thùng cam đi theo tồn kho | ✅ CI | `tests/lib/cart.test.ts` |
 | AC-37 | Không WebGL → 3 nút lớn; three.js ở chunk riêng | ✅ CI | `tests/cart.test.tsx` (jsdom không có WebGL), `npm run build` (`three-*.js` chỉ nạp qua dynamic import) |
+| AC-38 | Xe đen – vàng gold, logo quán ở biển tròn trên nóc và mặt trước | ✅ CI (ảnh) · ⏳ iPhone | e2e ảnh `xe-cafe.png` |
+| AC-39 | Nhập bằng tay và soát hoá đơn nằm trong bảng Kho, không rời màn xe | ✅ CI | `tests/cart.test.tsx`, e2e (ảnh `xe-cafe-nhap-tay.png`) |
+| AC-40 | Sửa tiền hôm nay, ghi bán thiếu / trả tiền ngay trong bảng Tiền & Sổ nợ | ✅ CI | `tests/cart.test.tsx`, e2e (ảnh `xe-cafe-so-no.png`) |
+| AC-41 | Bảng trên xe không dẫn sang màn nhập cũ | ✅ CI | `tests/cart.test.tsx` |
 
 ## Việc nghiệm thu thủ công (chủ dự án làm trên iPhone 12 của mẹ)
 

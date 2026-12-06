@@ -1,12 +1,12 @@
 // Task 15: màn hình chính "Xe cà phê 3D" (AC-32…AC-35, AC-37). jsdom has no WebGL, so these
 // run on the fallback buttons, which open exactly the same sheets as tapping the 3D objects.
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../src/App";
 import { dayKey } from "../src/lib/dates";
 import type { Item } from "../src/lib/types";
-import { resetStore, store } from "./fakeRepo";
+import { addDebt, applyPurchase, resetStore, saveDay, store } from "./fakeRepo";
 
 vi.mock("../src/data/repo", () => import("./fakeRepo"));
 const ai = vi.hoisted(() => ({ downscale: vi.fn(async () => ({ base64: "AA", mime: "image/jpeg" })), readReceipt: vi.fn() }));
@@ -41,6 +41,9 @@ beforeEach(() => {
   ];
   recorder.start.mockClear();
   ai.readReceipt.mockReset();
+  applyPurchase.mockClear();
+  saveDay.mockClear();
+  addDebt.mockClear();
 });
 
 describe("Xe cà phê 3D — màn hình chính", () => {
@@ -64,10 +67,10 @@ describe("Xe cà phê 3D — màn hình chính", () => {
     expect(s.querySelector('[data-sum="no"]')).toHaveTextContent("185.000 đ");
     expect(within(s).getByText("Cam sành")).toBeInTheDocument();
     expect(within(s).queryByText("Bánh bao trứng cút")).toBeNull();
-    expect(within(s).getByRole("link", { name: "Xem tổng quan đầy đủ" })).toHaveAttribute("href", "/tong-quan");
+    expect(within(s).getByRole("link", { name: /Vào Quản lý/ })).toHaveAttribute("href", "/tong-quan");
   });
 
-  it("AC-34: Kho sheet — hand opens manual entry with ＋ Thêm dòng; photo and mic are there; red first", () => {
+  it("AC-34 / AC-39: Kho sheet — manual entry with ＋ Thêm dòng happens inside the sheet, without leaving the cart", async () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "Kho" }));
     const s = within(sheet("Kho"));
@@ -77,34 +80,80 @@ describe("Xe cà phê 3D — màn hình chính", () => {
     const names = s.getAllByRole("listitem").map((li) => li.textContent);
     expect(names[0]).toMatch(/^Cam sành/);
     expect(names[0]).toMatch(/Sắp hết/);
-    fireEvent.click(s.getByRole("link", { name: "Nhập bằng tay" }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Nhập không hoá đơn");
-    expect(screen.getByRole("button", { name: /Thêm dòng/ })).toBeInTheDocument();
+
+    fireEvent.click(s.getByRole("button", { name: "Nhập bằng tay" }));
+    const form = within(sheet("Nhập bằng tay"));
+    fireEvent.click(form.getByRole("button", { name: "Chọn món dòng 1" }));
+    const picker = screen.getByRole("dialog", { name: "Chọn món" });
+    fireEvent.change(within(picker).getByPlaceholderText("Tìm hoặc gõ tên món mới…"), { target: { value: "cam" } });
+    fireEvent.click(within(within(picker).getByRole("list", { name: "Kết quả" })).getByRole("button", { name: /Cam sành/ }));
+    const qty = form.getByLabelText("Số lượng Cam sành");
+    fireEvent.focus(qty);
+    fireEvent.change(qty, { target: { value: "40" } });
+    fireEvent.blur(qty);
+    expect(form.getByRole("button", { name: "Thêm dòng" })).toBeInTheDocument();
+    fireEvent.change(form.getByLabelText("Tổng tiền cả đơn"), { target: { value: "500000" } });
+    fireEvent.click(form.getByRole("button", { name: "Xác nhận nhập kho" }));
+    await waitFor(() => expect(applyPurchase).toHaveBeenCalledTimes(1));
+    expect((applyPurchase.mock.calls[0] as unknown[])[0]).toMatchObject({ source: "manual", total: 500_000, lines: [{ itemId: "cam", qty: 40, qtyBase: 40 }] });
+    // Back on the Kho sheet over the cart, with a confirmation.
+    expect(await screen.findByRole("dialog", { name: "Kho" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sổ Quán 007");
+    expect(screen.getByText(/Đã nhập kho 1 dòng/)).toBeInTheDocument();
   });
 
-  it("AC-34: a photo from the Kho sheet goes through the AI to the review screen", async () => {
-    ai.readReceipt.mockResolvedValue({ supplier: "", total: 0, lines: [{ text: "Cam 1 thùng" }] });
+  it("AC-39: a photo from the Kho sheet is reviewed inside the sheet, then Huỷ goes back to Kho", async () => {
+    ai.readReceipt.mockResolvedValue({ supplier: "Chợ", total: 500_000, lines: [{ key: "l1", text: "Cam 1 thùng", itemId: "cam", qty: 40, unit: "trái" }] });
     open();
     fireEvent.click(screen.getByRole("button", { name: "Kho" }));
     const input = within(sheet("Kho")).getByLabelText("Chụp hoá đơn");
     await act(async () => fireEvent.change(input, { target: { files: [new File(["x"], "hd.jpg", { type: "image/jpeg" })] } }));
     expect(ai.readReceipt).toHaveBeenCalled();
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Soát hoá đơn");
+    const review = within(await screen.findByRole("dialog", { name: "Soát hoá đơn" }));
+    expect(review.getByText(/Đã đọc 1 dòng/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sổ Quán 007");
+    fireEvent.click(review.getByRole("button", { name: "Huỷ" }));
+    expect(screen.getByRole("dialog", { name: "Kho" })).toBeInTheDocument();
   });
 
-  it("AC-35: Tiền & Sổ nợ sheet — today's money, voice, links to Tiền and Sổ nợ; hidden debtors left out", () => {
+  it("AC-35 / AC-40: Tiền hôm nay is edited and saved inside the sheet", async () => {
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Tiền & Sổ nợ" }));
+    const s = within(sheet("Tiền & Sổ nợ"));
+    expect(s.getByRole("tab", { name: /Tiền hôm nay/ })).toHaveAttribute("aria-selected", "true");
+    expect(s.getByLabelText("Tiền mặt")).toHaveValue("1.600.000");
+    expect(s.getByLabelText("Chuyển khoản")).toHaveValue("850.000");
+    fireEvent.change(s.getByLabelText("Tiền mặt"), { target: { value: "1700000" } });
+    await waitFor(() => expect(saveDay).toHaveBeenCalledWith(today, expect.objectContaining({ cash: 1_700_000 })), { timeout: 2000 });
+    fireEvent.click(s.getByRole("button", { name: "Nói để ghi" }));
+    expect(recorder.start).toHaveBeenCalled();
+  });
+
+  it("AC-40: Sổ nợ tab — owing list (hidden left out), Trả tiền and Ghi bán thiếu inside the sheet", async () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "Tiền & Sổ nợ" }));
     const el = sheet("Tiền & Sổ nợ");
     const s = within(el);
-    expect(el.querySelector('[data-sum="cash"]')).toHaveTextContent("1.600.000 đ");
-    expect(el.querySelector('[data-sum="transfer"]')).toHaveTextContent("850.000 đ");
+    fireEvent.click(s.getByRole("tab", { name: /Sổ nợ/ }));
     expect(el.querySelector('[data-sum="no"]')).toHaveTextContent("185.000 đ");
-    expect(within(s.getByRole("list", { name: "Nợ nhiều nhất" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Anh Tư120.000 đ", "Chú Ba65.000 đ"]);
-    expect(s.getByRole("link", { name: "Ghi tiền hôm nay" })).toHaveAttribute("href", "/tien");
-    expect(s.getByRole("link", { name: "Mở sổ nợ" })).toHaveAttribute("href", "/no");
-    fireEvent.click(s.getByRole("button", { name: "Nói để ghi" }));
-    expect(recorder.start).toHaveBeenCalled();
+    const rows = within(s.getByRole("list", { name: "Đang nợ" })).getAllByRole("button");
+    expect(rows.map((b) => b.textContent)).toEqual(["Anh Tư120.000 đ", "Chú Ba65.000 đ"]);
+    fireEvent.click(rows[1]!);
+    fireEvent.click(s.getByRole("button", { name: "Trả tiền" }));
+    expect(screen.getByRole("dialog", { name: "Trả tiền: Chú Ba" })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Trả tiền: Chú Ba" })).getByRole("button", { name: "Đóng" }));
+    fireEvent.click(s.getByRole("button", { name: "Ghi bán thiếu" }));
+    expect(screen.getByRole("dialog", { name: "Ghi bán thiếu" })).toBeInTheDocument();
+  });
+
+  it("AC-41: the cart sheets have no way back to the old entry screens", () => {
+    open();
+    for (const z of ["Tổng quan", "Kho", "Tiền & Sổ nợ"]) {
+      fireEvent.click(screen.getByRole("button", { name: z }));
+      const hrefs = within(sheet(z)).queryAllByRole("link").map((a) => a.getAttribute("href"));
+      for (const old of ["/nhap/tay", "/nhap/soat", "/tien", "/nhap", "/no"]) expect(hrefs).not.toContain(old);
+      fireEvent.click(within(sheet(z)).getByRole("button", { name: "Đóng" }));
+    }
   });
 
   it("the X button closes the sheet and the cart stays", () => {

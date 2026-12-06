@@ -51,7 +51,7 @@ export default function Money() {
 type SaveState = "idle" | "saving" | "saved" | "error";
 
 /** One day's money. Keyed by day, so switching days resets local edits (after flushing them). */
-function DayEditor({ day }: { day: string }) {
+export function DayEditor({ day, embedded = false }: { day: string; /** Inside the Tiền sheet on the 3D cart (spec 8.9). */ embedded?: boolean }) {
   const server = useDay(day);
   const settings = useSettings();
   const [edits, setEdits] = useState<DayPatch>({});
@@ -88,8 +88,8 @@ function DayEditor({ day }: { day: string }) {
   const d: Day = { ...server.data, ...(edits as Partial<Day>) };
   const totals = dayTotals(d);
 
-  if (server.error) return <div className="px-4"><ErrorBox message="Không tải được sổ tiền. Kiểm tra mạng." onRetry={() => location.reload()} /></div>;
-  if (server.loading) return <div className="px-4"><Skeleton rows={3} /></div>;
+  if (server.error) return <div className={embedded ? "" : "px-4"}><ErrorBox message="Không tải được sổ tiền. Kiểm tra mạng." onRetry={() => location.reload()} /></div>;
+  if (server.loading) return <div className={embedded ? "" : "px-4"}><Skeleton rows={3} /></div>;
 
   const saveExpense = (e: Expense) => {
     const list = d.expenses.some((x) => x.id === e.id) ? d.expenses.map((x) => (x.id === e.id ? e : x)) : [...d.expenses, e];
@@ -102,8 +102,8 @@ function DayEditor({ day }: { day: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-4 px-4 pb-4">
-      <section aria-label="Tóm tắt ngày" className="sticky top-14 z-[5] grid grid-cols-3 gap-2 rounded-card bg-card p-3 shadow-card">
+    <div className={`flex flex-col gap-4 ${embedded ? "" : "px-4 pb-4"}`}>
+      <section aria-label="Tóm tắt ngày" className={`sticky z-[5] ${embedded ? "-top-3 border border-border" : "top-14"} grid grid-cols-3 gap-2 rounded-card bg-card p-3 shadow-card`}>
         <Total label="Thu" value={totals.thu} />
         <Total label="Chi" value={totals.chi} />
         <Total label="Lời" value={totals.loi} tone={totals.loi < 0 ? "text-danger" : "text-success"} />

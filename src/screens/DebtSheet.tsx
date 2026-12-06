@@ -162,7 +162,7 @@ export function DebtSheet({ kind, debtors, debtor, onClose, onSaved }: Props) {
                 type="button"
                 aria-pressed={day === d}
                 onClick={() => setDay(d)}
-                className="h-11 rounded-control border border-border aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary"
+                className="h-11 rounded-control border border-border aria-pressed:border-gold aria-pressed:bg-coal aria-pressed:text-gold-soft"
               >
                 {i === 0 ? "Hôm nay" : "Hôm qua"}
               </button>

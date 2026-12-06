@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useItems, useSettings } from "../data/repo";
 import { downscale, readReceipt, type InlineImage } from "../data/receiptAi";
+import type { ReceiptDraft } from "../lib/receipt";
 
 export type ReceiptPhase = { kind: "idle" } | { kind: "reading" } | { kind: "error"; message: string; canRetry: boolean };
 
@@ -16,7 +17,8 @@ function errorText(e: unknown): string {
 }
 
 /** The photo is never stored (AC-10): it is dropped as soon as it has been read. */
-export function useReceiptCapture() {
+/** `onDraft`: hand the read receipt to the caller (Kho sheet, spec 8.9) instead of opening /nhap/soat. */
+export function useReceiptCapture({ onDraft }: { onDraft?: (draft: ReceiptDraft) => void } = {}) {
   const navigate = useNavigate();
   const items = useItems();
   const settings = useSettings();
@@ -29,7 +31,10 @@ export function useReceiptCapture() {
       const draft = await readReceipt(img, items.data, settings.data.groups);
       lastImg.current = null;
       if (!draft.lines.length) throw new Error("no lines");
-      navigate("/nhap/soat", { state: { draft } });
+      if (onDraft) {
+        setPhase({ kind: "idle" });
+        onDraft(draft);
+      } else navigate("/nhap/soat", { state: { draft } });
     } catch (e) {
       setPhase({ kind: "error", message: errorText(e), canRetry: true });
     }

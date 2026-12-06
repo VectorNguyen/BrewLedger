@@ -37,6 +37,7 @@ test("AC-01 / AC-32: the link opens straight on the 3D coffee cart, no password 
 });
 
 test("AC-33…35: tapping the cart opens Tổng quan, Kho and Tiền & Sổ nợ with real numbers", async ({ page }) => {
+  test.setTimeout(60_000);
   await stillCart(page);
   await expect(page.getByText("Đang dựng xe cà phê…")).toHaveCount(0, { timeout: 15_000 });
   for (const [name, shot] of [
@@ -52,9 +53,36 @@ test("AC-33…35: tapping the cart opens Tổng quan, Kho and Tiền & Sổ nợ
     await sheet.getByRole("button", { name: "Đóng" }).click();
     await expect(sheet).toHaveCount(0);
   }
+});
+
+// v1.8: CI has no GPU, so each 3D flow gets its own test and a longer budget.
+test("AC-39: Nhập bằng tay opens inside the Kho sheet, the cart stays", async ({ page }) => {
+  test.setTimeout(60_000);
+  await stillCart(page);
+  await expect(page.getByText("Đang dựng xe cà phê…")).toHaveCount(0, { timeout: 15_000 });
   await page.getByRole("button", { name: "Kho", exact: true }).dispatchEvent("click");
-  await page.getByRole("link", { name: "Nhập bằng tay" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nhập không hoá đơn");
+  await page.getByRole("dialog", { name: "Kho" }).getByRole("button", { name: "Nhập bằng tay" }).click();
+  const form = page.getByRole("dialog", { name: "Nhập bằng tay" });
+  await expect(form.getByRole("button", { name: "Thêm dòng" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sổ Quán 007");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "test-results/screens/xe-cafe-nhap-tay.png" });
+  await form.getByRole("button", { name: "Huỷ" }).click();
+  await expect(page.getByRole("dialog", { name: "Kho" })).toBeVisible();
+});
+
+test("AC-40: the Tiền & Sổ nợ sheet edits today's money and the debt book in place", async ({ page }) => {
+  test.setTimeout(60_000);
+  await stillCart(page);
+  await expect(page.getByText("Đang dựng xe cà phê…")).toHaveCount(0, { timeout: 15_000 });
+  await page.getByRole("button", { name: "Tiền & Sổ nợ", exact: true }).dispatchEvent("click");
+  const money = page.getByRole("dialog", { name: "Tiền & Sổ nợ" });
+  await expect(money.getByRole("tab", { name: /Tiền hôm nay/ })).toHaveAttribute("aria-selected", "true");
+  await expect(money.getByLabel("Tiền mặt", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await money.getByRole("tab", { name: /Sổ nợ/ }).click();
+  await expect(money.getByRole("button", { name: "Ghi bán thiếu" })).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/screens/xe-cafe-so-no.png" });
 });
 
 for (const [path, name] of [

@@ -21,6 +21,10 @@
   --color-danger-soft: #fee2e2;
   --color-cash: #92400e;
   --color-transfer: #0891b2;
+  /* v1.8 (spec 8.9): black and gold of the shop logo, used for buttons and the 3D cart. */
+  --color-coal: #141210;
+  --color-gold: #d4af37;
+  --color-gold-soft: #e8c468;
 
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
 

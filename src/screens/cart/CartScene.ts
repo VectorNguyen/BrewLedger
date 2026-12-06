@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { FruitLevels } from "../../lib/cart";
+import logoUrl from "../../assets/logo-007.webp";
 
 export type Zone = "tongquan" | "kho" | "tien";
 export type CartScene = { setZone(z: Zone | null): void; setFruit(l: FruitLevels): void; dispose(): void };
@@ -17,8 +18,10 @@ type Opts = {
   reducedMotion: boolean;
 };
 
-const BROWN = "#92400E";
-const CREAM = "#FFF1DC";
+// v1.8 (spec 8.9): black and gold, the colours of the shop's logo.
+const BLACK = "#141210";
+const GOLD = "#D4AF37";
+const GOLD_SOFT = "#E8C468";
 
 export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene {
   const RM = opts.reducedMotion;
@@ -34,14 +37,17 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   const pm = new THREE.PMREMGenerator(R);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-  scene.add(new THREE.HemisphereLight(0xfff4e2, 0x8a6a4a, 0.7));
-  const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
+  scene.add(new THREE.HemisphereLight(0xfff1d6, 0x3a2a1a, 0.55));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
   sun.position.set(3.5, 6, 4.5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
   sun.shadow.bias = -0.0005;
   scene.add(sun);
+  const glow = new THREE.PointLight(0xffc870, 2.2, 5, 1.6);
+  glow.position.set(0.4, 2.3, 1.3);
+  scene.add(glow);
 
   // ---------- helpers ----------
   const disposables: { dispose(): void }[] = [];
@@ -65,24 +71,32 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
     t.anisotropy = 8;
     return t;
   };
+  // The shop logo (spec 8.9) arrives asynchronously; every user of it redraws when it lands.
+  const logoReady: ((img: HTMLImageElement) => void)[] = [];
+  const logoImg = new Image();
+  logoImg.onload = () => {
+    logoReady.forEach((f) => f(logoImg));
+    dirty = true;
+  };
+  logoImg.src = logoUrl;
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const FONT = '"Be Vietnam Pro", system-ui, sans-serif';
 
-  const brown = M(BROWN, { roughness: 0.45 });
-  const cream = M(CREAM, { roughness: 0.5 });
-  const wood = M("#C68B52", { roughness: 0.7 });
-  const woodD = M("#9C6535", { roughness: 0.75 });
-  const dark = M("#2A2421", { roughness: 0.5, metalness: 0.4 });
-  const chrome = M("#D9D9D9", { roughness: 0.2, metalness: 1 });
-  const brass = M("#C9A227", { roughness: 0.3, metalness: 0.9 });
-  const rubber = M("#2B2B2B", { roughness: 0.9 });
-  const postM = M("#5B2A0A", { roughness: 0.5 });
+  const black = M(BLACK, { roughness: 0.3, metalness: 0.25 });
+  const gold = M(GOLD, { roughness: 0.28, metalness: 1 });
+  const goldStripe = M(GOLD_SOFT, { roughness: 0.38, metalness: 0.55 });
+  const wood = M("#3B2A1E", { roughness: 0.55 });
+  const dark = M("#1C1A18", { roughness: 0.4, metalness: 0.5 });
+  const chrome = gold;
+  const brass = gold;
+  const rubber = M("#1A1A1A", { roughness: 0.9 });
+  const postM = gold;
 
   // ---------- ground ----------
-  const ground = add(scene, new THREE.CylinderGeometry(3.4, 3.5, 0.08, 64), M("#E9D8BE", { roughness: 0.95 }), 0, -0.04, 0.2);
+  const ground = add(scene, new THREE.CylinderGeometry(3.4, 3.5, 0.08, 64), M("#211A14", { roughness: 0.85 }), 0, -0.04, 0.2);
   ground.castShadow = false;
-  const tileM = M("#DCC6A6", { roughness: 0.95 });
+  const tileM = M(GOLD, { roughness: 0.4, metalness: 0.8, emissive: "#3a2a08", emissiveIntensity: 0.4 });
   for (let i = 0; i < 6; i++) {
     const r = add(scene, new THREE.TorusGeometry(0.9 + i * 0.45, 0.006, 4, 96), tileM, 0, 0.002, 0.2);
     r.rotation.x = Math.PI / 2;
@@ -92,25 +106,45 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   // ---------- cart body ----------
   const cart = new THREE.Group();
   scene.add(cart);
-  add(cart, RB(2.2, 0.95, 1.05, 0.06), brown, 0, 1.0, 0);
+  add(cart, RB(2.2, 0.95, 1.05, 0.06), black, 0, 1.0, 0);
   add(cart, RB(2.36, 0.07, 1.18, 0.03), wood, 0, 1.51, 0);
-  add(cart, RB(2.24, 0.06, 1.09, 0.02), woodD, 0, 0.5, 0);
-  const panelT = tex(1024, 256, (g, w, h) => {
-    g.fillStyle = CREAM;
+  add(cart, RB(2.38, 0.02, 1.2, 0.01), gold, 0, 1.47, 0);
+  add(cart, RB(2.24, 0.06, 1.09, 0.02), gold, 0, 0.5, 0);
+  const drawPanel = (g: CanvasRenderingContext2D, w: number, h: number, logo?: HTMLImageElement) => {
+    g.fillStyle = BLACK;
     g.fillRect(0, 0, w, h);
-    g.strokeStyle = BROWN;
-    g.lineWidth = 10;
-    g.strokeRect(14, 14, w - 28, h - 28);
+    g.strokeStyle = GOLD;
+    g.lineWidth = 8;
+    g.strokeRect(12, 12, w - 24, h - 24);
+    g.lineWidth = 2;
+    g.strokeRect(26, 26, w - 52, h - 52);
+    const lx = logo ? 290 : 0;
+    if (logo) g.drawImage(logo, 40, 18, 220, 220);
+    const cx = lx + (w - lx) / 2;
     g.textAlign = "center";
-    g.fillStyle = BROWN;
-    g.font = `700 104px ${FONT}`;
-    g.fillText("Cà Phê 007", w / 2, 128);
-    g.font = `500 46px ${FONT}`;
-    g.fillStyle = "#5B3A1E";
-    g.fillText("cà phê  ·  nước cam  ·  bánh bao", w / 2, 200);
+    g.fillStyle = GOLD_SOFT;
+    g.font = `700 78px ${FONT}`;
+    g.fillText("CAFÉ LA PAVONI 007", cx, 120);
+    g.font = `500 40px ${FONT}`;
+    g.fillStyle = "#CDB37A";
+    g.fillText("cà phê  ·  nước cam  ·  bánh bao", cx, 190);
+  };
+  const panelC = document.createElement("canvas");
+  panelC.width = 1280;
+  panelC.height = 256;
+  drawPanel(panelC.getContext("2d")!, 1280, 256);
+  const panelT = keep(new THREE.CanvasTexture(panelC));
+  panelT.colorSpace = THREE.SRGBColorSpace;
+  panelT.anisotropy = 8;
+  logoReady.push((img) => {
+    drawPanel(panelC.getContext("2d")!, 1280, 256, img);
+    panelT.needsUpdate = true;
   });
-  add(cart, new THREE.PlaneGeometry(1.9, 0.475), M("#ffffff", { map: panelT }), 0, 1.19, 0.527).castShadow = false;
-  for (const x of [-0.5, 0.5]) add(cart, RB(0.78, 0.24, 0.03, 0.02), M("#7A350C", { roughness: 0.5 }), x, 0.74, 0.53);
+  add(cart, new THREE.PlaneGeometry(1.9, 0.38), M("#ffffff", { map: panelT, roughness: 0.4 }), 0, 1.19, 0.527).castShadow = false;
+  for (const x of [-0.5, 0.5]) {
+    add(cart, RB(0.8, 0.26, 0.02, 0.02), gold, x, 0.74, 0.527);
+    add(cart, RB(0.75, 0.21, 0.03, 0.02), black, x, 0.74, 0.535);
+  }
 
   // ---------- counter: machine, cups, juice ----------
   add(cart, RB(0.52, 0.44, 0.42, 0.04), dark, -0.55, 1.77, -0.12);
@@ -123,7 +157,7 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
     add(cart, new THREE.CylinderGeometry(0.055, 0.055, 0.005, 24), cfM, x, 1.665, z);
   }
   add(cart, new THREE.CylinderGeometry(0.07, 0.05, 0.2, 24), M("#F4E1C4"), 0.66, 1.645, 0.22);
-  add(cart, new THREE.CylinderGeometry(0.075, 0.075, 0.03, 24), M(BROWN), 0.66, 1.76, 0.22);
+  add(cart, new THREE.CylinderGeometry(0.075, 0.075, 0.03, 24), black, 0.66, 1.76, 0.22);
   const juiceGlass = keep(new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, roughness: 0.05, thickness: 0.1, transparent: true, opacity: 0.5 }));
   add(cart, new THREE.CylinderGeometry(0.15, 0.15, 0.34, 32), juiceGlass, 0.82, 1.72, -0.15);
   add(cart, new THREE.CylinderGeometry(0.135, 0.135, 0.22, 32), M("#F59E0B", { roughness: 0.3, emissive: "#7a3a00", emissiveIntensity: 0.15 }), 0.82, 1.665, -0.15);
@@ -163,12 +197,12 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   add(lid, new THREE.CylinderGeometry(0.16, 0.16, 0.045, 40), M("#C9A227", { roughness: 0.35, metalness: 0.7 }), 0, 0.02, 0);
   add(lid, new THREE.BoxGeometry(0.11, 0.012, 0.02), M("#2A2421"), 0, 0.046, 0);
   const jarT = tex(256, 128, (g, w, h) => {
-    g.fillStyle = "#E8D3A8";
+    g.fillStyle = BLACK;
     g.fillRect(0, 0, w, h);
-    g.strokeStyle = BROWN;
+    g.strokeStyle = GOLD;
     g.lineWidth = 6;
     g.strokeRect(6, 6, w - 12, h - 12);
-    g.fillStyle = BROWN;
+    g.fillStyle = GOLD_SOFT;
     g.textAlign = "center";
     g.font = `700 64px ${FONT}`;
     g.fillText("Tiền", w / 2, 88);
@@ -184,27 +218,33 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   const N = 8;
   const sw = 2.56 / N;
   for (let i = 0; i < N; i++) {
-    const m = i % 2 ? cream : brown;
+    const m = i % 2 ? goldStripe : black;
     const x = -1.28 + sw * (i + 0.5);
     add(awn, new THREE.BoxGeometry(sw, 0.035, 1.36), m, x, 0, 0);
-    add(awn, new THREE.CircleGeometry(sw / 2, 20, Math.PI, Math.PI), M(`#${m.color.getHexString()}`, { roughness: 0.5, side: THREE.DoubleSide }), x, -0.015, 0.68).castShadow = false;
+    add(awn, new THREE.CircleGeometry(sw / 2, 20, Math.PI, Math.PI), M(`#${m.color.getHexString()}`, { roughness: m.roughness, metalness: m.metalness, side: THREE.DoubleSide }), x, -0.015, 0.68).castShadow = false;
   }
-  const bulbM = M("#FFE7B0", { emissive: "#FFB347", emissiveIntensity: 0.6 });
+  const bulbM = M("#FFE7B0", { emissive: "#FFB347", emissiveIntensity: 1.4 });
   const bulbs = Array.from({ length: 9 }, (_, i) => add(awn, new THREE.SphereGeometry(0.03, 12, 10), bulbM, -1.12 + i * 0.28, -0.16 - Math.sin((i / 8) * Math.PI) * 0.04, 0.66));
-  const signT = tex(1024, 256, (g, w) => {
-    g.fillStyle = BROWN;
-    g.fillRect(0, 0, w, 256);
-    g.fillStyle = CREAM;
-    g.textAlign = "center";
-    g.font = `700 132px ${FONT}`;
-    g.fillText("Cà Phê 007", w / 2, 170);
-  });
+  // Round badge with the shop logo on the roof (spec 8.9).
   const sign = new THREE.Group();
-  sign.position.set(0, 2.86, 0.12);
+  sign.position.set(0, 3.02, 0.12);
   cart.add(sign);
-  add(sign, RB(1.5, 0.4, 0.07, 0.03), postM);
-  add(sign, new THREE.PlaneGeometry(1.42, 0.355), M("#ffffff", { map: signT, roughness: 0.5 }), 0, 0, 0.037);
-  for (const x of [-0.5, 0.5]) add(sign, new THREE.CylinderGeometry(0.015, 0.015, 0.2, 8), postM, x, -0.27, -0.02);
+  add(sign, new THREE.CylinderGeometry(0.47, 0.47, 0.05, 64), black).rotation.x = Math.PI / 2;
+  add(sign, new THREE.TorusGeometry(0.47, 0.022, 12, 72), gold);
+  const badgeM = M("#ffffff", { transparent: true, roughness: 0.35, metalness: 0.2, color: "#ffffff" });
+  badgeM.visible = false;
+  const face = add(sign, new THREE.CircleGeometry(0.455, 64), badgeM, 0, 0, 0.027);
+  face.castShadow = false;
+  logoReady.push((img) => {
+    const t = keep(new THREE.Texture(img));
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+    badgeM.map = t;
+    badgeM.visible = true;
+    badgeM.needsUpdate = true;
+  });
+  for (const x of [-0.32, 0.32]) add(sign, new THREE.CylinderGeometry(0.015, 0.015, 0.36, 8), gold, x, -0.5, -0.02);
 
   // ---------- wheels, legs, handle ----------
   for (const z of [0.6, -0.6]) {
@@ -391,7 +431,7 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
     kho: { t: new THREE.Vector3(), d: 5.0, e: 0.55 },
     tien: { t: new THREE.Vector3(), d: 3.0, e: 0.5 },
   };
-  const anchors: Record<Zone, THREE.Vector3> = { tongquan: new THREE.Vector3(0, 3.2, 0.2), kho: new THREE.Vector3(), tien: new THREE.Vector3() };
+  const anchors: Record<Zone, THREE.Vector3> = { tongquan: new THREE.Vector3(0, 3.62, 0.2), kho: new THREE.Vector3(), tien: new THREE.Vector3() };
   const curT = base.t.clone();
   let curD = base.d;
   let curE = base.e;

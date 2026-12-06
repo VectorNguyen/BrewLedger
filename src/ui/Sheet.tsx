@@ -6,7 +6,7 @@ import { useEffect, type ReactNode } from "react";
  * `overlay={false}` (3D cart, spec 8.8): no dimmed backdrop, at most 2/3 of the screen,
  * and the screen above stays tappable so the scene is still visible and usable.
  */
-export function Sheet({ title, onClose, children, footer, overlay = true }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; overlay?: boolean }) {
+export function Sheet({ title, onClose, children, footer, overlay = true, tall = false }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; overlay?: boolean; /** With overlay={false}: room for a form (spec 8.9). */ tall?: boolean }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -25,7 +25,7 @@ export function Sheet({ title, onClose, children, footer, overlay = true }: { ti
         role="dialog"
         aria-modal={overlay}
         aria-label={title}
-        className={`pointer-events-auto relative flex w-full max-w-[480px] flex-col rounded-t-card bg-card shadow-card ${overlay ? "max-h-[92dvh]" : "max-h-[64dvh] shadow-[0_-6px_30px_rgb(0_0_0/0.18)]"}`}
+        className={`pointer-events-auto relative flex w-full max-w-[480px] flex-col rounded-t-card bg-card shadow-card ${overlay ? "max-h-[92dvh]" : `${tall ? "max-h-[88dvh]" : "max-h-[64dvh]"} shadow-[0_-6px_30px_rgb(0_0_0/0.35)]`}`}
       >
         <div className="flex items-center gap-2 border-b border-border px-4 py-2">
           <h2 className="flex-1 truncate text-section font-semibold">{title}</h2>

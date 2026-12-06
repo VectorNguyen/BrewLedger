@@ -24,9 +24,9 @@ export function TabBar({ badge }: { badge?: number }) {
             <NavLink
               to={to}
               end={end}
-              className="group flex h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-[13px] leading-5 font-medium text-muted-foreground aria-[current=page]:text-primary"
+              className="group flex h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-[13px] leading-5 font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
             >
-              <span className="relative grid h-8 w-12 place-items-center rounded-full transition-colors duration-150 group-aria-[current=page]:bg-primary-soft">
+              <span className="relative grid h-8 w-12 place-items-center rounded-full transition-colors duration-150 group-aria-[current=page]:bg-coal group-aria-[current=page]:text-gold-soft">
                 <Icon size={22} aria-hidden />
                 {to === "/kho" && badge ? (
                   <span

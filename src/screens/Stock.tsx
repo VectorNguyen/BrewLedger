@@ -60,7 +60,7 @@ export default function Stock() {
               type="button"
               aria-pressed={group === g}
               onClick={() => setGroup(g)}
-              className="h-10 shrink-0 rounded-full border border-border bg-card px-4 text-caption font-medium aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary"
+              className="h-10 shrink-0 rounded-full border border-border bg-card px-4 text-caption font-medium aria-pressed:border-gold aria-pressed:bg-coal aria-pressed:text-gold-soft"
             >
               {g}
             </button>
