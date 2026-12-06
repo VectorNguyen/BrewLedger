@@ -57,7 +57,8 @@ export default function Overview() {
       k,
       any: cur.some(hasMoney),
       stack: dailyStack(cur, range.days),
-      daily: dailyTotals(cur, range.days),
+      // The Lời line skips days with nothing entered (and days still to come) instead of dropping to 0.
+      daily: dailyTotals(cur, range.days).map((r) => ({ ...r, loiLine: r.thu || r.chi ? r.loi : null })),
       cum: cumulative(days.data, anchor, today),
       months: monthly(days.data, anchor, 6),
       expenses: byExpenseType(cur),
@@ -131,7 +132,7 @@ export default function Overview() {
                   <Tooltip formatter={(v) => formatMoney(Number(v))} labelFormatter={(d) => dm(String(d))} cursor={{ fill: "var(--color-primary-soft)" }} />
                   <Bar isAnimationActive={false} dataKey="thu" name="Thu" fill={C.thu} radius={[3, 3, 0, 0]} />
                   <Bar isAnimationActive={false} dataKey="chi" name="Chi" fill={C.chi} radius={[3, 3, 0, 0]} />
-                  <Line isAnimationActive={false} dataKey="loi" name="Lời" stroke={C.ink} strokeWidth={2} dot={kind === "week" ? { r: 3, fill: C.ink, stroke: "var(--color-card)", strokeWidth: 2 } : false} />
+                  <Line isAnimationActive={false} dataKey="loiLine" name="Lời" stroke={C.ink} strokeWidth={2} connectNulls={false} dot={{ r: kind === "week" ? 3 : 2, fill: C.ink, stroke: "var(--color-card)", strokeWidth: 1 }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </Card>
