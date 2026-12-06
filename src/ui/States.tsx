@@ -37,6 +37,6 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 }
 
 export const btnPrimary =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-on-primary active:opacity-90 disabled:opacity-50";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-control bg-coal px-5 font-semibold text-gold-soft ring-1 ring-gold/70 active:opacity-90 disabled:opacity-50";
 export const btnSecondary =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-control border border-border bg-card px-5 font-semibold text-foreground active:bg-primary-soft disabled:opacity-50";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-control border border-gold/60 bg-card px-5 font-semibold text-foreground active:bg-primary-soft disabled:opacity-50";

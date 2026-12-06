@@ -28,19 +28,6 @@ function target(l: Line, items: Item[]): Pick<Item, "unit" | "pack"> | undefined
 export default function ReceiptReview() {
   const navigate = useNavigate();
   const draft = (useLocation().state as { draft?: ReceiptDraft } | null)?.draft;
-  const items = useItems().data.filter((i) => !i.hidden);
-  const { groups } = useSettings().data;
-  const today = dayKey();
-
-  const [id] = useState(() => crypto.randomUUID());
-  const [lines, setLines] = useState<Line[]>(() => (draft?.lines ?? []).map((l) => ({ ...l, qtyText: l.qty === null ? "" : formatQty(l.qty) })));
-  const [total, setTotal] = useState(draft?.total ?? linesTotal(draft?.lines ?? []) ?? 0);
-  const [supplier, setSupplier] = useState(draft?.supplier ?? "");
-  const [day, setDay] = useState(draft?.date ?? today);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [bad, setBad] = useState<Set<string>>(new Set());
-
   if (!draft) {
     return (
       <>
@@ -51,6 +38,30 @@ export default function ReceiptReview() {
       </>
     );
   }
+  return (
+    <>
+      <TopBar title="Soát hoá đơn" showBack showSettings={false} />
+      <ReceiptReviewForm draft={draft} onDone={(toast) => navigate("/nhap", { replace: true, state: { toast } })} onCancel={() => navigate("/nhap", { replace: true })} />
+    </>
+  );
+}
+
+type FormProps = { draft: ReceiptDraft; onDone: (message: string) => void; onCancel: () => void; /** Inside the Kho sheet on the 3D cart (spec 8.9). */ embedded?: boolean };
+
+/** Soát hoá đơn (spec 8.1): used by the full screen and by the Kho sheet on the cart. */
+export function ReceiptReviewForm({ draft, onDone, onCancel, embedded = false }: FormProps) {
+  const items = useItems().data.filter((i) => !i.hidden);
+  const { groups } = useSettings().data;
+  const today = dayKey();
+
+  const [id] = useState(() => crypto.randomUUID());
+  const [lines, setLines] = useState<Line[]>(() => draft.lines.map((l) => ({ ...l, qtyText: l.qty === null ? "" : formatQty(l.qty) })));
+  const [total, setTotal] = useState(draft?.total ?? linesTotal(draft.lines) ?? 0);
+  const [supplier, setSupplier] = useState(draft.supplier ?? "");
+  const [day, setDay] = useState(draft.date ?? today);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [bad, setBad] = useState<Set<string>>(new Set());
 
   const update = (key: string, patch: Partial<Line>) => {
     setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch, unsure: false } : l)));
@@ -94,7 +105,7 @@ export default function ReceiptReview() {
     setBusy(true);
     try {
       await applyPurchase({ id, day, source: "photo", total, lines: payload, ...(supplier.trim() ? { supplier: supplier.trim() } : {}) });
-      navigate("/nhap", { replace: true, state: { toast: `Đã nhập kho ${payload.length} dòng` } });
+      onDone(`Đã nhập kho ${payload.length} dòng`);
     } catch {
       setError("Chưa lưu được, kiểm tra mạng rồi bấm Xác nhận lại");
       setBusy(false);
@@ -103,8 +114,7 @@ export default function ReceiptReview() {
 
   return (
     <>
-      <TopBar title="Soát hoá đơn" showBack showSettings={false} />
-      <div className="flex flex-col gap-3 px-4 pt-1 pb-28">
+      <div className={`flex flex-col gap-3 ${embedded ? "pb-2" : "px-4 pt-1 pb-28"}`}>
         <section className="flex items-center gap-2 rounded-card bg-primary-soft p-3 text-primary">
           <Sparkles size={20} aria-hidden />
           <p className="font-semibold">
@@ -118,7 +128,7 @@ export default function ReceiptReview() {
             <input id="rv-supplier" className={field} value={supplier} maxLength={120} onChange={(e) => setSupplier(e.target.value)} placeholder="Không bắt buộc" />
           </div>
           {[...new Set([today, draft.date ?? today])].map((d) => (
-            <button key={d} type="button" aria-pressed={day === d} onClick={() => setDay(d)} className="h-11 rounded-control border border-border bg-card text-caption font-medium aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary">
+            <button key={d} type="button" aria-pressed={day === d} onClick={() => setDay(d)} className="h-11 rounded-control border border-border bg-card text-caption font-medium aria-pressed:border-gold aria-pressed:bg-coal aria-pressed:text-gold-soft">
               {d === today ? "Hôm nay" : `Ngày trên hoá đơn ${d.slice(8)}/${d.slice(5, 7)}`}
             </button>
           ))}
@@ -143,8 +153,8 @@ export default function ReceiptReview() {
         {error && <ErrorBox message={error} />}
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto grid max-w-[480px] grid-cols-[1fr_2fr] gap-2 border-t border-border bg-background px-4 py-3">
-        <button type="button" className={btnSecondary} disabled={busy} onClick={() => navigate("/nhap", { replace: true })}>Huỷ</button>
+      <div className={embedded ? "sticky -bottom-3 z-10 -mx-4 grid grid-cols-[1fr_2fr] gap-2 border-t border-border bg-card px-4 py-3" : "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto grid max-w-[480px] grid-cols-[1fr_2fr] gap-2 border-t border-border bg-background px-4 py-3"}>
+        <button type="button" className={btnSecondary} disabled={busy} onClick={onCancel}>Huỷ</button>
         <button type="button" className={btnPrimary} disabled={busy} onClick={confirm}>{busy ? "Đang nhập kho…" : "Xác nhận nhập kho"}</button>
       </div>
     </>

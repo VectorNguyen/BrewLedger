@@ -55,7 +55,7 @@ export default function Home() {
           aria-label={v.recording ? "Bấm để dừng" : "Bấm để nói"}
           disabled={v.disabled}
           onClick={v.toggle}
-          className={`relative grid size-44 place-items-center rounded-full text-on-primary shadow-lg transition-colors disabled:opacity-50 ${v.recording ? "bg-danger" : "bg-primary"}`}
+          className={`relative grid size-44 place-items-center rounded-full shadow-lg transition-colors disabled:opacity-50 ${v.recording ? "bg-danger text-on-primary" : "bg-coal text-gold-soft ring-4 ring-gold"}`}
         >
           {v.recording && <span className="absolute inset-0 animate-ping rounded-full bg-danger/40" aria-hidden />}
           {v.busy ? <Loader2 size={64} className="animate-spin" aria-hidden /> : v.recording ? <Square size={56} fill="currentColor" aria-hidden /> : <Mic size={72} aria-hidden />}

@@ -172,7 +172,7 @@ function GroupScale({ groups, items }: { groups: string[]; items: { group: strin
               type="button"
               aria-pressed={factor === f}
               onClick={() => { setFactor(f); setMsg(null); }}
-              className="h-11 rounded-control border border-border text-caption font-semibold aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary"
+              className="h-11 rounded-control border border-border text-caption font-semibold aria-pressed:border-gold aria-pressed:bg-coal aria-pressed:text-gold-soft"
             >
               ×{formatQty(f)}
             </button>
@@ -272,7 +272,7 @@ function ListEditor({
             placeholder={`Thêm ${title.toLowerCase()}…`}
             className="h-12 min-w-0 flex-1 rounded-control border border-border bg-card px-3"
           />
-          <button type="button" aria-label={`Thêm vào ${title}`} onClick={add} className="grid size-12 shrink-0 place-items-center rounded-control bg-primary text-on-primary">
+          <button type="button" aria-label={`Thêm vào ${title}`} onClick={add} className="grid size-12 shrink-0 place-items-center rounded-control bg-coal text-gold-soft ring-1 ring-gold/70">
             <Plus size={22} aria-hidden />
           </button>
         </div>

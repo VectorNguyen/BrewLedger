@@ -52,9 +52,22 @@ test("AC-33…35: tapping the cart opens Tổng quan, Kho and Tiền & Sổ nợ
     await sheet.getByRole("button", { name: "Đóng" }).click();
     await expect(sheet).toHaveCount(0);
   }
+  // v1.8 (AC-39): manual entry opens inside the sheet, the cart stays.
   await page.getByRole("button", { name: "Kho", exact: true }).dispatchEvent("click");
-  await page.getByRole("link", { name: "Nhập bằng tay" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nhập không hoá đơn");
+  await page.getByRole("dialog", { name: "Kho" }).getByRole("button", { name: "Nhập bằng tay" }).click();
+  const form = page.getByRole("dialog", { name: "Nhập bằng tay" });
+  await expect(form.getByRole("button", { name: "Thêm dòng" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sổ Quán 007");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "test-results/screens/xe-cafe-nhap-tay.png" });
+  // AC-40: the money sheet edits today's money in place.
+  await form.getByRole("button", { name: "Huỷ" }).click();
+  await page.getByRole("dialog", { name: "Kho" }).getByRole("button", { name: "Đóng" }).click();
+  await page.getByRole("button", { name: "Tiền & Sổ nợ", exact: true }).dispatchEvent("click");
+  await expect(page.getByRole("dialog", { name: "Tiền & Sổ nợ" }).getByLabel("Tiền mặt")).toBeVisible();
+  await page.getByRole("dialog", { name: "Tiền & Sổ nợ" }).getByRole("tab", { name: /Sổ nợ/ }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/screens/xe-cafe-so-no.png" });
 });
 
 for (const [path, name] of [
