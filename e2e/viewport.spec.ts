@@ -64,7 +64,12 @@ test("AC-33…35: tapping the cart opens Tổng quan, Kho and Tiền & Sổ nợ
   await form.getByRole("button", { name: "Huỷ" }).click();
   await page.getByRole("dialog", { name: "Kho" }).getByRole("button", { name: "Đóng" }).click();
   await page.getByRole("button", { name: "Tiền & Sổ nợ", exact: true }).dispatchEvent("click");
-  await expect(page.getByRole("dialog", { name: "Tiền & Sổ nợ" }).getByLabel("Tiền mặt")).toBeVisible();
+  const money = page.getByRole("dialog", { name: "Tiền & Sổ nợ" });
+  await expect(money).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "test-results/screens/xe-cafe-tien-lan-2.png" });
+  await expect(money.getByRole("tab", { name: /Tiền hôm nay/ })).toHaveAttribute("aria-selected", "true");
+  await expect(money.getByLabel("Tiền mặt", { exact: true })).toBeVisible({ timeout: 10_000 });
   await page.getByRole("dialog", { name: "Tiền & Sổ nợ" }).getByRole("tab", { name: /Sổ nợ/ }).click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/screens/xe-cafe-so-no.png" });
