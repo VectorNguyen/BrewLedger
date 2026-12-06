@@ -91,7 +91,7 @@ export default function CartHome() {
   }, [stock.items, mode]);
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[radial-gradient(110%_65%_at_50%_40%,#33261a_0%,#15110d_55%,#0b0907_100%)]">
+    <div className="fixed inset-0 overflow-hidden bg-[radial-gradient(110%_65%_at_50%_40%,#2b2b2b_0%,#121212_55%,#050505_100%)]">
       {mode !== "flat" && (
         <canvas
           ref={canvas}
@@ -103,7 +103,7 @@ export default function CartHome() {
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between bg-gradient-to-b from-black/80 to-transparent px-4 pt-[calc(env(safe-area-inset-top)+12px)] pb-6">
         <div>
           <h1 className="text-title font-bold text-gold-soft">Sổ Quán 007</h1>
-          <p className="text-body text-[#CDB98F]">{mode === "flat" ? "Chọn việc cần làm" : "Chạm vào xe để bắt đầu"}</p>
+          <p className="text-body text-gold-soft/80">{mode === "flat" ? "Chọn việc cần làm" : "Chạm vào xe để bắt đầu"}</p>
         </div>
         <Link to="/cai-dat" aria-label="Cài đặt" className="pointer-events-auto grid size-11 place-items-center rounded-full bg-black/60 text-gold-soft ring-1 ring-gold/60">
           <Settings size={20} aria-hidden />
@@ -128,22 +128,22 @@ export default function CartHome() {
             type="button"
             aria-label={label}
             onClick={() => pick(z)}
-            className={`absolute top-0 left-0 z-[5] flex min-h-11 items-center gap-2 rounded-full transition-opacity duration-300 ${mode === "loading" || zone ? "pointer-events-none opacity-0" : ""} ${touched ? "min-w-11 justify-center" : "bg-black/75 py-1.5 pr-3.5 pl-2.5 text-body font-semibold text-[#F1D58A] ring-1 ring-gold/60 shadow-[0_2px_12px_rgb(0_0_0/0.4)]"}`}
+            className={`absolute top-0 left-0 z-[5] flex min-h-11 items-center gap-2 rounded-full transition-opacity duration-300 ${mode === "loading" || zone ? "pointer-events-none opacity-0" : ""} ${touched ? "min-w-11 justify-center" : "bg-black/75 py-1.5 pr-3.5 pl-2.5 text-body font-semibold text-gold-soft ring-1 ring-gold/60 shadow-[0_2px_12px_rgb(0_0_0/0.4)]"}`}
             style={{ transform: "translate(-200px,-200px)" }}
           >
-            <span className="size-3 animate-pulse rounded-full bg-[#E8C468] ring-4 ring-gold/30" aria-hidden />
+            <span className="size-3 animate-pulse rounded-full bg-gold-soft ring-4 ring-gold/30" aria-hidden />
             {!touched && <span aria-hidden>{label}</span>}
           </button>
         ))
       )}
 
       {mode === "loading" && (
-        <p role="status" className="absolute inset-0 grid place-items-center text-section font-medium text-[#CDB98F]">
+        <p role="status" className="absolute inset-0 grid place-items-center text-section font-medium text-gold-soft/80">
           Đang dựng xe cà phê…
         </p>
       )}
       {mode === "3d" && !touched && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+20px)] px-6 text-center text-body font-medium text-[#CDB98F]">
+        <p className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+20px)] px-6 text-center text-body font-medium text-gold-soft/80">
           Chạm vào chiếc xe, thùng trái cây hoặc hũ tiền
         </p>
       )}
@@ -181,9 +181,9 @@ function OverviewSheet({ onClose }: { onClose: () => void }) {
         <Skeleton rows={2} />
       ) : (
         <>
-          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1 rounded-card border border-border bg-background p-3">
-            <span className="text-body text-muted-foreground">Lời hôm nay</span>
-            <b data-sum="loi" className={`text-big font-bold tabular ${t.loi < 0 ? "text-danger" : "text-success"}`}>
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1 rounded-card bg-coal p-3">
+            <span className="text-body text-white/75">Lời hôm nay</span>
+            <b data-sum="loi" className={`text-big font-bold tabular ${t.loi < 0 ? "text-[#ff8a80]" : "text-gold-soft"}`}>
               {formatMoney(t.loi)}
             </b>
           </div>

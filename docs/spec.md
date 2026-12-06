@@ -1,6 +1,6 @@
-# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.9
+# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.10
 
-> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026); v1.8 xe đen–vàng có logo quán, ghi sổ ngay trong bảng trên xe; v1.9 bỏ thanh tab, Tổng quan là màn biểu đồ tuần/tháng, Kho mở theo danh mục (06/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
+> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026); v1.8 xe đen–vàng có logo quán, ghi sổ ngay trong bảng trên xe; v1.9 bỏ thanh tab, Tổng quan là màn biểu đồ tuần/tháng, Kho mở theo danh mục; v1.10 chỉ ba màu trắng – đen – vàng gold (06/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
 ## 1. Mục đích và lý do
 
@@ -231,6 +231,16 @@ Ngưỡng bán thay đổi theo mùa (hôm nay 15 trái cam là đủ, hôm nắ
   - Chạm một danh mục → danh sách món của danh mục đó (đỏ trước), sửa món, thêm món vào danh mục; ‹ quay về các danh mục.
 - Các màn cũ (Tiền, Nhập hàng, Sổ nợ, Nói để ghi) không còn lối vào từ giao diện; việc hằng ngày làm trên xe (mục 8.9).
 
+### 8.11 Ba màu trắng – đen – vàng gold — v1.10
+**Lý do:** chủ dự án muốn cả giao diện theo đúng màu logo, không còn khung nâu, kem, xanh.
+
+- **Nền và khung:** nền trắng xám rất nhạt, thẻ và bảng trắng, viền xám nhạt. Điểm nhấn, chữ liên kết, biểu tượng: đen. Nền nhấn nhẹ (dải "Chưa ghi tiền", ô "Nói để ghi", ô đang chọn): vàng nhạt.
+- **Nút:** nút chính đen chữ vàng; nút phụ trắng viền vàng; ô đang chọn (thẻ, tab) đen chữ vàng.
+- **Con số chính:** "Lời" là thẻ đen, số vàng (âm thì đỏ nhạt).
+- **Biểu đồ:** Thu vàng, Chi xám tro, Lời đường đen; Tiền mặt đen, Chuyển khoản vàng; tháng này vàng, tháng trước xám đứt nét.
+- **Màn xe:** nền đen trung tính; tiền trong hũ tông vàng – kem.
+- **Ngoại lệ — trạng thái:** đỏ / cam / xanh lá chỉ dùng cho trạng thái: Sắp hết, Nên nhập, Đủ, lỗi, cảnh báo AI chưa chắc, "Đã lưu", số âm.
+
 ## 9. Dashboard (tab Tổng quan)
 
 Có bộ chọn khoảng thời gian: **Hôm nay / Tuần / Tháng**, và mũi tên để lùi hoặc tới kỳ trước, kỳ sau.
@@ -310,6 +320,7 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 | AC-42 | Tổng quan và Kho mở thành màn riêng, không có thanh tab; nút ‹ về xe; màn con lùi một bước, mở thẳng bằng link thì về xe. |
 | AC-43 | Tổng quan chỉ có Tuần / Tháng (mặc định Tuần); có biểu đồ Thu – Chi – Lời theo ngày, tiền mặt / chuyển khoản theo ngày, chi theo loại, 6 tháng; tháng có thu cộng dồn; không có NaN. |
 | AC-44 | Kho mở ra lưới danh mục (số món, số sắp hết / nên nhập); chạm danh mục mới thấy các món, đỏ trước; ‹ về lại danh mục. |
+| AC-45 | Giao diện chỉ dùng trắng, đen, vàng gold; đỏ / cam / xanh lá chỉ xuất hiện ở trạng thái (Sắp hết, Nên nhập, Đủ, lỗi, cảnh báo, Đã lưu, số âm). |
 | AC-20 | Chạy trên Firebase gói Spark, không gắn thẻ. Có link web công khai, mở được trên iPhone 12. |
 
 ## 13. Những phần để người xây tự quyết

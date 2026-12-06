@@ -37,7 +37,7 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   const pm = new THREE.PMREMGenerator(R);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-  scene.add(new THREE.HemisphereLight(0xfff1d6, 0x3a2a1a, 0.55));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x262626, 0.55));
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
   sun.position.set(3.5, 6, 4.5);
   sun.castShadow = true;
@@ -86,7 +86,7 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   const black = M(BLACK, { roughness: 0.3, metalness: 0.25 });
   const gold = M(GOLD, { roughness: 0.28, metalness: 1 });
   const goldStripe = M(GOLD_SOFT, { roughness: 0.38, metalness: 0.55 });
-  const wood = M("#3B2A1E", { roughness: 0.55 });
+  const wood = M("#1B1B1B", { roughness: 0.4, metalness: 0.2 });
   const dark = M("#1C1A18", { roughness: 0.4, metalness: 0.5 });
   const chrome = gold;
   const brass = gold;
@@ -94,7 +94,7 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   const postM = gold;
 
   // ---------- ground ----------
-  const ground = add(scene, new THREE.CylinderGeometry(3.4, 3.5, 0.08, 64), M("#211A14", { roughness: 0.85 }), 0, -0.04, 0.2);
+  const ground = add(scene, new THREE.CylinderGeometry(3.4, 3.5, 0.08, 64), M("#151515", { roughness: 0.85 }), 0, -0.04, 0.2);
   ground.castShadow = false;
   const tileM = M(GOLD, { roughness: 0.4, metalness: 0.8, emissive: "#3a2a08", emissiveIntensity: 0.4 });
   for (let i = 0; i < 6; i++) {
@@ -182,7 +182,7 @@ export function mountCartScene(canvas: HTMLCanvasElement, opts: Opts): CartScene
   const bills = new THREE.Group();
   jar.add(bills);
   const rolls: THREE.Mesh[] = [];
-  ["#2E86AB", "#B5543C", "#4E9A50", "#C9A227", "#8E5DA8", "#2E86AB", "#4E9A50", "#B5543C"].forEach((c, i) => {
+  ["#E8C468", "#F4EBD0", "#C9A227", "#FFFFFF", "#D4AF37", "#F4EBD0", "#2A2A2A", "#E8C468"].forEach((c, i) => {
     const a = (i / 8) * Math.PI * 2;
     const r = i % 2 ? 0.07 : 0.035;
     const b = add(bills, new THREE.CylinderGeometry(0.022, 0.022, 0.17, 14), M(c, { roughness: 0.8 }), Math.cos(a) * r, 0.1 + (i % 3) * 0.02, Math.sin(a) * r);

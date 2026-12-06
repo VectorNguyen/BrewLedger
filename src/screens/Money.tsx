@@ -106,7 +106,7 @@ export function DayEditor({ day, embedded = false }: { day: string; /** Inside t
       <section aria-label="Tóm tắt ngày" className={`sticky z-[5] ${embedded ? "-top-3 border border-border" : "top-14"} grid grid-cols-3 gap-2 rounded-card bg-card p-3 shadow-card`}>
         <Total label="Thu" value={totals.thu} />
         <Total label="Chi" value={totals.chi} />
-        <Total label="Lời" value={totals.loi} tone={totals.loi < 0 ? "text-danger" : "text-success"} />
+        <Total label="Lời" value={totals.loi} tone={totals.loi < 0 ? "text-danger" : "text-foreground"} />
         {(d.creditSold || d.creditPaid) ? (
           <p data-testid="credit-line" className="col-span-3 text-center text-caption text-muted-foreground tabular">
             Thu gồm{d.creditSold ? ` bán thiếu +${formatMoney(d.creditSold)}` : ""}
