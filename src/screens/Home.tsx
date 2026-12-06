@@ -38,7 +38,7 @@ export default function Home() {
       <section aria-label="Hôm nay" className="mt-3 grid grid-cols-3 gap-2 rounded-card bg-card p-3 shadow-card">
         <Num label="Thu" value={formatMoney(t.thu)} />
         <Num label="Chi" value={formatMoney(t.chi)} />
-        <Num label="Lời" value={formatMoney(t.loi)} tone={t.loi < 0 ? "text-danger" : "text-success"} />
+        <Num label="Lời" value={formatMoney(t.loi)} tone={t.loi < 0 ? "text-danger" : "text-foreground"} />
       </section>
       <div className="mt-2 grid grid-cols-2 gap-2 text-caption">
         <Link to="/no" className="flex min-h-11 items-center gap-2 rounded-control bg-card px-3 shadow-card">

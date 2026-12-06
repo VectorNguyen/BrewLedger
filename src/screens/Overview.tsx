@@ -17,7 +17,8 @@ const KINDS: [PeriodKind, string][] = [
   ["month", "Tháng"],
 ];
 const PREV_LABEL: Record<PeriodKind, string> = { day: "hôm trước", week: "tuần trước", month: "tháng trước" };
-const C = { cash: "var(--color-cash)", transfer: "var(--color-transfer)", ink: "var(--color-foreground)", muted: "var(--color-muted-foreground)", grid: "var(--color-border)", thu: "var(--color-gold)", chi: "var(--color-transfer)" };
+// v1.10: chart palette in the logo colours — gold, black, and ash grey for the second series.
+const C = { cash: "var(--color-coal)", transfer: "var(--color-gold)", ink: "var(--color-foreground)", muted: "var(--color-muted-foreground)", grid: "var(--color-border)", thu: "var(--color-gold)", chi: "var(--color-ash)" };
 /** Opens the Tiền sheet on the cart (spec 8.9), where today's money is entered. */
 const TO_MONEY = { pathname: "/", state: { zone: "tien" } } as const;
 
@@ -120,7 +121,7 @@ export default function Overview() {
             <section aria-label="Thu chi lời" className="grid grid-cols-2 gap-2">
               <Kpi label="Thu" value={data.k.thu} delta={data.k.delta.thu} prev={PREV_LABEL[kind]} />
               <Kpi label="Chi" value={data.k.chi} delta={data.k.delta.chi} prev={PREV_LABEL[kind]} />
-              <Kpi big label="Lời" value={data.k.loi} delta={data.k.delta.loi} prev={PREV_LABEL[kind]} tone={data.k.loi < 0 ? "text-danger" : "text-success"} />
+              <Kpi big label="Lời" value={data.k.loi} delta={data.k.delta.loi} prev={PREV_LABEL[kind]} tone={data.k.loi < 0 ? "text-danger" : "text-foreground"} />
             </section>
 
             <Card title="Thu, chi và lời theo ngày" legend={[["Thu", C.thu], ["Chi", C.chi], ["Lời", C.ink]]}>
@@ -153,7 +154,7 @@ export default function Overview() {
             )}
 
             {kind === "month" && (
-              <Card title="Thu cộng dồn: tháng này so với tháng trước" legend={[["Tháng này", C.cash], ["Tháng trước", C.muted]]}>
+              <Card title="Thu cộng dồn: tháng này so với tháng trước" legend={[["Tháng này", C.thu], ["Tháng trước", C.muted]]}>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={data.cum} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke={C.grid} />
@@ -161,7 +162,7 @@ export default function Overview() {
                     <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={52} />
                     <Tooltip formatter={(v) => formatMoney(Number(v))} labelFormatter={(d) => `Ngày ${d}`} />
                     <Line isAnimationActive={false} dataKey="lastMonth" name="Tháng trước" stroke={C.muted} strokeWidth={2} strokeDasharray="4 4" dot={false} connectNulls={false} />
-                    <Line isAnimationActive={false} dataKey="thisMonth" name="Tháng này" stroke={C.cash} strokeWidth={2} dot={false} connectNulls={false} activeDot={{ r: 5 }} />
+                    <Line isAnimationActive={false} dataKey="thisMonth" name="Tháng này" stroke={C.thu} strokeWidth={3} dot={false} connectNulls={false} activeDot={{ r: 5 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </Card>
@@ -188,15 +189,15 @@ export default function Overview() {
         )}
 
         {!days.loading && data.months.some((m) => m.thu || m.chi) && (
-          <Card title="Thu, chi và lời 6 tháng" legend={[["Thu", C.cash], ["Chi", C.transfer], ["Lời", C.ink]]}>
+          <Card title="Thu, chi và lời 6 tháng" legend={[["Thu", C.thu], ["Chi", C.chi], ["Lời", C.ink]]}>
             <ResponsiveContainer width="100%" height={210}>
               <ComposedChart data={data.months} margin={{ top: 4, right: 4, left: -8, bottom: 0 }} barGap={2}>
                 <CartesianGrid vertical={false} stroke={C.grid} />
                 <XAxis dataKey="month" tickFormatter={(m: string) => `T${Number(m.slice(5))}`} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} />
                 <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={52} />
                 <Tooltip formatter={(v) => formatMoney(Number(v))} labelFormatter={(m) => `Tháng ${String(m).slice(5)}/${String(m).slice(0, 4)}`} cursor={{ fill: "var(--color-primary-soft)" }} />
-                <Bar isAnimationActive={false} dataKey="thu" name="Thu" fill={C.cash} radius={[4, 4, 0, 0]} />
-                <Bar isAnimationActive={false} dataKey="chi" name="Chi" fill={C.transfer} radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="thu" name="Thu" fill={C.thu} radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="chi" name="Chi" fill={C.chi} radius={[4, 4, 0, 0]} />
                 <Line isAnimationActive={false} dataKey="loi" name="Lời" stroke={C.ink} strokeWidth={2} dot={{ r: 4, fill: C.ink, stroke: "var(--color-card)", strokeWidth: 2 }} />
               </ComposedChart>
             </ResponsiveContainer>
@@ -249,10 +250,11 @@ export default function Overview() {
 function Kpi({ label, value, delta, prev, tone = "", big = false }: { label: string; value: number; delta: number | null; prev: string; tone?: string; big?: boolean }) {
   const up = (delta ?? 0) >= 0;
   return (
-    <div data-kpi={label} className={`min-w-0 rounded-card bg-card p-3 shadow-card ${big ? "col-span-2" : ""}`}>
-      <p className="text-caption text-muted-foreground">{label}</p>
-      <p className={`font-bold tabular ${big ? "text-big" : "text-section"} ${tone}`}>{formatMoney(value)}</p>
-      <p className="mt-0.5 text-caption text-muted-foreground tabular">
+    // The headline figure (Lời) is a black card with a gold number, like the logo (v1.10).
+    <div data-kpi={label} className={`min-w-0 rounded-card p-3 shadow-card ${big ? "col-span-2 bg-coal" : "bg-card"}`}>
+      <p className={`text-caption ${big ? "text-white/70" : "text-muted-foreground"}`}>{label}</p>
+      <p className={`font-bold tabular ${big ? `text-big ${value < 0 ? "text-[#ff8a80]" : "text-gold-soft"}` : `text-section ${tone}`}`}>{formatMoney(value)}</p>
+      <p className={`mt-0.5 text-caption tabular ${big ? "text-white/70" : "text-muted-foreground"}`}>
         {delta === null ? (
           "chưa có kỳ trước"
         ) : (

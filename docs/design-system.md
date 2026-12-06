@@ -1,3 +1,5 @@
+> **v1.10 (spec 8.11):** bảng màu thay bằng trắng – đen – vàng gold theo logo quán. Token trong `src/styles.css`: `primary`/`coal` #141210, `gold` #D4AF37, `gold-soft` #E8C468, `primary-soft` #FAF3DE, `background` #F6F6F4, `card` #FFFFFF, `ash` #BDBDBD; `cash` = đen, `transfer` = vàng. Đỏ / cam / xanh lá chỉ cho trạng thái. Các mã màu nâu / kem bên dưới là lịch sử v1.0–v1.9.
+
 # Sổ Quán 007 — Design system (Phase 2)
 
 Generated with the **ui-ux-pro-max** skill (`scripts/search.py`):
