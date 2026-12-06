@@ -1,34 +1,46 @@
-// AC-02, AC-03: four separate function tabs; Cài đặt is its own screen.
-import { render, screen, within } from "@testing-library/react";
+// v1.9 (spec 8.10, AC-42): no tab bar. Every full screen stands alone and has a way back to the cart.
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/data/repo", () => import("./fakeRepo"));
 import { AppRoutes } from "../src/App";
-import { TabBar } from "../src/ui/TabBar";
 
-const at = (path: string) =>
+const at = (path: string, entries: string[] = [path]) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={entries}>
       <AppRoutes />
     </MemoryRouter>,
   );
 
-describe("navigation", () => {
-  it("shows exactly 5 tabs with Vietnamese labels, Kho active on /kho", () => {
-    at("/kho");
-    const nav = screen.getByRole("navigation", { name: "Chức năng chính" });
-    const links = within(nav).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Tổng quan", "Tiền", "Kho", "Nhập hàng", "Sổ nợ"]);
-    expect(within(nav).getByRole("link", { name: "Kho" })).toHaveAttribute("aria-current", "page");
-    expect(within(nav).getByRole("link", { name: "Tổng quan" })).not.toHaveAttribute("aria-current");
+describe("navigation without a tab bar", () => {
+  it("no screen shows the old 5-tab bar", () => {
+    for (const path of ["/tong-quan", "/kho", "/kho/dem", "/cai-dat", "/tien", "/nhap", "/no"]) {
+      const { unmount } = at(path);
+      expect(screen.queryByRole("navigation", { name: "Chức năng chính" })).toBeNull();
+      unmount();
+    }
   });
 
-  it("keeps the parent tab active on a sub-screen (/kho/dem)", () => {
-    at("/kho/dem");
-    expect(screen.getByRole("link", { name: "Kho" })).toHaveAttribute("aria-current", "page");
+  it("Tổng quan and Kho go back to the cart; both have the gear to Cài đặt", () => {
+    for (const path of ["/tong-quan", "/kho"]) {
+      const { unmount } = at(path);
+      expect(screen.getByRole("link", { name: "Về xe" })).toHaveAttribute("href", "/");
+      expect(screen.getByRole("link", { name: "Cài đặt" })).toHaveAttribute("href", "/cai-dat");
+      unmount();
+    }
+  });
+
+  it("a sub-screen steps back in history (Kho → Đếm kho → back to Kho)", () => {
+    at("/kho/dem", ["/kho", "/kho/dem"]);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Đếm kho");
-    expect(screen.getByRole("button", { name: "Quay lại" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Quay lại" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Kho");
+  });
+
+  it("a sub-screen opened directly (no history) goes back to the cart instead of leaving the app", () => {
+    at("/kho/dem");
+    expect(screen.getByRole("link", { name: "Về xe" })).toHaveAttribute("href", "/");
   });
 
   it("renders only the Cài đặt screen on /cai-dat", () => {
@@ -36,23 +48,12 @@ describe("navigation", () => {
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent("Cài đặt");
-    for (const other of ["Tổng quan", "Tiền", "Kho", "Nhập hàng", "Sổ nợ"]) {
-      expect(screen.queryByRole("heading", { name: other })).toBeNull();
-    }
-    expect(screen.queryByRole("link", { current: "page" })).toBeNull();
   });
 
-  it("every main tab has a gear link to Cài đặt", () => {
-    for (const path of ["/tong-quan", "/tien", "/kho", "/nhap", "/no"]) {
-      const { unmount } = at(path);
-      expect(screen.getByRole("link", { name: "Cài đặt" })).toHaveAttribute("href", "/cai-dat");
-      unmount();
-    }
-  });
-
-  it("routes each tab path to its screen", () => {
+  it("routes each path to its screen", () => {
     const cases: [string, string][] = [
       ["/tong-quan", "Tổng quan"],
+      ["/kho", "Kho"],
       ["/tien", "Tiền"],
       ["/nhap", "Nhập hàng"],
       ["/nhap/soat", "Soát hoá đơn"],
@@ -63,25 +64,5 @@ describe("navigation", () => {
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
       unmount();
     }
-  });
-});
-
-describe("TabBar badge", () => {
-  it("shows the red-item count on Kho only", () => {
-    render(
-      <MemoryRouter>
-        <TabBar badge={3} />
-      </MemoryRouter>,
-    );
-    expect(screen.getByLabelText("3 món sắp hết")).toHaveTextContent("3");
-  });
-
-  it("hides the badge when there is nothing red", () => {
-    render(
-      <MemoryRouter>
-        <TabBar badge={0} />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByLabelText(/món sắp hết/)).toBeNull();
   });
 });

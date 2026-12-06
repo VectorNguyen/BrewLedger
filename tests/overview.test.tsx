@@ -29,23 +29,33 @@ const mv = (d: string, h: number, type: Move["type"], delta: number, after: numb
 beforeEach(() => resetStore());
 
 describe("Tổng quan", () => {
-  it("empty: nothing entered today → 'Chưa ghi tiền hôm nay → Ghi ngay', no charts, no NaN (AC-17)", () => {
+  it("v1.9 (AC-42): a stand-alone screen — Tuần / Tháng only, no tab bar, back goes to the cart", () => {
     open();
-    expect(screen.getByRole("link", { name: /Chưa ghi tiền hôm nay.*Ghi ngay/ })).toHaveAttribute("href", "/tien");
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Tuần", "Tháng"]);
+    expect(screen.getByRole("tab", { name: "Tuần" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(screen.getByRole("link", { name: "Về xe" })).toHaveAttribute("href", "/");
+  });
+
+  it("empty: nothing entered today → 'Chưa ghi tiền hôm nay → Ghi ngay' opens the cart, no charts, no NaN (AC-17)", () => {
+    open();
+    expect(screen.getByRole("link", { name: /Chưa ghi tiền hôm nay.*Ghi ngay/ })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Ghi tiền trên xe" })).toHaveAttribute("href", "/");
     expect(screen.getByText(/Kỳ này chưa có số liệu/)).toBeInTheDocument();
     expect(document.querySelector("[data-kpi]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
   });
 
-  it("today: KPI cards with % vs the day before, expenses by type (AC-16)", () => {
+  it("week: KPI cards with % vs last week, Thu/Chi/Lời chart, expenses by type (AC-16, AC-43)", () => {
     store.days = [
       { day: today, cash: 1_650_000, transfer: 590_000, expenses: [{ id: "a", amount: 450_000, type: "Nhập hàng" }, { id: "b", amount: 30_000, type: "Nguyên liệu lặt vặt" }] },
-      { day: yesterday, cash: 2_000_000, transfer: 0, expenses: [] },
+      { day: addDays(today, -7), cash: 2_000_000, transfer: 0, expenses: [] },
     ];
     open();
     expect(screen.queryByText("Chưa ghi tiền hôm nay")).toBeNull();
+    expect(screen.getByRole("region", { name: "Thu, chi và lời theo ngày" })).toBeInTheDocument();
     expect(kpi("Thu")).toHaveTextContent("2.240.000 đ");
-    expect(kpi("Thu")).toHaveTextContent("+12% so với hôm trước");
+    expect(kpi("Thu")).toHaveTextContent("+12% so với tuần trước");
     expect(kpi("Chi")).toHaveTextContent("480.000 đ");
     expect(kpi("Chi")).toHaveTextContent("chưa có kỳ trước");
     expect(kpi("Lời")).toHaveTextContent("1.760.000 đ");
@@ -53,12 +63,11 @@ describe("Tổng quan", () => {
     expect(exp[0]).toHaveTextContent("Nhập hàng450.000 đ");
   });
 
-  it("week / month show the extra charts; ‹ goes back, › is disabled on the current period", () => {
+  it("week / month show the charts; ‹ goes back, › is disabled on the current period (AC-43)", () => {
     store.days = [{ day: today, cash: 1_000_000, transfer: 0, expenses: [] }];
     open();
-    expect(screen.queryByRole("region", { name: "Tiền mặt và chuyển khoản theo ngày" })).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: "Tuần" }));
     expect(screen.getByRole("region", { name: "Tiền mặt và chuyển khoản theo ngày" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Thu cộng dồn: tháng này so với tháng trước" })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "Tháng" }));
     expect(screen.getByRole("region", { name: "Thu cộng dồn: tháng này so với tháng trước" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Thu, chi và lời 6 tháng" })).toBeInTheDocument();
@@ -88,12 +97,10 @@ describe("Tổng quan", () => {
     expect(screen.getByText(/Cần ít nhất 2 lần đếm kho/)).toBeInTheDocument();
   });
 
-  it("Sắp hết hàng lists up to 5 red/orange items and links to Kho", () => {
-    store.items = Array.from({ length: 7 }, (_, i) => ({ ...cam, id: `i${i}`, name: `Món ${i}`, stock: i, red: 5 }));
+  it("stock alerts are left to Kho: no Sắp hết hàng card on the charts screen", () => {
+    store.items = Array.from({ length: 3 }, (_, i) => ({ ...cam, id: `i${i}`, name: `Món ${i}`, stock: i, red: 5 }));
     open();
-    const card = screen.getByRole("link", { name: "Sắp hết hàng, xem kho" });
-    expect(card).toHaveAttribute("href", "/kho");
-    expect(within(card).getAllByRole("listitem")).toHaveLength(5);
+    expect(screen.queryByText("Sắp hết hàng")).toBeNull();
   });
 
   it("shortMoney axis labels", () => {

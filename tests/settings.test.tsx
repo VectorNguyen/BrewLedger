@@ -40,7 +40,7 @@ describe("Cài đặt", () => {
 
     // Kho reflects the new factor immediately (live settings)
     store.settings = { ...store.settings, orangeFactor: 2 };
-    at("/kho");
+    at("/kho?nhom=Tr%C3%A1i%20c%C3%A2y");
     expect(within(screen.getByRole("button", { name: /^Cam/ })).getByText("Nên nhập")).toBeInTheDocument();
   });
 

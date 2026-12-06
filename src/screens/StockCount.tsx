@@ -97,7 +97,7 @@ export default function StockCount() {
       </div>
 
       {list.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-[480px] border-t border-border bg-background px-4 py-3">
+        <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[480px] pb-[env(safe-area-inset-bottom)] border-t border-border bg-background px-4 py-3">
           <button type="button" className={`${btnPrimary} w-full`} disabled={busy} onClick={save}>
             <ClipboardCheck size={20} aria-hidden />
             {busy ? "Đang lưu…" : changed ? `Lưu số đếm (${changed} món đổi)` : "Lưu số đếm"}

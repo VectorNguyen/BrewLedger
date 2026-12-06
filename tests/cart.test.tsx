@@ -54,7 +54,7 @@ describe("Xe cà phê 3D — màn hình chính", () => {
     const nav = within(screen.getByRole("navigation", { name: "Việc cần làm" }));
     expect(nav.getAllByRole("button").map((b) => b.textContent)).toEqual(["Tổng quan", "Kho", "Tiền & Sổ nợ"]);
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("link", { name: /Quản lý/ })).toHaveAttribute("href", "/tong-quan");
+    expect(screen.getByRole("link", { name: "Cài đặt" })).toHaveAttribute("href", "/cai-dat");
   });
 
   it("AC-33: Tổng quan sheet shows today's numbers, debts and low stock", () => {
@@ -67,7 +67,7 @@ describe("Xe cà phê 3D — màn hình chính", () => {
     expect(s.querySelector('[data-sum="no"]')).toHaveTextContent("185.000 đ");
     expect(within(s).getByText("Cam sành")).toBeInTheDocument();
     expect(within(s).queryByText("Bánh bao trứng cút")).toBeNull();
-    expect(within(s).getByRole("link", { name: /Vào Quản lý/ })).toHaveAttribute("href", "/tong-quan");
+    expect(within(s).getByRole("link", { name: /Xem biểu đồ tuần, tháng/ })).toHaveAttribute("href", "/tong-quan");
   });
 
   it("AC-34 / AC-39: Kho sheet — manual entry with ＋ Thêm dòng happens inside the sheet, without leaving the cart", async () => {
@@ -154,6 +154,19 @@ describe("Xe cà phê 3D — màn hình chính", () => {
       for (const old of ["/nhap/tay", "/nhap/soat", "/tien", "/nhap", "/no"]) expect(hrefs).not.toContain(old);
       fireEvent.click(within(sheet(z)).getByRole("button", { name: "Đóng" }));
     }
+  });
+
+  it("v1.9: 'Ghi tiền trên xe' from Tổng quan opens the Tiền sheet straight away; Kho links to the categories", () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: "/", state: { zone: "tien" } }]}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    expect(sheet("Tiền & Sổ nợ")).toBeInTheDocument();
+    fireEvent.click(within(sheet("Tiền & Sổ nợ")).getByRole("button", { name: "Đóng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kho" }));
+    fireEvent.click(within(sheet("Kho")).getByRole("link", { name: /Xem kho theo danh mục/ }));
+    expect(screen.getByRole("list", { name: "Danh mục" })).toBeInTheDocument();
   });
 
   it("the X button closes the sheet and the cart stays", () => {

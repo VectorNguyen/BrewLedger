@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
-import { Camera, ChevronRight, Hand, HandCoins, Loader2, Mic, Package, Plus, Square, Wallet } from "lucide-react";
+import { Link, useLocation } from "react-router";
+import { Camera, ChartColumn, ChevronRight, Hand, HandCoins, LayoutGrid, Loader2, Mic, Plus, Settings, Square, Wallet } from "lucide-react";
 import { fruitLevels } from "../lib/cart";
 import { dayKey } from "../lib/dates";
 import { formatMoney } from "../lib/money";
@@ -40,9 +40,11 @@ function canWebGL(): boolean {
 
 /** Màn hình chính v1.7 (spec 8.8): chiếc xe cà phê 3D, chạm đồ vật để mở bảng. */
 export default function CartHome() {
-  const [zone, setZone] = useState<Zone | null>(null);
+  // "Ghi tiền trên xe" from Tổng quan opens the Tiền sheet straight away (spec 8.10).
+  const asked = (useLocation().state as { zone?: Zone } | null)?.zone ?? null;
+  const [zone, setZone] = useState<Zone | null>(asked);
   const [mode, setMode] = useState<"loading" | "3d" | "flat">(() => (canWebGL() ? "loading" : "flat"));
-  const [touched, setTouched] = useState(false);
+  const [touched, setTouched] = useState(asked !== null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<CartScene | null>(null);
   const tags = useRef<Partial<Record<Zone, HTMLElement | null>>>({});
@@ -103,8 +105,8 @@ export default function CartHome() {
           <h1 className="text-title font-bold text-gold-soft">Sổ Quán 007</h1>
           <p className="text-body text-[#CDB98F]">{mode === "flat" ? "Chọn việc cần làm" : "Chạm vào xe để bắt đầu"}</p>
         </div>
-        <Link to="/tong-quan" className="pointer-events-auto flex min-h-11 items-center gap-1 rounded-full bg-black/60 px-3 text-caption font-medium text-gold-soft ring-1 ring-gold/60">
-          Quản lý <ChevronRight size={16} aria-hidden />
+        <Link to="/cai-dat" aria-label="Cài đặt" className="pointer-events-auto grid size-11 place-items-center rounded-full bg-black/60 text-gold-soft ring-1 ring-gold/60">
+          <Settings size={20} aria-hidden />
         </Link>
       </header>
 
@@ -200,8 +202,8 @@ function OverviewSheet({ onClose }: { onClose: () => void }) {
       ) : (
         <p className="text-body text-muted-foreground">Kho đang đủ hàng.</p>
       )}
-      <Link to="/tong-quan" className={`${btnSecondary} mt-3 w-full`}>
-        Vào Quản lý <ChevronRight size={18} aria-hidden />
+      <Link to="/tong-quan" className={`${btnPrimary} mt-3 w-full`}>
+        <ChartColumn size={20} aria-hidden /> Xem biểu đồ tuần, tháng <ChevronRight size={18} aria-hidden />
       </Link>
     </Sheet>
   );
@@ -314,7 +316,7 @@ function StockSheet({ onClose }: { onClose: () => void }) {
       <h3 className="mt-4 mb-1 text-section font-semibold">Trong kho</h3>
       {stock.loading ? <Skeleton rows={3} /> : stock.rows.length ? <StockList rows={stock.rows} /> : <p className="text-body text-muted-foreground">Chưa có món nào.</p>}
       <Link to="/kho" className={`${btnSecondary} mt-3 w-full`}>
-        <Package size={20} aria-hidden /> Mở kho đầy đủ
+        <LayoutGrid size={20} aria-hidden /> Xem kho theo danh mục
       </Link>
       {v.overlay}
       {toast && <Toast key={toast.n} message={toast.text} />}

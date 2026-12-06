@@ -41,9 +41,10 @@ describe("Sổ nợ list", () => {
     expect(screen.getByText("Anh Năm")).toBeInTheDocument();
   });
 
-  it("Sổ nợ is the 5th tab and is active", () => {
+  it("v1.9: no tab bar; the screen has a way back to the cart", () => {
     at("/no");
-    expect(screen.getByRole("link", { name: "Sổ nợ" })).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(screen.getByRole("link", { name: "Về xe" })).toHaveAttribute("href", "/");
   });
 
   it("Ghi bán thiếu for a new person creates them in the same save", async () => {

@@ -153,7 +153,7 @@ export function ReceiptReviewForm({ draft, onDone, onCancel, embedded = false }:
         {error && <ErrorBox message={error} />}
       </div>
 
-      <div className={embedded ? "sticky -bottom-3 z-10 -mx-4 grid grid-cols-[1fr_2fr] gap-2 border-t border-border bg-card px-4 py-3" : "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto grid max-w-[480px] grid-cols-[1fr_2fr] gap-2 border-t border-border bg-background px-4 py-3"}>
+      <div className={embedded ? "sticky -bottom-3 z-10 -mx-4 grid grid-cols-[1fr_2fr] gap-2 border-t border-border bg-card px-4 py-3" : "fixed inset-x-0 bottom-0 z-10 mx-auto grid max-w-[480px] grid-cols-[1fr_2fr] gap-2 border-t border-border bg-background px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]"}>
         <button type="button" className={btnSecondary} disabled={busy} onClick={onCancel}>Huỷ</button>
         <button type="button" className={btnPrimary} disabled={busy} onClick={confirm}>{busy ? "Đang nhập kho…" : "Xác nhận nhập kho"}</button>
       </div>

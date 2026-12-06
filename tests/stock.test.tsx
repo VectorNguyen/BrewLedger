@@ -16,9 +16,9 @@ const mk = (p: Partial<Item> & Pick<Item, "id" | "name" | "stock" | "red">): Ite
   ...p,
 });
 
-const open = () =>
+const open = (path = "/kho") =>
   render(
-    <MemoryRouter initialEntries={["/kho"]}>
+    <MemoryRouter initialEntries={[path]}>
       <AppRoutes />
     </MemoryRouter>,
   );
@@ -38,10 +38,36 @@ beforeEach(() => {
   ];
 });
 
-describe("Kho list (AC-15)", () => {
-  it("orders red → orange → ok, hides hidden items", () => {
+const fruit = "/kho?nhom=Tr%C3%A1i%20c%C3%A2y";
+
+describe("Kho — categories first (v1.9, AC-44)", () => {
+  it("shows only the categories, with item and alert counts; no tab bar; back goes to the cart", () => {
     open();
-    expect(names()).toEqual(["Dừa", "Cam", "Bánh bao trứng muối"]);
+    expect(screen.queryByRole("list", { name: "Danh sách món" })).toBeNull();
+    const cats = within(screen.getByRole("list", { name: "Danh mục" })).getAllByRole("link");
+    const fruitCard = cats.find((a) => a.getAttribute("data-group") === "Trái cây")!;
+    expect(fruitCard).toHaveTextContent("2 món");
+    expect(fruitCard).toHaveTextContent("1 sắp hết");
+    expect(fruitCard).toHaveTextContent("1 nên nhập");
+    expect(cats.find((a) => a.getAttribute("data-group") === "Bánh bao")).toHaveTextContent("Đủ hàng");
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(screen.getByRole("link", { name: "Về xe" })).toHaveAttribute("href", "/");
+  });
+
+  it("tapping a category lists its items; back returns to the categories", () => {
+    open();
+    fireEvent.click(within(screen.getByRole("list", { name: "Danh mục" })).getByText("Bánh bao"));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Bánh bao");
+    expect(names()).toEqual(["Bánh bao trứng muối"]);
+    fireEvent.click(screen.getByRole("link", { name: "Quay lại" }));
+    expect(screen.getByRole("list", { name: "Danh mục" })).toBeInTheDocument();
+  });
+});
+
+describe("Kho list inside a category (AC-15)", () => {
+  it("orders red → orange → ok, hides hidden items", () => {
+    open(fruit);
+    expect(names()).toEqual(["Dừa", "Cam"]);
     const row = screen.getByRole("button", { name: /Dừa/ });
     expect(row).toHaveTextContent("còn 2 trái");
     expect(row).toHaveTextContent("Đỏ ≤ 5 · Cam ≤ 7,5");
@@ -49,28 +75,18 @@ describe("Kho list (AC-15)", () => {
     expect(within(screen.getByRole("button", { name: /^Cam/ })).getByText("Nên nhập")).toBeInTheDocument();
   });
 
-  it("tab badge = number of red items", () => {
-    open();
-    expect(screen.getByLabelText("1 món sắp hết")).toHaveTextContent("1");
-  });
-
-  it("search ignores accents and understands BB", () => {
-    open();
+  it("search inside a big category ignores accents and understands BB", () => {
+    store.items = [...store.items, ...["Bánh bao gà", "Bánh bao chay", "Bánh bao xá xíu", "Bánh bao đậu", "Bánh bao kim sa"].map((name, i) => mk({ id: `b${i}`, name, group: "Bánh bao", unit: "cái", stock: 30, red: 5 }))];
+    open("/kho?nhom=B%C3%A1nh%20bao");
     fireEvent.change(screen.getByPlaceholderText("Tìm món…"), { target: { value: "bb trung" } });
     expect(names()).toEqual(["Bánh bao trứng muối"]);
-    fireEvent.change(screen.getByPlaceholderText("Tìm món…"), { target: { value: "dua" } });
-    expect(names()).toEqual(["Dừa"]);
-  });
-
-  it("group chips filter", () => {
-    open();
-    fireEvent.click(screen.getByRole("button", { name: "Bánh bao", pressed: false }));
-    expect(names()).toEqual(["Bánh bao trứng muối"]);
+    fireEvent.change(screen.getByPlaceholderText("Tìm món…"), { target: { value: "xa xiu" } });
+    expect(names()).toEqual(["Bánh bao xá xíu"]);
   });
 
   it("a changed group threshold factor recolours the list", () => {
     store.settings = { ...store.settings, orangeFactor: 1 };
-    open();
+    open(fruit);
     expect(within(screen.getByRole("button", { name: /^Cam/ })).getByText("Đủ")).toBeInTheDocument();
   });
 });
@@ -99,7 +115,7 @@ describe("states", () => {
 
 describe("item sheet (AC-04, AC-21)", () => {
   it("raising the red level changes the chip immediately", () => {
-    open();
+    open(fruit);
     fireEvent.click(screen.getByRole("button", { name: /^Cam/ }));
     const sheet = screen.getByRole("dialog", { name: "Sửa món: Cam" });
     expect(within(sheet).getByText("Nên nhập")).toBeInTheDocument();
@@ -109,7 +125,7 @@ describe("item sheet (AC-04, AC-21)", () => {
   });
 
   it("saves edits without touching stock", async () => {
-    open();
+    open(fruit);
     fireEvent.click(screen.getByRole("button", { name: /^Cam/ }));
     const sheet = screen.getByRole("dialog");
     fireEvent.click(within(sheet).getByRole("button", { name: "Tăng Mức báo đỏ" }));
@@ -152,7 +168,7 @@ describe("item sheet (AC-04, AC-21)", () => {
   });
 
   it("Ẩn món hides instead of deleting", async () => {
-    open();
+    open(fruit);
     fireEvent.click(screen.getByRole("button", { name: /Dừa/ }));
     fireEvent.click(screen.getByRole("button", { name: "Ẩn món" }));
     await waitFor(() => expect(saveItem).toHaveBeenCalledWith(expect.objectContaining({ hidden: true }), "dua"));
