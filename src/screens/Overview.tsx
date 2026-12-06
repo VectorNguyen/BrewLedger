@@ -1,24 +1,25 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { ArrowDownRight, ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, ClipboardList, Mic, PencilLine, TriangleAlert } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, PencilLine, TriangleAlert } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { addDays, dayKey, periodRange, shiftPeriod, type PeriodKind } from "../lib/dates";
 import { formatMoney } from "../lib/money";
-import { byExpenseType, cumulative, dailyStack, deviationPct, fetchFrom, hasMoney, inRange, kpis, monthly, previousRange, soldEstimate } from "../lib/dashboard";
+import { byExpenseType, cumulative, dailyStack, dailyTotals, deviationPct, fetchFrom, hasMoney, inRange, kpis, monthly, previousRange, soldEstimate } from "../lib/dashboard";
 import { useDays, useMoves } from "../data/repo";
 import { useStockRows } from "../data/stockRows";
 import { TopBar } from "../ui/TopBar";
-import { StatusChip } from "../ui/StatusChip";
 import { EmptyState, ErrorBox, Skeleton, btnPrimary } from "../ui/States";
 import { formatQty } from "../ui/format";
 
+// v1.9 (spec 8.10): a charts screen, by week or by month. Today's numbers live on the cart.
 const KINDS: [PeriodKind, string][] = [
-  ["day", "Hôm nay"],
   ["week", "Tuần"],
   ["month", "Tháng"],
 ];
 const PREV_LABEL: Record<PeriodKind, string> = { day: "hôm trước", week: "tuần trước", month: "tháng trước" };
-const C = { cash: "var(--color-cash)", transfer: "var(--color-transfer)", ink: "var(--color-foreground)", muted: "var(--color-muted-foreground)", grid: "var(--color-border)" };
+const C = { cash: "var(--color-cash)", transfer: "var(--color-transfer)", ink: "var(--color-foreground)", muted: "var(--color-muted-foreground)", grid: "var(--color-border)", thu: "var(--color-gold)", chi: "var(--color-transfer)" };
+/** Opens the Tiền sheet on the cart (spec 8.9), where today's money is entered. */
+const TO_MONEY = { pathname: "/", state: { zone: "tien" } } as const;
 
 const dm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
 /** Axis ticks: 1.650.000 → "1,6tr", 800.000 → "800k". */
@@ -36,10 +37,10 @@ function periodLabel(kind: PeriodKind, anchor: string, today: string): string {
   return `Tháng ${anchor.slice(5, 7)}/${anchor.slice(0, 4)}`;
 }
 
-/** Tab Tổng quan (spec §9, AC-16, AC-17). */
+/** Tổng quan (spec §9, v1.9 §8.10): a stand-alone charts screen opened from the cart. */
 export default function Overview() {
   const today = dayKey();
-  const [kind, setKind] = useState<PeriodKind>("day");
+  const [kind, setKind] = useState<PeriodKind>("week");
   const [anchor, setAnchor] = useState(today);
   const range = periodRange(kind, anchor);
   const prev = previousRange(kind, anchor);
@@ -56,6 +57,7 @@ export default function Overview() {
       k,
       any: cur.some(hasMoney),
       stack: dailyStack(cur, range.days),
+      daily: dailyTotals(cur, range.days),
       cum: cumulative(days.data, anchor, today),
       months: monthly(days.data, anchor, 6),
       expenses: byExpenseType(cur),
@@ -65,7 +67,6 @@ export default function Overview() {
   }, [days.data, moves.data, stock.items, range.from, range.to, range.days, prev.from, prev.to, anchor, today]);
 
   const todayEntered = days.data.some((d) => d.day === today && hasMoney(d));
-  const low = stock.rows.filter((r) => r.status !== "ok").slice(0, 5);
   const devOn = stock.settings.deviationOn && data.dev !== null && Math.abs(data.dev) > stock.settings.deviationPct;
   const atLatest = shiftPeriod(kind, anchor, 1) > today;
 
@@ -73,10 +74,7 @@ export default function Overview() {
     <>
       <TopBar title="Tổng quan" />
       <div className="flex flex-col gap-3 px-4 pt-1 pb-4">
-        <Link to="/" className="flex min-h-11 items-center gap-2 self-start rounded-full bg-primary-soft px-4 text-caption font-semibold text-primary">
-          <Mic size={16} aria-hidden /> Màn hình nói để ghi
-        </Link>
-        <div role="tablist" aria-label="Khoảng thời gian" className="grid grid-cols-3 gap-1 rounded-control bg-border/60 p-1">
+        <div role="tablist" aria-label="Khoảng thời gian" className="grid grid-cols-2 gap-1 rounded-control bg-border/60 p-1">
           {KINDS.map(([k, label]) => (
             <button
               key={k}
@@ -86,7 +84,7 @@ export default function Overview() {
                 setKind(k);
                 setAnchor(today);
               }}
-              className="h-10 rounded-[10px] text-caption font-semibold text-muted-foreground aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-card"
+              className="h-11 rounded-[10px] text-body font-semibold text-muted-foreground aria-selected:bg-coal aria-selected:text-gold-soft aria-selected:shadow-card"
             >
               {label}
             </button>
@@ -103,7 +101,7 @@ export default function Overview() {
         </div>
 
         {!days.loading && !todayEntered && range.from <= today && today <= range.to && (
-          <Link to="/tien" className="flex items-center gap-3 rounded-card bg-primary-soft p-4 text-primary">
+          <Link to={TO_MONEY.pathname} state={TO_MONEY.state} className="flex items-center gap-3 rounded-card bg-primary-soft p-4 text-primary">
             <PencilLine size={22} aria-hidden />
             <span className="flex-1 font-semibold">Chưa ghi tiền hôm nay</span>
             <span className="font-semibold underline">Ghi ngay</span>
@@ -115,7 +113,7 @@ export default function Overview() {
         ) : days.loading ? (
           <Skeleton rows={4} />
         ) : !data.any ? (
-          <EmptyState icon={BarChart3} text="Kỳ này chưa có số liệu. Ghi tiền ở tab Tiền để xem tổng quan." action={<Link to="/tien" className={btnPrimary}>Mở tab Tiền</Link>} />
+          <EmptyState icon={BarChart3} text="Kỳ này chưa có số liệu. Ghi tiền ở hũ tiền trên xe để xem biểu đồ." action={<Link to={TO_MONEY.pathname} state={TO_MONEY.state} className={btnPrimary}>Ghi tiền trên xe</Link>} />
         ) : (
           <>
             <section aria-label="Thu chi lời" className="grid grid-cols-2 gap-2">
@@ -124,7 +122,21 @@ export default function Overview() {
               <Kpi big label="Lời" value={data.k.loi} delta={data.k.delta.loi} prev={PREV_LABEL[kind]} tone={data.k.loi < 0 ? "text-danger" : "text-success"} />
             </section>
 
-            {kind !== "day" && (
+            <Card title="Thu, chi và lời theo ngày" legend={[["Thu", C.thu], ["Chi", C.chi], ["Lời", C.ink]]}>
+              <ResponsiveContainer width="100%" height={220}>
+                <ComposedChart data={data.daily} margin={{ top: 4, right: 4, left: -8, bottom: 0 }} barGap={1} barCategoryGap={kind === "week" ? "22%" : "12%"}>
+                  <CartesianGrid vertical={false} stroke={C.grid} />
+                  <XAxis dataKey="day" tickFormatter={(d: string) => (kind === "week" ? dm(d) : String(Number(d.slice(8))))} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} interval={kind === "month" ? 4 : 0} />
+                  <YAxis tickFormatter={shortMoney} tick={{ fontSize: 12, fill: C.muted }} tickLine={false} axisLine={false} width={52} />
+                  <Tooltip formatter={(v) => formatMoney(Number(v))} labelFormatter={(d) => dm(String(d))} cursor={{ fill: "var(--color-primary-soft)" }} />
+                  <Bar isAnimationActive={false} dataKey="thu" name="Thu" fill={C.thu} radius={[3, 3, 0, 0]} />
+                  <Bar isAnimationActive={false} dataKey="chi" name="Chi" fill={C.chi} radius={[3, 3, 0, 0]} />
+                  <Line isAnimationActive={false} dataKey="loi" name="Lời" stroke={C.ink} strokeWidth={2} dot={kind === "week" ? { r: 3, fill: C.ink, stroke: "var(--color-card)", strokeWidth: 2 } : false} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </Card>
+
+            {(
               <Card title="Tiền mặt và chuyển khoản theo ngày" legend={[["Tiền mặt", C.cash], ["Chuyển khoản", C.transfer]]}>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={data.stack} margin={{ top: 4, right: 4, left: -8, bottom: 0 }} barCategoryGap={kind === "week" ? "25%" : "15%"}>
@@ -164,7 +176,7 @@ export default function Overview() {
                         <b className="tabular">{formatMoney(e.amount)}</b>
                       </div>
                       <div className="mt-1 h-2 rounded-full bg-border/60">
-                        <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(2, (e.amount / data.expenses[0]!.amount) * 100)}%` }} />
+                        <div className="h-2 rounded-full bg-gold" style={{ width: `${Math.max(2, (e.amount / data.expenses[0]!.amount) * 100)}%` }} />
                       </div>
                     </li>
                   ))}
@@ -200,11 +212,16 @@ export default function Overview() {
             </p>
           ) : (
             <>
-              <ul aria-label="Đã bán ước tính" className="flex flex-col divide-y divide-border">
+              <ul aria-label="Đã bán ước tính" className="flex flex-col gap-2">
                 {data.sold.perItem.slice(0, 6).map((p) => (
-                  <li key={p.item.id} className="flex min-h-10 items-center justify-between">
-                    <span className="truncate">{p.item.name}</span>
-                    <span className="tabular">bán ~<b>{formatQty(p.sold)}</b> {p.item.unit}</span>
+                  <li key={p.item.id}>
+                    <div className="flex justify-between gap-2 text-caption">
+                      <span className="truncate">{p.item.name}</span>
+                      <span className="shrink-0 tabular">bán ~<b>{formatQty(p.sold)}</b> {p.item.unit}</span>
+                    </div>
+                    <div className="mt-1 h-2 rounded-full bg-border/60">
+                      <div className="h-2 rounded-full bg-coal" style={{ width: `${Math.max(2, (p.sold / Math.max(1, data.sold.perItem[0]!.sold)) * 100)}%` }} />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -223,26 +240,6 @@ export default function Overview() {
           )}
         </Card>
 
-        <Link to="/kho" aria-label="Sắp hết hàng, xem kho" className="block rounded-card bg-card p-4 shadow-card active:bg-primary-soft">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-section font-semibold">Sắp hết hàng</h2>
-            <span className="flex items-center text-caption font-semibold text-primary">Xem kho <ChevronRight size={16} aria-hidden /></span>
-          </div>
-          {stock.loading ? (
-            <Skeleton rows={1} />
-          ) : low.length === 0 ? (
-            <p className="flex items-center gap-2 text-muted-foreground"><ClipboardList size={18} aria-hidden /> Không có món nào sắp hết.</p>
-          ) : (
-            <ul className="flex flex-col gap-1">
-              {low.map((r) => (
-                <li key={r.item.id} className="flex min-h-10 items-center justify-between gap-2">
-                  <span className="min-w-0 truncate">{r.item.name} <span className="text-caption text-muted-foreground tabular">· còn {formatQty(r.item.stock)} {r.item.unit}</span></span>
-                  <StatusChip status={r.status} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </Link>
       </div>
     </>
   );

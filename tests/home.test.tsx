@@ -71,7 +71,7 @@ describe("Màn hình nói để ghi", () => {
     expect(recorder.start).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("link", { name: /Quản lý/ }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tổng quan");
-    expect(screen.getByRole("link", { name: "Tổng quan" })).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 
   it("AC-28…31: what was heard is shown in plain words before saving", async () => {

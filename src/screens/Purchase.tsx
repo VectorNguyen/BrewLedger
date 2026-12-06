@@ -86,7 +86,7 @@ export default function Purchase() {
         to="/nhap/tay"
         aria-label="Nhập hàng không hoá đơn"
         title="Nhập hàng không hoá đơn"
-        className="fixed right-[max(1rem,calc(50%-240px+1rem))] bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 grid size-14 place-items-center rounded-full bg-coal text-gold-soft ring-1 ring-gold/70 shadow-lg active:opacity-90"
+        className="fixed right-[max(1rem,calc(50%-240px+1rem))] bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-20 grid size-14 place-items-center rounded-full bg-coal text-gold-soft ring-1 ring-gold/70 shadow-lg active:opacity-90"
       >
         <Plus size={28} aria-hidden />
       </Link>

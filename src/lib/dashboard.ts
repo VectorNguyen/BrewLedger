@@ -33,6 +33,15 @@ export function kpis(days: Day[], prevDays: Day[]): Totals & { delta: { thu: num
   return { ...now, delta: { thu: pctChange(now.thu, prev.thu), chi: pctChange(now.chi, prev.chi), loi: pctChange(now.loi, prev.loi) } };
 }
 
+/** Spec 9 (v1.9): Thu, Chi and Lời for every day of the range (zeros for days without entries). */
+export function dailyTotals(days: Day[], range: string[]): ({ day: string } & Totals)[] {
+  const byDay = new Map(days.map((d) => [d.day, d]));
+  return range.map((day) => {
+    const d = byDay.get(day);
+    return { day, ...(d ? dayTotals(d) : { thu: 0, chi: 0, loi: 0 }) };
+  });
+}
+
 /** One row per day of the range (zeros for days without entries) for the stacked bar. */
 export function dailyStack(days: Day[], range: string[]): { day: string; cash: number; transfer: number }[] {
   const byDay = new Map(days.map((d) => [d.day, d]));

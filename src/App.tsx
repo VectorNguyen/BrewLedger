@@ -1,6 +1,4 @@
 import { Outlet, Route, Routes } from "react-router";
-import { TabBar } from "./ui/TabBar";
-import { useStockRows } from "./data/stockRows";
 import Overview from "./screens/Overview";
 import Money from "./screens/Money";
 import Stock from "./screens/Stock";
@@ -15,16 +13,12 @@ import { Placeholder } from "./screens/Placeholder";
 import Home from "./screens/Home";
 import CartHome from "./screens/CartHome";
 
-function Layout() {
-  const { rows } = useStockRows();
-  const red = rows.filter((r) => r.status === "red").length;
+/** v1.9 (spec 8.10): no tab bar; every full screen stands alone with a way back to the cart. */
+function Page() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[480px] pb-[calc(4rem+env(safe-area-inset-bottom)+16px)]">
-      <main>
-        <Outlet />
-      </main>
-      <TabBar badge={red} />
-    </div>
+    <main className="mx-auto min-h-dvh max-w-[480px] pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <Outlet />
+    </main>
   );
 }
 
@@ -33,7 +27,7 @@ export function AppRoutes() {
     <Routes>
       <Route index element={<CartHome />} />
       <Route path="noi" element={<Home />} />
-      <Route element={<Layout />}>
+      <Route element={<Page />}>
         <Route path="tong-quan" element={<Overview />} />
         <Route path="tien" element={<Money />} />
         <Route path="kho" element={<Stock />} />

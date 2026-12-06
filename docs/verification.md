@@ -1,6 +1,6 @@
 # Sổ Quán 007 — Nghiệm thu (Task 12)
 
-Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.8). "CI" = chạy tự động ở mỗi PR (GitHub Actions: `check` = lint + typecheck + unit/component tests + build, `rules` = Firestore Rules + data layer trên emulator, `e2e` = Playwright 390 × 844 trên Firebase emulators, Chromium **và WebKit**).
+Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.9). "CI" = chạy tự động ở mỗi PR (GitHub Actions: `check` = lint + typecheck + unit/component tests + build, `rules` = Firestore Rules + data layer trên emulator, `e2e` = Playwright 390 × 844 trên Firebase emulators, Chromium **và WebKit**).
 
 | AC | Nội dung ngắn | Trạng thái | Bằng chứng |
 |---|---|---|---|
@@ -45,6 +45,9 @@ Trạng thái theo từng tiêu chí ở `docs/spec.md` §12 (v1.8). "CI" = ch�
 | AC-39 | Nhập bằng tay và soát hoá đơn nằm trong bảng Kho, không rời màn xe | ✅ CI | `tests/cart.test.tsx`, e2e (ảnh `xe-cafe-nhap-tay.png`) |
 | AC-40 | Sửa tiền hôm nay, ghi bán thiếu / trả tiền ngay trong bảng Tiền & Sổ nợ | ✅ CI | `tests/cart.test.tsx`, e2e (ảnh `xe-cafe-so-no.png`) |
 | AC-41 | Bảng trên xe không dẫn sang màn nhập cũ | ✅ CI | `tests/cart.test.tsx` |
+| AC-42 | Tổng quan, Kho là màn riêng, không thanh tab, ‹ về xe | ✅ CI | `tests/app.test.tsx`, e2e "no horizontal scroll" |
+| AC-43 | Tổng quan Tuần / Tháng với biểu đồ thu – chi – lời | ✅ CI | `tests/overview.test.tsx`, `tests/lib/dashboard.test.ts`, e2e (ảnh `tong-quan-tuan.png`, `tong-quan-thang.png`) |
+| AC-44 | Kho mở theo danh mục, chạm vào mới thấy món | ✅ CI | `tests/stock.test.tsx`, e2e (ảnh `kho-danh-muc.png`) |
 
 ## Việc nghiệm thu thủ công (chủ dự án làm trên iPhone 12 của mẹ)
 

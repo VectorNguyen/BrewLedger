@@ -16,6 +16,9 @@ test.beforeAll(async () => {
 });
 
 // The 3D cart draws only after a change when motion is reduced; CI has no GPU, so screenshots stay fast.
+// v1.9 (AC-44): Kho opens on its categories; items live one tap deeper.
+const kho = (group: string) => `/kho?nhom=${encodeURIComponent(group)}`;
+
 const stillCart = async (page: import("@playwright/test").Page) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -94,18 +97,26 @@ for (const [path, name] of [
 ] as const) {
   test(`no horizontal scroll on ${path}`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.getByRole("navigation", { name: "Chức năng chính" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Chức năng chính" })).toHaveCount(0);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(390);
     await page.screenshot({ path: `test-results/screens/${name}.png` });
   });
 }
 
-test("Kho default: red first, badge, sheet", async ({ page }) => {
+test("Kho: categories first (AC-44), then red first inside a category, sheet", async ({ page }) => {
   await page.goto("/kho");
+  const cats = page.getByRole("list", { name: "Danh mục" });
+  await expect(cats.locator('[data-group="Trái cây"]')).toContainText("3 món");
+  await expect(cats.locator('[data-group="Trái cây"]')).toContainText("1 sắp hết");
+  await expect(page.getByRole("list", { name: "Danh sách món" })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screens/kho-danh-muc.png" });
+  await cats.locator('[data-group="Trái cây"]').click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trái cây");
   const list = page.getByRole("list", { name: "Danh sách món" });
   await expect(list.getByRole("button").first()).toHaveAttribute("data-item", "Dừa xiêm");
-  await expect(page.getByLabel("2 món sắp hết")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "test-results/screens/kho-default.png" });
   await page.getByRole("button", { name: /Cam sành/ }).click();
@@ -139,6 +150,7 @@ test("Đếm kho: Dừa 3 → 1, save, Kho shows the new stock", async ({ page }
   await page.screenshot({ path: "test-results/screens/dem-kho-truoc.png" });
   await page.getByRole("button", { name: /Lưu số đếm/ }).click();
   await expect(page.getByRole("status")).toContainText("Đã lưu số đếm");
+  await page.goto(kho("Trái cây"));
   await expect(page.getByRole("button", { name: /Dừa xiêm/ })).toContainText("còn 1 trái");
   await page.screenshot({ path: "test-results/screens/dem-kho-sau.png" });
 });
@@ -205,7 +217,7 @@ test("Cài đặt: change the factor, scale Trái cây ×2, Kho follows", async 
   await page.screenshot({ path: "test-results/screens/cai-dat-day.png", fullPage: true });
   await page.getByRole("button", { name: "Áp dụng cho nhóm Trái cây" }).click();
   await expect(page.getByRole("status")).toContainText("Đã đổi ngưỡng");
-  await page.goto("/kho");
+  await page.goto(kho("Trái cây"));
   await expect(page.getByRole("button", { name: /Dừa xiêm/ })).toContainText("Đỏ ≤ 10");
   await expect(page.getByRole("button", { name: /Cam sành/ })).toContainText("Đỏ ≤ 30 · Cam ≤ 60");
 });
@@ -247,13 +259,14 @@ test("Nhập hàng: photo → (faked) Gemini → review → Xác nhận → Kho 
   await expect(page.getByRole("status")).toContainText("Đã nhập kho 3 dòng");
   await expect(page.getByRole("list", { name: "Lần nhập gần đây" })).toContainText("Tiệm bánh Như Lan");
   await page.screenshot({ path: "test-results/screens/nhap-hang-lich-su.png" });
-  await page.goto("/kho");
+  await page.goto(kho("Bánh bao"));
   await expect(page.getByRole("button", { name: /Bánh bao trứng muối/ })).toContainText("còn 27 cái");
+  await page.goto(kho("Khác"));
   await expect(page.getByRole("button", { name: /Sữa đặc Ông Thọ/ })).toContainText("còn 2 lon");
 });
 
 test("AC-23: ＋ → Dừa 10 + Cam 20, tổng 320.000 → kho tăng, lịch sử 'Nhập tay', chi Nhập hàng", async ({ page }) => {
-  await page.goto("/kho");
+  await page.goto(kho("Trái cây"));
   const before = async (name: RegExp) => Number(((await page.getByRole("button", { name }).textContent()) ?? "").match(/còn ([\d.,]+)/)![1]!.replace(",", "."));
   const dua0 = await before(/Dừa xiêm/);
   const cam0 = await before(/Cam sành/);
@@ -277,21 +290,19 @@ test("AC-23: ＋ → Dừa 10 + Cam 20, tổng 320.000 → kho tăng, lịch s�
   await expect(page.getByRole("list", { name: "Lần nhập gần đây" }).getByText("Nhập tay").first()).toBeVisible();
   await page.screenshot({ path: "test-results/screens/nhap-hang-fab.png" });
 
-  await page.goto("/kho");
+  await page.goto(kho("Trái cây"));
   await expect(page.getByRole("button", { name: /Dừa xiêm/ })).toContainText(`còn ${dua0 + 10} trái`);
   await expect(page.getByRole("button", { name: /Cam sành/ })).toContainText(`còn ${cam0 + 20} trái`);
   await page.goto("/tien");
   await expect(page.getByRole("list", { name: "Khoản chi" })).toContainText("320.000 đ");
 });
 
-test("Tổng quan: today / week / month with history", async ({ page }) => {
+test("Tổng quan: week / month charts with history (AC-43)", async ({ page }) => {
   await seedHistory(dayKey(), addDays);
   await page.goto("/tong-quan");
+  await expect(page.getByRole("tab", { name: "Tuần" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('[data-kpi="Thu"]')).toBeVisible();
-  await expect(page.getByRole("region", { name: "Ước tính bán ra" })).toContainText("Cam sành");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.screenshot({ path: "test-results/screens/tong-quan-hom-nay.png", fullPage: true });
-  await page.getByRole("tab", { name: "Tuần" }).click();
+  await expect(page.getByRole("region", { name: "Thu, chi và lời theo ngày" }).locator("svg").first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Tiền mặt và chuyển khoản theo ngày" }).locator("svg").first()).toBeVisible();
   await page.screenshot({ path: "test-results/screens/tong-quan-tuan.png", fullPage: true });
   await page.getByRole("tab", { name: "Tháng" }).click();
@@ -358,7 +369,7 @@ test("Nói để ghi: speak → confirm → Tiền, Kho, Sổ nợ updated", asy
   await expect(page.getByLabel("Tiền mặt")).toHaveValue("1.600.000");
   await expect(page.getByRole("list", { name: "Khoản chi" })).toContainText("30.000 đ");
   await expect(page.getByRole("list", { name: "Khoản chi" })).toContainText("180.000 đ");
-  await page.goto("/kho");
+  await page.goto(kho("Bánh bao"));
   await expect(page.getByRole("button", { name: /Bánh bao trứng muối/ })).toContainText("còn 3 cái");
   await page.goto("/nhap");
   await expect(page.getByRole("list", { name: "Lần nhập gần đây" })).toContainText("Bằng giọng nói");

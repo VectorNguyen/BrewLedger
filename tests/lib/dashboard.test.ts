@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byExpenseType, cumulative, dailyStack, deviationPct, fetchFrom, kpis, monthly, pctChange, soldEstimate } from "../../src/lib/dashboard";
+import { byExpenseType, cumulative, dailyStack, dailyTotals, deviationPct, fetchFrom, kpis, monthly, pctChange, soldEstimate } from "../../src/lib/dashboard";
 import type { Day, Item, Move } from "../../src/lib/types";
 
 const day = (d: string, cash: number, transfer = 0, expenses: Day["expenses"] = [], extra: Partial<Day> = {}): Day => ({ day: d, cash, transfer, expenses, ...extra });
@@ -16,6 +16,16 @@ describe("kpis", () => {
     expect(k).toMatchObject({ thu: 2_240_000, chi: 600_000, loi: 1_640_000 });
     expect(k.delta.thu).toBe(12);
     expect(pctChange(-50, 100)).toBe(-150);
+  });
+});
+
+describe("dailyTotals", () => {
+  it("Thu, Chi, Lời per day of the range, zeros for empty days", () => {
+    const r = dailyTotals([day("2026-12-02", 500_000, 300_000, [{ id: "a", amount: 200_000, type: "Đá" }])], ["2026-12-01", "2026-12-02"]);
+    expect(r).toEqual([
+      { day: "2026-12-01", thu: 0, chi: 0, loi: 0 },
+      { day: "2026-12-02", thu: 800_000, chi: 200_000, loi: 600_000 },
+    ]);
   });
 });
 

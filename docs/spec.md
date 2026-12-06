@@ -1,6 +1,6 @@
-# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.8
+# Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.9
 
-> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026); v1.8 xe đen–vàng có logo quán, ghi sổ ngay trong bảng trên xe (06/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
+> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026); v1.8 xe đen–vàng có logo quán, ghi sổ ngay trong bảng trên xe; v1.9 bỏ thanh tab, Tổng quan là màn biểu đồ tuần/tháng, Kho mở theo danh mục (06/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
 
 ## 1. Mục đích và lý do
 
@@ -218,6 +218,19 @@ Ngưỡng bán thay đổi theo mùa (hôm nay 15 trái cam là đủ, hôm nắ
   - Nút **Nói để ghi** ở đầu bảng.
 - **Màn đầy đủ chỉ còn cho chi tiết và quản lý:** "Mở kho đầy đủ" (thêm/sửa món, đếm kho) và khu **Quản lý** 5 tab ở góc trên. Các bảng không còn nút dẫn sang màn nhập không hoá đơn, màn soát hoá đơn hay tab Tiền.
 
+### 8.10 Màn riêng, không còn thanh tab — v1.9
+**Lý do:** chủ dự án muốn từ xe bấm vào Tổng quan hay chi tiết kho thì chỉ mở đúng màn đó, không dùng chung khung cũ có thanh 5 tab ở dưới.
+
+- **Bỏ thanh 5 tab.** Mọi màn đầy đủ đứng riêng, góc trên trái có nút **‹** về xe (màn con như Đếm kho thì lùi một bước; mở thẳng bằng link thì về xe). Bánh răng **Cài đặt** ở góc trên phải của Tổng quan, Kho và màn xe.
+- **Tổng quan = màn biểu đồ**, mở từ bảng Tổng quan trên xe ("Xem biểu đồ tuần, tháng"):
+  - Chỉ hai chế độ **Tuần** (mặc định) và **Tháng**, nút ‹ › để lùi / tới kỳ.
+  - Thẻ Thu, Chi, Lời so với kỳ trước; biểu đồ **Thu – Chi – Lời theo ngày** (cột thu, cột chi, đường lời); **tiền mặt / chuyển khoản theo ngày**; tháng thêm **thu cộng dồn so với tháng trước**; **chi vào đâu** (thanh ngang); **thu – chi – lời 6 tháng**; **ước tính bán ra** (thanh ngang).
+  - Không còn ô "Sắp hết hàng" (thuộc Kho). Chưa ghi tiền hôm nay → "Ghi ngay" mở thẳng bảng Tiền trên xe.
+- **Kho = các danh mục**, mở từ bảng Kho trên xe ("Xem kho theo danh mục"):
+  - Màn đầu chỉ là lưới danh mục: tên, số món, số món sắp hết / nên nhập (hoặc "Đủ hàng"); nút Đếm kho, Thêm món.
+  - Chạm một danh mục → danh sách món của danh mục đó (đỏ trước), sửa món, thêm món vào danh mục; ‹ quay về các danh mục.
+- Các màn cũ (Tiền, Nhập hàng, Sổ nợ, Nói để ghi) không còn lối vào từ giao diện; việc hằng ngày làm trên xe (mục 8.9).
+
 ## 9. Dashboard (tab Tổng quan)
 
 Có bộ chọn khoảng thời gian: **Hôm nay / Tuần / Tháng**, và mũi tên để lùi hoặc tới kỳ trước, kỳ sau.
@@ -256,7 +269,7 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 | ID | Tiêu chí |
 |---|---|
 | AC-01 (v1.5) | Mở link trên iPhone 12 thì vào thẳng tab Tổng quan. Không có màn mật khẩu, PIN hay đăng nhập. |
-| AC-02 | Có thanh 5 tab Tổng quan / Tiền / Kho / Nhập hàng / Sổ nợ. Mỗi tab chỉ hiện chức năng của tab đó. |
+| AC-02 | Có thanh 5 tab Tổng quan / Tiền / Kho / Nhập hàng / Sổ nợ. Mỗi tab chỉ hiện chức năng của tab đó. _(v1.9: thay bằng AC-42, không còn thanh tab)_ |
 | AC-03 | Trên iPhone 12 (390 px): không có thanh cuộn ngang, chữ nội dung ≥ 16 px, nút ≥ 44 px. |
 | AC-04 | Thêm, sửa, ẩn được món (tên, nhóm, đơn vị, quy cách, mức tối thiểu, giá bán, đếm theo ngày/tuần). Tạo được nhóm mới. |
 | AC-05 | Chụp hoặc chọn ảnh hoá đơn → trong ≤ 20 giây hiện màn soát lại, gồm các dòng đọc được và món gợi ý khớp. |
@@ -294,6 +307,9 @@ Kỳ chưa có dữ liệu thì hiện trạng thái trống kèm gợi ý việ
 | AC-39 | Bảng Kho: Nhập bằng tay (＋ Thêm dòng, tổng tiền) và soát hoá đơn sau khi chụp đều nằm trong bảng; Xác nhận → kho cộng và khoản chi "Nhập hàng" như mục 8.1/8.1b, không rời màn xe. |
 | AC-40 | Bảng Tiền & Sổ nợ: sửa tiền mặt / chuyển khoản / khoản chi hôm nay ngay trong bảng và được lưu; ghi bán thiếu, trả tiền ngay trong bảng; số khớp tab Tiền và Sổ nợ. |
 | AC-41 | Các bảng trên xe không có nút dẫn sang màn nhập không hoá đơn, soát hoá đơn hay tab Tiền; chỉ còn "Mở kho đầy đủ" và "Quản lý". |
+| AC-42 | Tổng quan và Kho mở thành màn riêng, không có thanh tab; nút ‹ về xe; màn con lùi một bước, mở thẳng bằng link thì về xe. |
+| AC-43 | Tổng quan chỉ có Tuần / Tháng (mặc định Tuần); có biểu đồ Thu – Chi – Lời theo ngày, tiền mặt / chuyển khoản theo ngày, chi theo loại, 6 tháng; tháng có thu cộng dồn; không có NaN. |
+| AC-44 | Kho mở ra lưới danh mục (số món, số sắp hết / nên nhập); chạm danh mục mới thấy các món, đỏ trước; ‹ về lại danh mục. |
 | AC-20 | Chạy trên Firebase gói Spark, không gắn thẻ. Có link web công khai, mở được trên iPhone 12. |
 
 ## 13. Những phần để người xây tự quyết
