@@ -302,6 +302,12 @@ Index: `moves` theo (`itemId`, `at`) và (`day`). `purchases` theo `createdAt de
 - [ ] Test component: Nhập bằng tay trong bảng → `applyPurchase` đúng dòng, không đổi route; ảnh → soát trong bảng → Xác nhận; sửa tiền mặt trong bảng → `saveDay`; Ghi bán thiếu / Trả tiền trong bảng → `addDebt`; bảng không có link `/nhap/tay`, `/nhap/soat`, `/tien`
 - [ ] **Bằng chứng:** CI xanh; ảnh e2e xe đen–vàng có logo, bảng Kho đang nhập tay, bảng Tiền
 
+### Task 17: Màn riêng — Tổng quan biểu đồ tuần/tháng, Kho theo danh mục (spec v1.9)
+**AC:** AC-42 … AC-44
+**Files:** Modify `src/App.tsx` (bỏ Layout + TabBar), `src/ui/TopBar.tsx` (nút ‹ luôn có; `backTo`), `src/screens/Overview.tsx`, `src/screens/Stock.tsx`, `src/screens/CartHome.tsx` (mở bảng từ `location.state.zone`, bánh răng Cài đặt), `src/lib/dashboard.ts` (`dailyTotals`); Delete `src/ui/TabBar.tsx`; tests `app`, `overview`, `stock`, `cart`, `debts`, `home`, `settings`, `lib/dashboard`; `e2e/viewport.spec.ts`
+- [ ] Test: không màn nào có thanh tab; ‹ về xe / lùi một bước; Tổng quan Tuần/Tháng + biểu đồ thu–chi–lời; Kho lưới danh mục → món trong danh mục
+- [ ] **Bằng chứng:** CI xanh; ảnh e2e danh mục kho, Tổng quan tuần/tháng
+
 ---
 
 ## Thứ tự và phụ thuộc

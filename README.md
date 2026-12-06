@@ -35,7 +35,7 @@ Sản phẩm làm ra là **Sổ Quán 007**, sổ ghi chép trên iPhone cho qu�
 | Thùng trái cây / chùm dừa | **Kho**: nút bàn tay *Nhập bằng tay* (phiếu nhập ＋ Thêm dòng ngay trong bảng), *Chụp hoá đơn* (AI đọc → soát lại trong bảng), *Nói*; tồn kho đỏ trước. Số trái trong thùng đi theo tồn kho thật |
 | Hũ tiền trên bàn | **Tiền & Sổ nợ**: *Nói để ghi*; thẻ *Tiền hôm nay* sửa tiền mặt, chuyển khoản, khoản chi tại chỗ; thẻ *Sổ nợ* ghi bán thiếu, trả tiền |
 
-Màn đầy đủ chỉ còn cho chi tiết kho và khu **Quản lý** 5 tab (Tổng quan, Tiền, Kho, Nhập hàng, Sổ nợ) và màn **Nói để ghi** ở `/noi`: một câu nói như *"tiền mặt một triệu sáu, nhập 5 bịch bánh bao, chú Ba nợ 25 nghìn"* được AI tách thành từng việc và luôn có thẻ xác nhận trước khi lưu.
+Từ xe mở được hai màn riêng (không còn thanh tab): **Tổng quan** toàn biểu đồ theo tuần / tháng, và **Kho** theo danh mục. Màn **Nói để ghi** vẫn ở `/noi` (Tổng quan, Tiền, Kho, Nhập hàng, Sổ nợ) và màn **Nói để ghi** ở `/noi`: một câu nói như *"tiền mặt một triệu sáu, nhập 5 bịch bánh bao, chú Ba nợ 25 nghìn"* được AI tách thành từng việc và luôn có thẻ xác nhận trước khi lưu.
 
 <table>
   <tr>
@@ -86,9 +86,9 @@ Quy trình đầy đủ cùng prompt chuẩn cho từng bước nằm ở [`docs
 
 | Giai đoạn | Skill | Vì sao chọn skill này | Đầu ra | Cổng duyệt |
 |---|---|---|---|---|
-| **1. Discovery & Spec** | `brainstorming` | Có **hard gate**: không được viết code trước khi spec được duyệt. Buộc AI hỏi **từng câu một** và đưa 2–3 phương án có đánh đổi thay vì tự đoán. | [`spec.md`](docs/spec.md) (v1.8) với 40 tiêu chí `AC-xx` | Duyệt từng lựa chọn, duyệt spec |
+| **1. Discovery & Spec** | `brainstorming` | Có **hard gate**: không được viết code trước khi spec được duyệt. Buộc AI hỏi **từng câu một** và đưa 2–3 phương án có đánh đổi thay vì tự đoán. | [`spec.md`](docs/spec.md) (v1.9) với 43 tiêu chí `AC-xx` | Duyệt từng lựa chọn, duyệt spec |
 | **2. UI/UX Design** | `ui-ux-pro-max` + Google Stitch | Ưu tiên theo thứ tự cố định: **khả năng tiếp cận → chạm → hiệu năng → …**, đúng thứ người lớn tuổi cần. Design system trước, màn hình sau. | [`design-system.md`](docs/design-system.md), 13 màn Stitch; bản xem thử 3D cho v1.7 | Duyệt màu, chữ, bố cục, 5 trạng thái UI |
-| **3. Technical Plan** | `writing-plans` + `ponytail` | Viết plan **cho một người chưa từng thấy dự án**, nên mỗi task là một gói giao việc tự đủ. `ponytail` cắt mọi thứ không cần. | [`plan.md`](docs/plan.md): 16 task | Duyệt kiến trúc, dữ liệu, quyết định còn thiếu |
+| **3. Technical Plan** | `writing-plans` + `ponytail` | Viết plan **cho một người chưa từng thấy dự án**, nên mỗi task là một gói giao việc tự đủ. `ponytail` cắt mọi thứ không cần. | [`plan.md`](docs/plan.md): 17 task | Duyệt kiến trúc, dữ liệu, quyết định còn thiếu |
 | **4. Backlog** | `gh` CLI | Biến mỗi task thành Issue có AC, phụ thuộc và checklist bằng chứng. | Issue / PR có mô tả chuẩn | Duyệt bản nháp trước khi tạo |
 | **5. Execution** | `ponytail` + TDD | **Thay đổi nhỏ nhất mà đủ**, nhưng **không bao giờ cắt** validation, bảo mật, khả năng tiếp cận. Test viết cùng code. | 1 nhánh + 1 PR mỗi Issue | Test xanh mới commit |
 | **6. Verification** | `verification-before-completion`, Playwright, emulator | **Cấm báo xong bằng lời.** Chạy trình duyệt thật ở 390 px trên database giả lập thật. | CI 3 job, ảnh chụp, [`verification.md`](docs/verification.md) | Đối chiếu đủ AC |
@@ -102,7 +102,7 @@ Skill không phải để "AI giỏi hơn". Mỗi skill là **một bộ luật 
 
 - **Hỏi một câu mỗi lần, kèm phương án và đánh đổi.** Ví dụ câu hỏi về đăng nhập: đặt mật khẩu 4 số hay bỏ hẳn? Chọn **không đăng nhập** (mẹ không nhớ mật khẩu), và rủi ro "ai có link đều vào được" được ghi thẳng vào spec cùng các lớp giảm thiểu (App Check, Firestore Rules, `noindex`).
 - **Không mở lại điều đã quyết.** Khi thêm Sổ nợ giữa chừng, AI chỉ hỏi đúng hai chỗ còn mở: tiền trả nợ có bị tính hai lần vào doanh thu không, và đặt sổ nợ ở đâu.
-- **Hard gate.** Spec lên v1.2 → v1.8 qua bảy lần đổi ý; lần nào spec cũng được cập nhật và duyệt trước khi có code mới.
+- **Hard gate.** Spec lên v1.2 → v1.9 qua tám lần đổi ý; lần nào spec cũng được cập nhật và duyệt trước khi có code mới.
 
 ### `ui-ux-pro-max`: thiết kế theo thứ tự ưu tiên
 
@@ -168,6 +168,7 @@ Cổng "không bằng chứng, không đi tiếp" bắt được những lỗi m
 | v1.5 | Sổ nợ, tab thứ 5 (AC-24 → 26) | `brainstorming` (2 câu hỏi) → spec → plan thêm Task 13 → Issue |
 | v1.6 | Mẹ thấy nhiều thao tác: màn hình chính thành **nút micro "Nói để ghi"** (AC-27 → 31) | spec → plan thêm Task 14 → PR |
 | v1.7 | Màn hình chính thành **xe cà phê 3D**, chạm đồ vật để làm việc; màn nói chuyển sang `/noi` (AC-32 → 37) | Bản xem thử được duyệt → spec → plan thêm Task 15 → PR |
+| v1.9 | Bỏ thanh tab; **Tổng quan** thành màn biểu đồ tuần / tháng, **Kho** mở theo danh mục (AC-42 → 44) | spec → plan thêm Task 17 → PR tự merge khi CI xanh |
 | v1.8 | Xe **đen – vàng gold có logo quán**; nhập tay, soát hoá đơn, sổ tiền, sổ nợ làm ngay trong bảng trên xe (AC-38 → 41) | spec → plan thêm Task 16 → PR; tách form dùng chung thay vì viết lại |
 
 ## Con số
@@ -176,8 +177,8 @@ Cổng "không bằng chứng, không đi tiếp" bắt được những lỗi m
 |---|---|
 | Từ spec đầu tiên tới bản sẵn sàng deploy | khoảng 15 giờ |
 | Task / PR | 15 task, 17 PR, PR nào cũng xanh CI trước khi merge |
-| Tiêu chí nghiệm thu | 40 (AC-01 → AC-41, không có AC-22), đối chiếu trong [`verification.md`](docs/verification.md) |
-| Test | 204 unit/component · 33 Firestore Rules · 29 lớp dữ liệu · 19 luồng e2e × 2 trình duyệt (luồng micro chỉ chạy Chromium) |
+| Tiêu chí nghiệm thu | 43 (AC-01 → AC-44, không có AC-22), đối chiếu trong [`verification.md`](docs/verification.md) |
+| Test | 206 unit/component · 33 Firestore Rules · 29 lớp dữ liệu · 19 luồng e2e × 2 trình duyệt (luồng micro chỉ chạy Chromium) |
 
 ## Ghi chú trung thực về lần chạy đầu
 
@@ -215,7 +216,9 @@ Công nghệ: React 19, TypeScript, Tailwind CSS v4, Three.js (xe 3D, tải riê
 |---|---|
 | `/` | Xe cà phê 3D (máy không có WebGL: ba nút lớn) |
 | `/noi` | Nói để ghi |
-| `/tong-quan` · `/tien` · `/kho` · `/nhap` · `/no` | Khu Quản lý 5 tab |
+| `/tong-quan` | Tổng quan: biểu đồ tuần / tháng |
+| `/kho` · `/kho?nhom=…` · `/kho/dem` | Kho theo danh mục, món trong danh mục, đếm kho |
+| `/tien` · `/nhap` · `/no` | Màn cũ, không còn lối vào từ giao diện |
 | `/cai-dat` | Cài đặt |
 
 ```bash
