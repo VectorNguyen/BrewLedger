@@ -7,21 +7,19 @@
 [![Live Demo](https://img.shields.io/badge/Try_Live_Demo-GitHub_Pages-111111?style=for-the-badge&logo=githubpages&logoColor=white)](https://vectornguyen.github.io/Local-cafe-007/)
 [![CI](https://img.shields.io/github/actions/workflow/status/VectorNguyen/Local-cafe-007/ci.yml?style=for-the-badge&label=CI)](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml)
 
-[Why I Built It](#why-i-built-it) · [Features & Screenshots](#features--screenshots) · [How It Was Built](#how-it-was-built) · [What Evidence Caught](#what-evidence-caught) · [Lessons & Honest Notes](#lessons--honest-notes) · [Spec (v1.10)](docs/spec.md)
+[Why I Built This](#why-i-built-this) · [Features & Screenshots](#features--screenshots) · [How It Was Built](#how-it-was-built) · [What Evidence Caught](#what-evidence-caught) · [Lessons & Honest Notes](#lessons--honest-notes) · [The Honest Ending](#the-honest-ending) · [Spec (v1.10)](docs/spec.md)
 
 </div>
 
-> **TL;DR:** **Sổ Quán 007** is a zero-login, mobile-first bookkeeping app built for my mom's coffee cart on iPhone Safari — featuring an interactive black-and-gold 3D coffee cart, AI receipt scanning, voice-to-ledger recording, low-stock alerts, and customer debt tracking. Built with React 19, TypeScript, Three.js, Tailwind CSS, and Firebase (Firestore, Auth, App Check, Gemini AI) at \$0/month using my [Spec-Driven + Human-in-the-Loop AI workflow](https://github.com/VectorNguyen#-how-i-build).
+> **TL;DR:** **Sổ Quán 007** is a mobile bookkeeping web app built for my mom's coffee cart (**Cà Phê 007**) to replace her paper notebook — covering stock, cash, expenses, receipts, and customer debts. Built with **Spec-Driven Development** and AI, where I write the specs, make product decisions, and review evidence while AI handles execution.
 
 ---
 
-## Why I Built It
+## Why I Built This
 
-Running a busy street-side coffee cart means bookkeeping happens with wet hands between customers, on a single iPhone:
+My mom runs a street-side coffee cart (**Cà Phê 007**). Every day, she has to check what's running low, keep track of regular customers buying on credit and daily expenses, count cash at the end of the day, and write everything down on paper.
 
-- **Handwriting receipts & daily cash is slow and error-prone** — easy to forget small expenses, supplier deliveries, or regular customers buying on credit.
-- **Standard POS apps have too many taps and tiny text** — designed for cashiers behind a counter, not an older shop owner who just wants to snap a receipt or speak a quick summary.
-- **No visibility into stock or profit** — hard to tell which items are about to run out or whether the week was actually profitable.
+I built **Sổ Quán 007** for her to replace that paper notebook — keeping everything on her iPhone with zero login, AI receipt scanning, voice recording, low-stock alerts, and simple daily cash & debt tracking.
 
 ---
 
@@ -52,7 +50,9 @@ Three clean standalone screens open from the cart (no tab bar; tap `‹` to retu
 
 ## How It Was Built
 
-This project evolved across **10 spec revisions (`v1.2 → v1.10`)** using structured AI workflow guardrails (discovery before code, accessibility-first UI, self-contained task plans, minimal-change implementation, and automated browser verification). The full reusable playbook lives in [`docs/sdlc-workflow.md`](docs/sdlc-workflow.md).
+Letting AI code across one long chat thread quickly leads to forgotten decisions, silent guesses, and unverified "done" claims. Instead, I acted as **Orchestrator** — keeping specs and plans on disk, handing one scoped Issue per clean session, and only merging on green CI and real screenshots.
+
+This project evolved across **10 spec revisions (`v1.2 → v1.10`)** using structured AI workflow guardrails (discovery before code, a UI/UX accessibility review, self-contained task plans, a simplification review, and automated browser verification). The full reusable playbook lives in [`docs/sdlc-workflow.md`](docs/sdlc-workflow.md).
 
 ### My Role vs. AI
 
@@ -92,9 +92,9 @@ Every PR runs 3 automated CI jobs (`check`, `rules`, `e2e` on Chromium & WebKit 
 
 - **Passing the spec doesn't guarantee an effortless product:** `v1.5` passed all 26 acceptance criteria at the time, yet my mom still found it had too many steps. The payoff of Spec-Driven Development wasn't getting UX perfect on try one — it was being able to pivot cleanly through `v1.6 → v1.10` without breaking existing behavior.
 - **Shop privacy vs. public demo:** The real production URL my mom uses daily is intentionally kept private. The public [Live Demo](https://vectornguyen.github.io/Local-cafe-007/) runs in an isolated in-memory sandbox with simulated AI drafts (reload to reset).
-- **Known limitations & open validation:**
+- **Known limitations & real-world outcome:**
   - The initial baseline sprint ran several tasks sequentially rather than in strictly separate chat sessions; from `v1.6` onward every change went through its own branch and PR.
-  - Final 2-week daily habit validation of `v1.10` on my mom's iPhone 12 Safari is still in progress.
+  - Even after simplifying the UI through `v1.10`, my mom ultimately still prefers her paper notebook for daily bookkeeping (see [The Honest Ending](#the-honest-ending) below).
 
 ---
 
@@ -162,6 +162,14 @@ npm run deploy                                   # build + deploy Hosting & Fire
 ```
 
 </details>
+
+---
+
+## The Honest Ending
+
+The app is finished, tested, and works smoothly — yet my mom isn't comfortable with technology, and in the end she still prefers writing everything down in her paper notebook.
+
+That turned out to be the most valuable lesson of the whole project: **a product that passes every spec still isn't guaranteed to be adopted.** For non-technical users, **familiar habits matter more than features.** If I were to build something like this again, I would start directly from how my mom already lays out her paper notebook and test much earlier whether she actually reaches for the app every day.
 
 ---
 
