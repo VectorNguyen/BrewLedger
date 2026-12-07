@@ -2,22 +2,22 @@
 
 <img src="public/logo.png" width="120" height="120" alt="Sổ Quán 007 Logo" />
 
-# Sổ Quán 007 — Mobile Bookkeeping App for My Mom's Coffee Cart
+# Sổ Quán 007 — Mobile Bookkeeping App for My Mom's Coffee Shop
 
 [![Live Demo](https://img.shields.io/badge/Try_Live_Demo-GitHub_Pages-111111?style=for-the-badge&logo=githubpages&logoColor=white)](https://vectornguyen.github.io/Local-cafe-007/)
 [![CI](https://img.shields.io/github/actions/workflow/status/VectorNguyen/Local-cafe-007/ci.yml?style=for-the-badge&label=CI)](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml)
 
-[Why I Built This](#why-i-built-this) · [Features & Screenshots](#features--screenshots) · [How It Was Built](#how-it-was-built) · [What Evidence Caught](#what-evidence-caught) · [Lessons & Honest Notes](#lessons--honest-notes) · [The Honest Ending](#the-honest-ending) · [Spec (v1.10)](docs/spec.md)
+[Why I Built This](#why-i-built-this) · [Features & Screenshots](#features--screenshots) · [How It Was Built](#how-it-was-built) · [What Evidence Caught](#what-evidence-caught) · [Lessons & Honest Notes](#lessons--honest-notes) · [Mom's Review](#moms-review) · [The Honest Ending](#the-honest-ending) · [Spec (v1.10)](docs/spec.md)
 
 </div>
 
-> **TL;DR:** **Sổ Quán 007** is a mobile bookkeeping web app built for my mom's coffee cart (**Cà Phê 007**) to replace her paper notebook — covering stock, cash, expenses, receipts, and customer debts. Built with **Spec-Driven Development** and AI, where I write the specs, make product decisions, and review evidence while AI handles execution.
+> **TL;DR:** **Sổ Quán 007** is a mobile bookkeeping web app built for my family's coffee shop (**Cà Phê 007**) to replace my mom's paper notebook — covering stock, cash, expenses, receipts, and customer debts. Built with **Spec-Driven Development** and AI, where I write the specs, make product decisions, and review evidence while AI handles execution.
 
 ---
 
 ## Why I Built This
 
-My mom runs a street-side coffee cart (**Cà Phê 007**). Every day, she has to check what's running low, keep track of regular customers buying on credit and daily expenses, count cash at the end of the day, and write everything down on paper.
+My mom runs my family's coffee shop (**Cà Phê 007**). Every day, she checks what's running low, keeps track of regular customers buying on credit and daily expenses, counts cash at the end of the day, and writes everything down on paper.
 
 I built **Sổ Quán 007** for her to replace that paper notebook — keeping everything on her iPhone with zero login, AI receipt scanning, voice recording, low-stock alerts, and simple daily cash & debt tracking.
 
@@ -25,21 +25,21 @@ I built **Sổ Quán 007** for her to replace that paper notebook — keeping ev
 
 ## Features & Screenshots
 
-Opening the app goes straight to a **black-and-gold 3D coffee cart featuring the shop's logo** (`CAFÉ LA PAVONI 007`) — no login wall, no cluttered 5-tab bar. Every core action opens right inside a bottom sheet when tapping objects on the cart:
+Opening the app goes straight to a **black-and-gold 3D interactive model featuring the shop's logo** (`CAFÉ LA PAVONI 007`) — no login wall, no cluttered 5-tab bar. Every core action opens right inside a bottom sheet when tapping objects in the 3D scene:
 
-| Tap on | Opens right over the cart |
+| Tap on | Opens right over the 3D scene |
 |---|---|
-| **The cart** | **Today's Overview:** black card with gold digits for *Today's Profit*, Revenue · Expenses · Customer Debt totals, and low-stock alerts |
+| **The main counter** | **Today's Overview:** black card with gold digits for *Today's Profit*, Revenue · Expenses · Customer Debt totals, and low-stock alerts |
 | **Fruit crates / coconuts** | **Inventory:** *Manual restock* (`＋ Add item` in-sheet), *Scan receipt* (AI parses → review in-sheet), and *Voice*; low-stock items float to the top and the fruit inside the 3D crates reflects real stock |
 | **Cash jar** | **Cash & Debt Ledger:** *Voice entry*, auto-saved *Today's Cash* (cash, bank transfer, expenses), and *Customer Debt* (credit sales & repayments in-sheet) |
 
-Three clean standalone screens open from the cart (no tab bar; tap `‹` to return): **Overview (`/tong-quan`)** with Week / Month / 6-month charts, **Inventory by Category (`/kho`)** with Stock Count (`/kho/dem`), and **Voice Entry (`/noi`)** where one natural sentence (*"cash 1.6 million, restock 5 packs of baozi, Uncle Ba owes 25k"*) is parsed by AI and always requires tapping **"Confirm & Save"** first.
+Three clean standalone screens open from the 3D interactive model (no tab bar; tap `‹` to return): **Overview (`/tong-quan`)** with Week / Month / 6-month charts, **Inventory by Category (`/kho`)** with Stock Count (`/kho/dem`), and **Voice Entry (`/noi`)** where one natural sentence (*"cash 1.6 million, restock 5 packs of baozi, Uncle Ba owes 25k"*) is parsed by AI and always requires tapping **"Confirm & Save"** first.
 
 <div align="center">
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/xe-cafe.png" width="190" alt="Home screen: black and gold 3D coffee cart" /><br/><sub><b>3D Coffee Cart (/)</b></sub></td>
-    <td align="center"><img src="docs/screenshots/xe-cafe-tong-quan.png" width="190" alt="Tap cart: Today's Overview sheet" /><br/><sub><b>Tap Cart → Overview</b></sub></td>
+    <td align="center"><img src="docs/screenshots/xe-cafe.png" width="190" alt="Home screen: black and gold 3D interactive model" /><br/><sub><b>3D Interactive Model (/)</b></sub></td>
+    <td align="center"><img src="docs/screenshots/xe-cafe-tong-quan.png" width="190" alt="Tap 3D model: Today's Overview sheet" /><br/><sub><b>Tap Model → Overview</b></sub></td>
     <td align="center"><img src="docs/screenshots/xe-cafe-kho.png" width="190" alt="Tap fruit crates: Inventory sheet" /><br/><sub><b>Tap Crates → Inventory</b></sub></td>
     <td align="center"><img src="docs/screenshots/xe-cafe-tien.png" width="190" alt="Tap cash jar: Cash and Debt sheet" /><br/><sub><b>Tap Jar → Cash &amp; Debt</b></sub></td>
   </tr>
@@ -67,7 +67,7 @@ This project evolved across **10 spec revisions (`v1.2 → v1.10`)** using struc
 - **Zero-password UX with compensating controls:** My mom couldn't reliably remember a PIN, so we dropped login UI (`v1.4`) and documented the trade-off alongside compensating controls (Firebase Anonymous Auth, App Check, strict Firestore Rules, `noindex`, and keeping the real shop URL private).
 - **Isolated public Live Demo (`VITE_DEMO_MODE=1`):** The public [Live Demo](https://vectornguyen.github.io/Local-cafe-007/) swaps out the data and AI layers at build time so **zero Firebase or Gemini code is bundled** — visitors explore realistic sample data in memory without ever touching the real shop.
 - **No raw image or audio storage:** Receipt photos and voice recordings stay strictly in memory, are sent once to Gemini for structured extraction, and are immediately discarded (verified by automated tests).
-- **Evolved from mom's real feedback (`v1.5 → v1.10`):** When `v1.5` felt like *"too many taps"*, feedback went back into the spec: `v1.6` added voice recording → `v1.7` introduced the 3D coffee cart → `v1.8` moved all forms directly into cart sheets → `v1.9` removed the 5-tab bar → `v1.10` locked the UI to white, black, and gold (`AC-45`).
+- **Evolved from mom's real feedback (`v1.5 → v1.10`):** When `v1.5` felt like *"too many taps"*, feedback went back into the spec: `v1.6` added voice recording → `v1.7` introduced the 3D interactive model → `v1.8` moved all forms directly into in-scene sheets → `v1.9` removed the 5-tab bar → `v1.10` locked the UI to white, black, and gold (`AC-45`).
 
 ---
 
@@ -81,8 +81,8 @@ Every PR runs 3 automated CI jobs (`check`, `rules`, `e2e` on Chromium & WebKit 
 | `390 × 844` screenshots | Charts rendered blank mid-animation; stat cards clipped; toast overlapped the `＋` button | Disabled chart animations and adjusted card & toast layout |
 | Transaction concurrency test | Double-tapping Confirm risked adding restock quantities twice | Atomic Firestore transaction with client-generated idempotency key |
 | Colorblindness audit | "Bank transfer" color looked nearly identical to gray under color-vision deficiency | Updated chart color token in [`docs/design-system.md`](docs/design-system.md) |
-| Bundle inspection (`npm run build`) | `three` was bundled into the initial `vendor` chunk, slowing every route | Code-split `three` into a lazy-loaded chunk for the 3D cart only |
-| Built-app interaction test | Tapping the **cash jar** opened Overview because the cart hitbox swallowed the jar | Prioritized raycasting smaller interactive objects over the cart body |
+| Bundle inspection (`npm run build`) | `three` was bundled into the initial `vendor` chunk, slowing every route | Code-split `three` into a lazy-loaded chunk for the 3D interactive model only |
+| Built-app interaction test | Tapping the **cash jar** opened Overview because the outer model hitbox swallowed the jar | Prioritized raycasting smaller interactive objects over the main body |
 | CI headless E2E (no GPU) | Continuous 3D render loop timed out screenshots past 30s | Rendered on demand under *Reduced Motion* (also saves iPhone battery) |
 | v1.9 chart screenshot review | Unrecorded days caused the **Profit** line to drop to 0, falsely looking like a loss | Left unrecorded days gapped on the Profit line (PR `#21`) |
 
@@ -116,14 +116,14 @@ Every PR runs 3 automated CI jobs (`check`, `rules`, `e2e` on Chromium & WebKit 
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/xe-cafe.png" width="175" alt="3D Coffee Cart" /><br/><sub>3D Coffee Cart (/)</sub></td>
-    <td align="center"><img src="docs/screenshots/xe-cafe-tong-quan.png" width="175" alt="Overview sheet on cart" /><br/><sub>Overview Sheet</sub></td>
-    <td align="center"><img src="docs/screenshots/xe-cafe-kho.png" width="175" alt="Inventory sheet on cart" /><br/><sub>Inventory Sheet</sub></td>
+    <td align="center"><img src="docs/screenshots/xe-cafe.png" width="175" alt="3D Interactive Model" /><br/><sub>3D Interactive Model (/)</sub></td>
+    <td align="center"><img src="docs/screenshots/xe-cafe-tong-quan.png" width="175" alt="Overview sheet on 3D scene" /><br/><sub>Overview Sheet</sub></td>
+    <td align="center"><img src="docs/screenshots/xe-cafe-kho.png" width="175" alt="Inventory sheet on 3D scene" /><br/><sub>Inventory Sheet</sub></td>
     <td align="center"><img src="docs/screenshots/xe-cafe-nhap-tay.png" width="175" alt="Manual restock inside Inventory sheet" /><br/><sub>In-Sheet Restock</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/xe-cafe-tien.png" width="175" alt="Today's Cash sheet on cart" /><br/><sub>Today's Cash</sub></td>
-    <td align="center"><img src="docs/screenshots/xe-cafe-so-no.png" width="175" alt="Customer Debt sheet on cart" /><br/><sub>In-Sheet Debt</sub></td>
+    <td align="center"><img src="docs/screenshots/xe-cafe-tien.png" width="175" alt="Today's Cash sheet on 3D scene" /><br/><sub>Today's Cash</sub></td>
+    <td align="center"><img src="docs/screenshots/xe-cafe-so-no.png" width="175" alt="Customer Debt sheet on 3D scene" /><br/><sub>In-Sheet Debt</sub></td>
     <td align="center"><img src="docs/screenshots/so-no-chi-tiet.png" width="175" alt="Customer debt detail" /><br/><sub>Debt History Detail</sub></td>
     <td align="center"><img src="docs/screenshots/noi-de-ghi.png" width="175" alt="Voice entry screen" /><br/><sub>Voice Entry (/noi)</sub></td>
   </tr>
@@ -148,7 +148,7 @@ Every PR runs 3 automated CI jobs (`check`, `rules`, `e2e` on Chromium & WebKit 
 
 <br/>
 
-**Tech Stack:** React 19, TypeScript, Tailwind CSS v4, Three.js (lazy-loaded 3D cart), Firebase (Firestore, Anonymous Auth, App Check, Firebase AI Logic with Gemini, Hosting), Vitest, Playwright, GitHub Actions. Requires Node 24 and Java 21 (for Firebase Emulator).
+**Tech Stack:** React 19, TypeScript, Tailwind CSS v4, Three.js (lazy-loaded 3D interactive model), Firebase (Firestore, Anonymous Auth, App Check, Firebase AI Logic with Gemini, Hosting), Vitest, Playwright, GitHub Actions. Requires Node 24 and Java 21 (for Firebase Emulator).
 
 ```bash
 npm ci
@@ -165,11 +165,23 @@ npm run deploy                                   # build + deploy Hosting & Fire
 
 ---
 
+## Mom's Review
+
+- The first versions (`v1.5`) relied on buttons and a bottom navigation bar; my mom found it inconvenient and felt it took too many taps to get anything done.
+- In `v1.7`, I redesigned the home screen around a **3D interactive model** so she could tap directly on familiar objects — closer to real life and much more fun to use.
+- After trying the updated version, my mom said the app worked well and was genuinely touched and happy with what I built for her.
+
+---
+
 ## The Honest Ending
 
-The app is finished, tested, and works smoothly — yet my mom isn't comfortable with technology, and in the end she still prefers writing everything down in her paper notebook.
+Even though the app is finished and works smoothly, my mom still chose to stick with her paper notebook — for very practical reasons:
 
-That turned out to be the most valuable lesson of the whole project: **a product that passes every spec still isn't guaranteed to be adopted.** For non-technical users, **familiar habits matter more than features.** If I were to build something like this again, I would start directly from how my mom already lays out her paper notebook and test much earlier whether she actually reaches for the app every day.
+- She doesn't actually need to record much every day, only occasionally.
+- The shop's inventory volume isn't large enough to require an app; a quick glance inside the fridge (which doubles as her storage) is enough to see what's running low or still in stock.
+- She isn't comfortable with technology, so keeping her familiar habit of writing in a paper notebook simply feels easier.
+
+That turned out to be the biggest lesson of this project: **a product that passes every spec and runs well isn't automatically something the user truly needs.** Before building, it's worth checking first whether the problem is big enough — and whether the user actually wants to change their existing habit.
 
 ---
 
