@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/logo.png" width="120" height="120" alt="Sổ Quán 007 Logo" />
+<img src="public/logo-007.png" width="120" height="120" alt="Sổ Quán 007 Logo" />
 
 # Sổ Quán 007 — Mobile Bookkeeping App for My Mom's Local Coffee Shop
 
