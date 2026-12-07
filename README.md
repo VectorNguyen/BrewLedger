@@ -2,7 +2,7 @@
 
 <img src="public/logo.png" width="120" height="120" alt="Sổ Quán 007 Logo" />
 
-# Sổ Quán 007 — Mobile Bookkeeping App for My Mom's Coffee Shop
+# Sổ Quán 007 — Mobile Bookkeeping App for My Mom's Local Coffee Shop
 
 [![Live Demo](https://img.shields.io/badge/Try_Live_Demo-GitHub_Pages-111111?style=for-the-badge&logo=githubpages&logoColor=white)](https://vectornguyen.github.io/Local-cafe-007/)
 [![CI](https://img.shields.io/github/actions/workflow/status/VectorNguyen/Local-cafe-007/ci.yml?style=for-the-badge&label=CI)](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml)
@@ -11,13 +11,13 @@
 
 </div>
 
-> **TL;DR:** **Sổ Quán 007** is a mobile bookkeeping web app built for my family's coffee shop (**Cà Phê 007**) to replace my mom's paper notebook — covering stock, cash, expenses, receipts, and customer debts. Built with **Spec-Driven Development** and AI, where I write the specs, make product decisions, and review evidence while AI handles execution.
+> **TL;DR:** **Sổ Quán 007** is a mobile bookkeeping web app built for my mom's local coffee shop (**Cà Phê 007**) to replace her paper notebook — covering stock, cash, expenses, receipts, and customer debts. Built with **Spec-Driven Development** and AI, where I write the specs, make product decisions, and review evidence while AI handles execution.
 
 ---
 
 ## Why I Built This
 
-My mom runs my family's coffee shop (**Cà Phê 007**). Every day, she checks what's running low, keeps track of regular customers buying on credit and daily expenses, counts cash at the end of the day, and writes everything down on paper.
+My mom runs a small local coffee shop from home (**Cà Phê 007**). Every day, she checks what's running low, keeps track of regular customers buying on credit and daily expenses, counts cash at the end of the day, and writes everything down on paper.
 
 I built **Sổ Quán 007** for her to replace that paper notebook — keeping everything on her iPhone with zero login, AI receipt scanning, voice recording, low-stock alerts, and simple daily cash & debt tracking.
 
