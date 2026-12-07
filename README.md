@@ -10,7 +10,7 @@
 
 [![CI](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml/badge.svg)](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml)
 
-[Live App](https://cafe-007-46b30.web.app) · [Workflow](docs/sdlc-workflow.md) · [Spec (v1.10)](docs/spec.md) · [Plan](docs/plan.md) · [Design System](docs/design-system.md) · [Verification](docs/verification.md)
+[Live Demo (Sandbox)](https://vectornguyen.github.io/Local-cafe-007/) · [Workflow](docs/sdlc-workflow.md) · [Spec (v1.10)](docs/spec.md) · [Plan](docs/plan.md) · [Design System](docs/design-system.md) · [Verification](docs/verification.md)
 
 </div>
 
@@ -187,7 +187,7 @@ Every piece of feedback from my mom trying the app went back to **Phase 1 (Spec)
 - **A passing spec doesn't guarantee an effortless product:** `v1.5` passed all 26 criteria at the time, yet when my mom tried it, she still felt there were *too many taps*. The initial spec reflected how *I* imagined she would use it, not the real rhythm of running a coffee cart. The real payoff of SDD wasn't guessing perfectly on try one — it was that **every pivot (`v1.6 → v1.10`) flowed through spec, plan, tests, and screenshots**, letting the product evolve rapidly without breaking existing behavior.
 - **First-pass pragmatism:** During the initial build sprint, several tasks ran sequentially rather than in strictly isolated sessions; the workflow held up because `plan.md` was already written as self-contained task packages. From `v1.6 → v1.10`, every change went through its own branch and PR.
 - **Documented stack change:** The template workflow used Supabase/Vercel, but after hitting Supabase free-tier limits we switched to **Firebase Spark ($0)** and recorded the decision and trade-offs in `spec.md` before writing code.
-- **Human-only boundaries:** Service account keys, Firebase login, repo permissions, App Check enforcement, and final merges always remain human-controlled.
+- **Human-only boundaries & shop privacy:** Service account keys, Firebase login, repo permissions, App Check enforcement, and final merges always remain human-controlled. The live production URL used daily by my mom's shop is kept private so real bookkeeping data stays protected; the public [Live Demo](https://vectornguyen.github.io/Local-cafe-007/) runs in an isolated in-memory sandbox (`VITE_DEMO_MODE=1`) with sample data and simulated AI responses.
 - **Real-world validation on mom's iPhone 12:**
   - [x] `v1.6 → v1.10`: Voice entry, black-and-gold 3D coffee cart, in-sheet recording, tab-bar removal, Week/Month charts, category inventory, 3-color white–black–gold palette.
   - [ ] Live acceptance of `v1.10` on my mom's iPhone 12 Safari and 2 weeks of daily bookkeeping habit tracking.
