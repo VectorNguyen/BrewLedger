@@ -30,7 +30,7 @@ jobs:
       - name: Build isolated demo bundle
         env:
           VITE_DEMO_MODE: "1"
-          VITE_BASE: /Local-cafe-007/
+          VITE_BASE: /coffee-shop-ledger/
         run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

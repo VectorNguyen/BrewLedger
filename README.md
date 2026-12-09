@@ -8,13 +8,13 @@
 
 **A mobile bookkeeping web app for my mom's small coffee shop: stock, cash, expenses and customer debts in one place. She taps objects on a 3D model of the shop's coffee cart, scans receipts with AI, or simply says what happened.**
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-111111?style=for-the-badge&logo=githubpages&logoColor=white)](https://vectornguyen.github.io/Local-cafe-007/)
-[![CI](https://img.shields.io/github/actions/workflow/status/VectorNguyen/Local-cafe-007/ci.yml?style=for-the-badge&label=CI)](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-111111?style=for-the-badge&logo=githubpages&logoColor=white)](https://vectornguyen.github.io/coffee-shop-ledger/)
+[![CI](https://img.shields.io/github/actions/workflow/status/VectorNguyen/coffee-shop-ledger/ci.yml?style=for-the-badge&label=CI)](https://github.com/VectorNguyen/coffee-shop-ledger/actions/workflows/ci.yml)
 [![React](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Firestore_+_Gemini-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
 [![Three.js](https://img.shields.io/badge/Three.js-3D_cart-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org)
 
-[**Try the demo**](https://vectornguyen.github.io/Local-cafe-007/) · [Features](#-what-it-does) · [How it was built](#-how-it-was-built) · [What the tests caught](#-what-the-tests-caught) · [How it turned out](#-how-it-turned-out) · [Run it locally](#-getting-started)
+[**Try the demo**](https://vectornguyen.github.io/coffee-shop-ledger/) · [Features](#-what-it-does) · [How it was built](#-how-it-was-built) · [What the tests caught](#-what-the-tests-caught) · [How it turned out](#-how-it-turned-out) · [Run it locally](#-getting-started)
 
 [Spec v1.10](docs/spec.md) · [Plan](docs/plan.md) · [Verification](docs/verification.md) · [Design system](docs/design-system.md) · [Workflow playbook](docs/sdlc-workflow.md)
 
@@ -38,7 +38,7 @@ and writes all of it by hand in a paper notebook. Totals are worked out on a cal
 
 ## 🎮 Try it in a minute
 
-Open the [**Live Demo**](https://vectornguyen.github.io/Local-cafe-007/) on a phone. It runs on sample data in your browser only, never touches the real shop, and resets when you reload.
+Open the [**Live Demo**](https://vectornguyen.github.io/coffee-shop-ledger/) on a phone. It runs on sample data in your browser only, never touches the real shop, and resets when you reload.
 
 1. You land on the **3D coffee cart**. Drag to turn it.
 2. Tap the **counter** to see today's profit, revenue, expenses, debts and low-stock alerts.
@@ -198,8 +198,8 @@ flowchart LR
 **Prerequisites:** Node.js 24+, Java 21 (for the Firebase emulator).
 
 ```bash
-git clone https://github.com/VectorNguyen/Local-cafe-007.git
-cd Local-cafe-007
+git clone https://github.com/VectorNguyen/coffee-shop-ledger.git
+cd coffee-shop-ledger
 npm ci
 
 # Option A: standalone demo, no Firebase needed

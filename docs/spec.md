@@ -1,6 +1,6 @@
 # Sổ Quán 007 (quán Cà Phê 007) — Đặc tả (Spec) v1.10
 
-> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026); v1.8 xe đen–vàng có logo quán, ghi sổ ngay trong bảng trên xe; v1.9 bỏ thanh tab, Tổng quan là màn biểu đồ tuần/tháng, Kho mở theo danh mục; v1.10 chỉ ba màu trắng – đen – vàng gold (06/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/Local-cafe-007` (public)
+> Trạng thái: **đã duyệt v1.4; v1.5 thêm Sổ nợ; v1.6 màn hình chính "nói để ghi" cho mẹ; v1.7 màn hình chính là xe cà phê 3D (05/12/2026); v1.8 xe đen–vàng có logo quán, ghi sổ ngay trong bảng trên xe; v1.9 bỏ thanh tab, Tổng quan là màn biểu đồ tuần/tháng, Kho mở theo danh mục; v1.10 chỉ ba màu trắng – đen – vàng gold (06/12/2026)** · Ngày: 05/12/2026 · Chủ dự án: Vector · Repo: `VectorNguyen/coffee-shop-ledger` (public)
 
 ## 1. Mục đích và lý do
 
