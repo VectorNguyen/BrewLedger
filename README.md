@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="public/logo-007.png" width="120" height="120" alt="Sổ Quán 007 logo" />
+<img src="public/logo-007.png" width="120" height="120" alt="Sổ Quán logo" />
 
-# Sổ Quán 007
+# Sổ Quán
 
 ### My mom's paper notebook, rebuilt as an app she can tap.
 
-**A mobile bookkeeping web app for my mom's small coffee shop, Cà Phê 007: stock, cash, expenses and customer debts in one place. She taps objects on a 3D model of the shop's coffee cart, scans receipts with AI, or simply says what happened.**
+**A mobile bookkeeping web app for my mom's small coffee shop: stock, cash, expenses and customer debts in one place. She taps objects on a 3D model of the shop's coffee cart, scans receipts with AI, or simply says what happened.**
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-111111?style=for-the-badge&logo=githubpages&logoColor=white)](https://vectornguyen.github.io/Local-cafe-007/)
 [![CI](https://img.shields.io/github/actions/workflow/status/VectorNguyen/Local-cafe-007/ci.yml?style=for-the-badge&label=CI)](https://github.com/VectorNguyen/Local-cafe-007/actions/workflows/ci.yml)
@@ -24,7 +24,7 @@
 
 ## 💡 The problem
 
-My mom runs a small coffee shop from home, **Cà Phê 007**. Every day she:
+My mom runs a small coffee shop from home. Every day she:
 
 - checks what is running low (coffee, milk, fruit, coconuts, buns…),
 - notes the day's expenses and counts the cash at closing,
@@ -32,7 +32,7 @@ My mom runs a small coffee shop from home, **Cà Phê 007**. Every day she:
 
 and writes all of it by hand in a paper notebook. Totals are worked out on a calculator, and finding how much someone owes means flipping back through pages.
 
-**Sổ Quán 007 puts that notebook on her iPhone**, with no login, no typing-heavy forms, and three ways to record things: tap, scan a receipt, or speak.
+**Sổ Quán puts that notebook on her iPhone**, with no login, no typing-heavy forms, and three ways to record things: tap, scan a receipt, or speak.
 
 ---
 
@@ -62,7 +62,7 @@ Open the [**Live Demo**](https://vectornguyen.github.io/Local-cafe-007/) on a ph
 </div>
 
 ### 1. Tap the shop instead of menus
-- The home screen is a black-and-gold **3D model of the shop's coffee cart**, carrying the shop's real logo (*Café La Pavoni 007*). No login wall, no tab bar.
+- The home screen is a black-and-gold **3D model of the shop's coffee cart**, carrying the shop's logo. No login wall, no tab bar.
 - Each object opens its job in a sheet right over the cart:
 
   | Tap on | Opens |
@@ -161,7 +161,7 @@ Every pull request runs three CI jobs (`check`, `rules`, `e2e`). They caught rea
 
 ```mermaid
 flowchart LR
-  M["Mom's iPhone<br/>(web app)"] -->|"tap / photo / voice"| APP["Sổ Quán 007"]
+  M["Mom's iPhone<br/>(web app)"] -->|"tap / photo / voice"| APP["Sổ Quán"]
   APP <-->|"stock, cash, debts"| DB[("Cloud Firestore<br/>+ security rules")]
   APP -->|"receipt photo or voice,<br/>sent once, never stored"| AI["Gemini via<br/>Firebase AI Logic"]
   AC["App Check"] -.->|"only the real app"| DB
@@ -282,4 +282,4 @@ That was the biggest lesson of this project: **a product that passes every spec 
 
 ## 👤 Author
 
-**Thắng Nguyễn (Vector)** · [@VectorNguyen](https://github.com/VectorNguyen). Built for my mom and Cà Phê 007.
+**Thắng Nguyễn (Vector)** · [@VectorNguyen](https://github.com/VectorNguyen). Built for my mom and her coffee shop.
