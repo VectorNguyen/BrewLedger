@@ -127,6 +127,9 @@ I built this with **Spec-Driven Development and AI**: I wrote the specs, made ev
 | Judged mom's feedback after each release and triggered each spec change | Implemented one task per clean session, with unit, rules and end-to-end tests |
 | Owned all secrets, Firebase setup, App Check enforcement and every merge | Fixed what CI, rules tests and `390 × 844` screenshots surfaced |
 
+
+> I later turned this way of working into a reusable template for building apps with AI: [spec-first-template](https://github.com/VectorNguyen/spec-first-template).
+
 ---
 
 ## 🐞 What the tests caught

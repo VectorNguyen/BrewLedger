@@ -1,5 +1,7 @@
 # Quy trình Vibe Coding có kỷ luật (Human-in-the-Loop SDLC)
 
+> **Bản gốc (v1) của quy trình dùng để làm app này.** Phiên bản mới, đầy đủ hơn (grill, critique, glossary, hooks, skill tự điều hướng) nằm ở [spec-first-template](https://github.com/VectorNguyen/spec-first-template).
+
 Tài liệu này chuẩn hóa vòng đời phát triển phần mềm từ ý tưởng đến khi deploy production, kết hợp bộ **15 Skills** (`Superpowers`, `Ponytail`, `UI UX Pro Max`) và các công cụ thực tế (**Google Stitch / Figma**, **React / Vite / Tailwind**, **Supabase Cloud**, **GitHub CLI**, **Playwright MCP**, **Vercel**).
 
 ---
@@ -132,5 +134,5 @@ Hãy rà soát toàn diện nhánh code hiện tại trước khi merge và depl
 
 ## 4. Cách kích hoạt nhanh trong mọi phiên làm việc
 
-- **Trên máy tính (VS Code, Claude Desktop, CLI):** Lưu nội dung này vào `C:\Users\Admin\.claude\CLAUDE.md`. Khi bắt đầu bước nào, chỉ cần gõ ngắn gọn: *"Chạy Phase 1 theo SDLC Workflow cho dự án [Tên dự án]"*.
+- **Trên máy tính (VS Code, Claude Desktop, CLI):** Lưu nội dung này vào file `CLAUDE.md` chung của bạn (`~/.claude/CLAUDE.md`, trên Windows là `%USERPROFILE%\.claude\CLAUDE.md`). Khi bắt đầu bước nào, chỉ cần gõ ngắn gọn: *"Chạy Phase 1 theo SDLC Workflow cho dự án [Tên dự án]"*.
 - **Trên Claude Web (`claude.ai`):** Tải file `SDLC_WORKFLOW.md` này vào mục **Ngữ cảnh (Project knowledge)** của Project `Global Dev Workspace` để dùng chung cho mọi cuộc trò chuyện.
